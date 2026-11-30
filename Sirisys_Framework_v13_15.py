@@ -1,5 +1,5 @@
 # =============================================================================
-# SIRISYS FRAMEWORK v13.14 — Recursive Ontological Field
+# SIRISYS FRAMEWORK v13.15 — Recursive Ontological Field
 #
 # An independent interpretation, in software, of the framework M. Daniel Walsh
 # describes with Sirisys; not an official SIRISYS work.
@@ -54,9 +54,16 @@
 #     p.102). Read as the pair (is, is-not), a product is a function of the key
 #     on each bit; the matrix is the join, is OR and is-not OR, outside the
 #     NEITHER×NEITHER reversion. Of the governors p.16 allows ("You can run many
-#     different logical governors"), choosing the join is Level 3; it answers
-#     "Self :: Not Self" with BOTH, one of p.16's variants ("You are both the
-#     universal self and not the universal self").
+#     different logical governors"), choosing the join is Level 3.
+#   The self's loop at the [00]. The same page explores the [SELF(unit)] "as a
+#     binary procedural loop: [I am that I am]: :[I am not that I am not]", at
+#     "[00] tier self exploration", and of the variants of "Self :: Not Self"
+#     Walsh's favourite is "Neither do you or existence exist, nor do you or
+#     existence not exist" (TMC p.16). So the product of the foundational pair
+#     [I::Am] :: [I::AmNot] is NEITHER, the [00]: it cannot be an apparent
+#     (p.22) and is routed with the unreal (p.44). The join answers every other
+#     concordance. Level 3: the favourite only at the foundational pair, and
+#     after the chirality rule.
 #   Exchangeable crystals. Apparents are "Exchangeable" or "Universal" (TMC
 #     p.22); Zero Points are the Universal ones, every other Apparent can be an
 #     operand and stays incontrovertible. A crystal relays a share of the
@@ -179,7 +186,7 @@ try:
 except ImportError:                   # Windows: no lock; single-writer by convention
     fcntl = None
 
-__version__ = "13.14"                 # the one place the version is written; the file name agrees
+__version__ = "13.15"                 # the one place the version is written; the file name agrees
 
 # ── files ────────────────────────────────────────────────────────────────────
 STATE_FILE               = Path("sirisys_v13_state.json")
@@ -2013,6 +2020,13 @@ class ConcordancyOperator:
                 and x.chirality != y.chirality
                 and x_state in (TetraState.TRUE, TetraState.FALSE)):
             result_state = x_state
+        # The self's loop, "[I am that I am]: :[I am not that I am not]", is
+        # explored at the "[00] tier", and Walsh's favourite variant of "Self ::
+        # Not Self" is "Neither do you or existence exist, nor do you or existence
+        # not exist" (TMC p.16): the foundational product is NEITHER, the [00].
+        # Level 3: only the foundational pair, after chirality.
+        if {x_name, y_name} == {"I::Am", "I::AmNot"}:
+            result_state = TetraState.NEITHER
 
         if result_state is None:
             # NEITHER × NEITHER reverts. Past the Adsurdic depth the reversion

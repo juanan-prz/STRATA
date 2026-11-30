@@ -33,6 +33,10 @@ one guards what the field must be, from the primary source:
     exchange at the quantum stays TRUE.
   - [::] from the key (TMC pp.16, 102): on the pair (is, is-not) every product
     is the join, is OR and is-not OR; NEITHER × NEITHER stays the reversion.
+  - The self's loop at the [00] (TMC p.16): the product of the foundational
+    pair, "[I am that I am]: :[I am not that I am not]", is NEITHER, Walsh's
+    favourite variant of "Self :: Not Self", in either order; the join answers
+    every other concordance.
   - The unreal meets the unreal (TMC p.44): units in NEITHER are routed only
     against each other, and their encounter is the conflict. A conflict in
     NEITHER is unreal too: it meets the unreal, and their encounter is a deeper
@@ -274,6 +278,22 @@ check("[::] from the key (TMC pp.16, 102): every product is the join of its oper
       "NEITHER x NEITHER stays the reversion, and the cells with TRUE or BOTH operands are as before",
       dict(CO.COMPATIBLE) == want and all(CO.COMPATIBLE[k] == v for k, v in earlier.items()),
       f"{sum(CO.COMPATIBLE.get(k) == v for k, v in want.items())}/16 cells")
+# The self's loop at the [00] (TMC p.16): "[I am that I am]: :[I am not that I am not]", explored at the
+# "[00] tier"; Walsh's favourite variant of "Self :: Not Self" is "Neither do you or existence exist, nor do you
+# or existence not exist". The foundational product is NEITHER in either order, though the join of the
+# operands' states is existent (the matrix itself stays the join: the check above)
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    sl = S.new_session(S.LLMIntermediary(backend="none"))
+sf = sl.field
+joined = CO.COMPATIBLE[(sf.dominant_state("I::Am"), sf.dominant_state("I::AmNot"))]
+with quiet():
+    loop = [sl.concordancy.execute(sf, a, b, 0, {"used": 0}) for a, b in (("I::Am", "I::AmNot"), ("I::AmNot", "I::Am"))]
+loop_states = [sf.dominant_state(z) if z in sf.constructs else None for z in loop]
+check("the self's loop at the [00] (TMC p.16): [I::Am] :: [I::AmNot] gives NEITHER in either order, where the "
+      "join of its operands would give an existent state",
+      joined in (S.TetraState.TRUE, S.TetraState.BOTH) and loop_states == [S.TetraState.NEITHER] * 2,
+      f"join {joined.name if joined else None}, loop {[x.name if x else None for x in loop_states]}")
 # The unreal meets the unreal (TMC p.44): units in NEITHER and one in TRUE; the NEITHER units are routed
 # against each other and give the conflict, and none of them is ever paired with an existent unit
 with quiet():
