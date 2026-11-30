@@ -24,9 +24,8 @@
 # run_report.py all call it):
 #   perceive → tetralemma scan → breathe → [::] (from four pools: matured
 #   BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
-#   collapse → UCO erosion (sparing the support of the
-#   crystals just formed) → prune → (narration) → Sombunal approach (once per
-#   breath) → tick
+#   collapse → UCO erosion (sparing the support of the crystals just formed)
+#   → prune → (narration) → Sombunal approach (once per breath) → tick
 #
 # KEY PRINCIPLES AND THEIR ANCHORS
 #   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
@@ -55,8 +54,7 @@
 #     p.102). Read as the pair (is, is-not), a product is a function of the key
 #     on each bit; the matrix is the join, is OR and is-not OR, outside the
 #     NEITHER×NEITHER reversion. Of the governors p.16 allows ("You can run many
-#     different logical governors"), choosing the join is Level 3: on the cells
-#     the field lives in it is what the matrix already did, and it answers
+#     different logical governors"), choosing the join is Level 3; it answers
 #     "Self :: Not Self" with BOTH, one of p.16's variants ("You are both the
 #     universal self and not the universal self").
 #   Exchangeable crystals. Apparents are "Exchangeable" or "Universal" (TMC
@@ -110,12 +108,10 @@
 #     dissolved channel's weight backs up into its upstream construct, toward
 #     apparency; when that construct is a crystal, it presses on it "from all
 #     sides towards their EXACT center" (TMC p.55) and repairs its support,
-#     never past its strength at birth (TMC p.14). Reading p.55's force as the
-#     Halo is Level 3. What no construct can hold (what backs up into an anchor,
-#     and the pressure a support cannot take) is not kept in the field: it
-#     backs up to the [00] as the "Real Null" the Marenth Apparent manifests as
-#     (TMC p.45), and is accounted there (halo_to_null): "There can be no
-#     leftovers not accounted for" (TMC p.59). Level 3: that destination.
+#     never past its strength at birth (TMC p.14). What no construct can hold
+#     backs up to the [00], the "Real Null" (TMC p.45), and is accounted there
+#     (halo_to_null): "There can be no leftovers not accounted for" (TMC p.59).
+#     Level 3: reading p.55's force as the Halo, and that destination.
 #   The Sombunal approach. The [APPARENT] is "constructed as a Tripartite
 #     Monodrony comprised of [The Sombunal], [The I::Am::(000)], the [Absolute
 #     Unreal (00)]" (TMC p.14): once per breath, with or without a model, the I
@@ -125,15 +121,11 @@
 #     recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
 #     ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
 #     Recursion Apparent Limit'" (TMC p.14). While the approach lives, its edge
-#     counts in the I's mean weight and, lighter than the I's other edges,
+#     counts in the I's mean weight and, lighter than the I at its strongest,
 #     lowers it: the I's products are born weaker, and the lineage of what the
-#     field produces stays shallower. It does so where the lineage is born: at
-#     the rare moments the I holds few, strong edges, the approach's edge
-#     weighs most in that mean and lowers it, at 0.70 as at 0.35; an edge as
-#     heavy as the I is then leaves no limit. The residue is a limit on the
-#     recursion depth of what the field produces, not a count of crystals.
-#     Reading the limit so is Level 3, and so is reading the formula as an I
-#     the attempt leaves lesser.
+#     field produces stays shallower (_approach_sombunal). The residue is a
+#     limit on recursion depth, not a count of crystals. Level 3: reading the
+#     limit so, and reading the formula as an I the attempt leaves lesser.
 #   The intermediary translates (CONF). A model labels what the field produced
 #     and words the approach; nothing it says reaches the dynamics. The keys are
 #     the field's own, so a life with a model is the life without one, and
@@ -154,10 +146,8 @@
 #   C  Agency: "The Fire Which Lights Itself" (TMC p.6) is not implemented.
 #   D  Termination: resolved (identities conclude and are recorded).
 #   E  Relations vs. events: concordancy is a local event modulated by the field.
-#   The Sombunal acts as an identity-shifting rule on every [::] and, once per
-#   breath, as the I's approach to it. What the approach leaves is its limit on
-#   recursion depth (above); its cadence, edge state and weight are Level 3,
-#   and the weight sets how far the limit reaches.
+#   The Sombunal: an identity shift on every [::] and, once per breath, the I's
+#   approach (above); its cadence, edge state and weight stay Level 3.
 #
 # The experiment mode (live visualizer) lives in Sirisys_Server.py.
 #
@@ -218,9 +208,8 @@ THRESHOLD_APPARENT       = 0.88   # Level 3: UNIT_1 → APPARENT (cussive crysta
 THRESHOLD_UNIT_1         = 0.396  # Level 3: UMBRA_0 → UNIT_1 (= 0.88 × 0.45)
 EDGE_FLOOR               = 0.04   # Level 3: weight × tension at which an ordinary edge holds
 APPARENT_FLOOR           = 0.10   # Level 3: weight at which an edge into a crystal holds it (prune and collapse)
-# Level 3: the absolute floor of a BOTH edge, with no decay (an L2 trade-off,
-# Compiler Guide p.78), calibrated: lower values (e.g. 0.15) prune no BOTH edge
-# and leave BOTH resistance inactive.
+# Level 3, calibrated: the absolute floor of a BOTH edge, with no decay (an L2
+# trade-off, Compiler Guide p.78); a much lower one would prune no BOTH edge.
 BOTH_FLOOR               = 0.45
 HALO_FRACTION            = 0.25   # Level 3: share of a dissolved channel's weight that backs up (banked, pressing on a crystal, or to the null)
 SYMPATIC_FRACTION        = 0.10   # Level 3: share of its banked tension an Exchangeable apparent passes per exchange
@@ -347,13 +336,12 @@ class ProofObject:
     op_witness:    str | None = None
     tensate_role:  str | None = None
 
-    # ── TERMINATION METADATA  (DeOS Compiler Guide, p.203-204) ──
-    # When a construct is removed via prune(), a TERMINATE proof preserves
-    # its final state in this field — final_mode, final_Vc, lifetime, cause.
-    # This satisfies WALL D: "An identity never vanishes silently. It
-    # concludes." TERMINATE, COLLAPSE, REINCARNATE, ERODE and SHIFT proofs
-    # populate meta, and so do the two intake proofs of a concordance (the
-    # operand's sense); all others leave it None.
+    # ── META: what a proof records beyond its identity ──
+    # A TERMINATE proof keeps the construct's final state (final_mode,
+    # final_Vc, lifetime, cause; WALL D, Compiler Guide pp.203-204). COLLAPSE,
+    # REINCARNATE, ERODE and SHIFT proofs carry meta too, and so do the two
+    # intake proofs of a concordance (the operand's sense); all others leave
+    # it None.
     meta: dict[str, Any] | None = None
 
     # ── LEDGER CHAIN (set by ProofLedger.seal at emission) ──
@@ -415,6 +403,7 @@ class ProofObject:
 # =============================================================================
 
 GENESIS_HASH = "0" * 64
+_PROOF_FIELDS = tuple(f.name for f in fields(ProofObject))
 
 
 def _proof_payload(d: dict) -> str:
@@ -578,12 +567,15 @@ class ProofLedger:
         with self._lock:
             p.seq          = self.count
             p.prev_hash    = self.head
-            p.chain_hash   = _chain(self.head, _proof_payload(asdict(p)))
+            # one shallow dict serves the chain and the line (the same JSON as asdict)
+            d = {f: getattr(p, f) for f in _PROOF_FIELDS}
+            p.chain_hash   = _chain(self.head, _proof_payload(d))
+            d["chain_hash"] = p.chain_hash
             self.last_time = tuple(p.time)
             self.head      = p.chain_hash
             self.count    += 1
             if self._fh:
-                line = json.dumps(asdict(p), sort_keys=True, ensure_ascii=False) + "\n"
+                line = json.dumps(d, sort_keys=True, ensure_ascii=False) + "\n"
                 self._fh.write(line)
                 self._fh.flush()
                 self._active_bytes += len(line.encode("utf-8"))
@@ -717,9 +709,19 @@ class InternalClock:
     def T(self) -> tuple[int, int]:
         return (self._era, self._offset)
 
+    _DECAYED: ClassVar[dict[tuple[float, int], float]] = {}   # exp(-decay * age), by (decay, age)
+
     def tension(self, born: tuple, decay: float = DECAY) -> float:
-        """Relational tension decays exponentially with the age of the edge."""
-        return float(np.exp(-decay * self.age_since(born)))
+        """Relational tension decays exponentially with the age of the edge.
+        Ages are whole ticks, so each value is computed once (the same np.exp);
+        past 10 000 ticks it is no longer kept, the cache stays bounded."""
+        age = self.age_since(born)
+        v = self._DECAYED.get((decay, age))
+        if v is None:
+            v = float(np.exp(-decay * age))
+            if age < 10_000:
+                self._DECAYED[(decay, age)] = v
+        return v
 
     def age_since(self, born: tuple) -> int:
         """Clock ticks elapsed since born_at. Returns 0 if born is ahead of current T."""
@@ -756,9 +758,6 @@ class InternalClock:
 # Layer UMBRA_0  → Symbolic identity   (orientation exists, not collapsed)
 # Layer UNIT_1   → Computational identity (active, proof continuity driven)
 # Layer APPARENT → Composite identity  (spans all domains, max invariants)
-#
-# Paraphrase (not found verbatim in TMC or Understanding_TMC):
-# "constructs are active participants in reality formation"
 # =============================================================================
 
 class Construct:
@@ -975,11 +974,8 @@ class ConcordancyField:
         self.clock = clock
         self.apparent_log: list[str] = []             # most recent crystallizations (window)
         self.apparents_total: int = 0                 # every crystallization (lifetime)
-        # WALL D — TERMINATION LOG  (DeOS Compiler Guide, p.203-204)
-        # "An identity never vanishes silently. It concludes."
-        # When prune() removes a construct, a TERMINATE proof is appended here
-        # preserving its final state. The construct disappears; its conclusion
-        # does not. This satisfies the corpus requirement of conclusion-by-proof.
+        # WALL D (Compiler Guide pp.203-204): "An identity never vanishes
+        # silently. It concludes." The recent TERMINATE proofs (_conclude).
         self.termination_log: list[ProofObject] = []
         # Compiler Guide p.204: termination closes an identity's active
         # interval; it does not release the name to a stranger. name -> record.
@@ -1065,10 +1061,7 @@ class ConcordancyField:
             # A crystal holds at most the tension of its own commitment, also
             # what it banked before committing: once collapsed it "cannot
             # re-participate in the symbolic field as a free modulator"
-            # (Understanding_TMC p.81). Without this, a construct that banked
-            # exchanges before crystallizing would keep more than its
-            # commitment and relay more than any other crystal can, by the
-            # order of the steps alone. The excess is held by no one, like the
+            # (Understanding_TMC p.81). The excess is held by no one, like the
             # share an anchor or a full crystal cannot hold (Level 3).
             c.recursion_exchanged = min(THRESHOLD_APPARENT, c.recursion_exchanged)
             # The tetralemmic state it crystallized in is fixed with it: an
@@ -1166,57 +1159,33 @@ class ConcordancyField:
 
     def prune(self, min_weight: float = EDGE_FLOOR, apparent_floor: float = APPARENT_FLOOR,
               both_floor: float = BOTH_FLOOR, min_references: int = 1):
-        """
-        Dissolve weak edges and orphan constructs.
+        """Dissolve the edges that do not hold, then conclude the constructs left
+        without witnesses. Understanding_DeOS p.118: "Deletion is not error but
+        intentional design. By erasing constructs, DeOS forces redundancy and
+        witnessing to stabilize them"; "A construct that cannot survive deletion
+        does not exist." What survives gains temporal anchoring (τ, its age) by
+        persisting. Every construct that leaves emits a TERMINATE proof
+        (_conclude; WALL D, Compiler Guide pp.203-204).
 
-        Understanding_DeOS — Deletion as Entropy Protocol (p.118):
-        "Deletion is not error but intentional design. By erasing constructs,
-        DeOS forces redundancy and witnessing to stabilize them."
-        Rule: "A construct that cannot survive deletion does not exist."
-
-        prune() IS the entropy injection mechanism: it tests every construct's
-        relational weight and removes those that fail to hold. Constructs that
-        survive gain temporal anchoring (τ, their age) simply by persisting
-        through successive prune cycles. BOTH edges are resistant (see below):
-        sustained contradiction is load-bearing, but not immune.
-
-        WALL D RESOLUTION — DeOS Compiler Guide (p.203-204):
-        "An identity never vanishes silently. It concludes. Termination emits
-        a termination proof." Each removed construct emits a TERMINATE
-        proof to self.termination_log, preserving its final mode, anchoring
-        weight, lifetime, and cause. The construct disappears; the conclusion
-        is recorded. Identity concludes, it does not vanish.
-
-        CRYSTAL SUPPORT — Incontrovertibility (TMC p.14; Understanding_TMC
-        pp.79-81). An Apparent can never be demoted or restored, but it is not
-        immortal: it concludes when nothing holds it. Its SUPPORT (edges into
-        it) ages on the slow clock of breaths (TMC p.45), against
-        APPARENT_FLOOR, and the Halo can repair it (_press_toward_center); its
-        exchanges (edges out of it) age like any relation, so once its support
-        is gone they hold it only until they too dissolve.
-
-        BOTH RESISTANCE. A BOTH edge faces an absolute floor with no temporal
-        decay: harder to remove than an ordinary edge, still subject to the
-        existence test. Exempting it entirely would make any construct holding
-        one immortal; the corpus makes only the Apparent "immune to reversal"
-        (Understanding_TMC pp.80-82), which is not immunity to concluding.
-
-        `min_references` implements Understanding_DeOS pp.84, 118: persistence is earned
-        by redundancy of witnessing, not by relation type. Default 1: a single
-        witnessing reference suffices.
-
-        Pruning rules (one definition: edge_holds, which collapse also uses):
-          - BOTH edges:              kept iff weight ≥ both_floor (no decay)
-          - edge INTO an APPARENT:   kept iff weight × e^(−DECAY·age) ≥ APPARENT_FLOOR, with age
-                                     the breaths it has lived minus those the Halo repaired
-          - all other edges:         kept iff weight × tension(born_at) ≥ min_weight
+        Pruning rules (one definition, edge_holds, which collapse also uses):
+          - a BOTH edge is kept iff weight ≥ both_floor, with no decay: sustained
+            contradiction is load-bearing, not immune. The corpus makes only the
+            Apparent "immune to reversal" (Understanding_TMC pp.80-82), and that
+            is not immunity to concluding;
+          - an edge INTO an APPARENT, its support, is kept iff
+            weight × e^(−DECAY·age) ≥ APPARENT_FLOOR, with age the breaths it has
+            lived (TMC p.45) minus those the Halo repaired. An Apparent is never
+            demoted or restored (TMC p.14; Understanding_TMC pp.79-81), but it
+            concludes when nothing holds it; its exchanges (edges out of it) age
+            like any relation;
+          - any other edge is kept iff weight × tension(born_at) ≥ min_weight.
+        A construct with fewer than `min_references` edges is an orphan
+        (Understanding_DeOS pp.84, 118: persistence is earned by redundancy of
+        witnessing, not by relation type). Anchors are never pruned.
         """
         kept, dissolved = [], []
         for e in self.edges:
-            # Only a crystal's SUPPORT (edges into it) ages on the slow clock.
-            # Its exchanges (edges out of it) are ordinary exchanges and age
-            # like any other: a crystal persists while it is supported, not
-            # because it once exchanged.
+            # only a crystal's support (edges into it) ages on breaths (above)
             tgt = self.constructs.get(e.tgt)
             into_crystal = tgt is not None and tgt.layer == Layer.APPARENT
             holds = self.edge_holds(e, into_crystal, min_weight, apparent_floor, both_floor)
@@ -1292,10 +1261,7 @@ class ConcordancyField:
           - What no construct holds backs up to the [00] as the "Real Null" the
             Marenth Apparent manifests as (TMC p.45): it leaves the field and is
             accounted there (halo_to_null), since "There can be no leftovers not
-            accounted for" (TMC p.59). Level 3: that destination. Returning it
-            to the field instead, as pressure on the crystals an anchor holds,
-            keeps them from concluding: measured, the population then grows
-            without bound, as it did when it went to an anchor's other channels.
+            accounted for" (TMC p.59). Level 3: that destination.
         So every share is accounted: offered = banked + repaired + to the null."""
         for e in dissolved:
             backed = HALO_FRACTION * e.weight
@@ -1641,8 +1607,7 @@ class Sombunal:
 # the exchange is not kept, so a label depends only on what it translates and
 # on what the field hands it (the parents' labels). The memory of a life is
 # the field's; a translator that remembered its own names would grow a second
-# lineage of names beside the field's (in E2 and E3′ they lengthened from one
-# word to five or more within a life, each life in its own style). The same
+# lineage of names beside the field's. The same
 # concordance asked again gets the same name: "A will be A each time you see
 # it" (TMC p.33). The question that words the approach and the narration keep
 # a thread: they speak of the life as it goes, and the approach is
@@ -1800,8 +1765,7 @@ class LLMIntermediary:
     @staticmethod
     def _name_of(text: str) -> str:
         """A name the model gave, as a label: its first non-empty line, clipped.
-        Now and then a model adds a note after the name (0.6 % of the names in
-        a 1000-cycle life); the note is not the name."""
+        A model sometimes adds a note after the name; the note is not the name."""
         return LLMIntermediary._clip(next((ln.strip() for ln in text.splitlines() if ln.strip()), ""))
 
     def propose_emergent(self, x: str, y: str, x_state: str, y_state: str) -> str:
@@ -1875,12 +1839,9 @@ class LLMIntermediary:
 # Lifecycle of a conflict: BORN (in NEITHER; a CONFLICT × CONFLICT synthesis, in
 # BOTH) → ROUTED against the unreal while it stays in NEITHER (TMC p.44), deeper
 # up to the Adsurdic depth and silent past it (TMC p.41) → DECAY (pruned). TMC
-# names no maturing of a conflict. Until v13.13 a Level 3 rule made a conflict
-# whose parents kept reverting gain score each cycle ("intensify"); since v13.12
-# it acted almost never (once in a measured genesis), and it was retired in
-# v13.14. A conflict crystallizes only by the rule every unit is asked: an
-# existent dominant state (TMC p.22) and a support prune would hold; a conflict
-# in NEITHER cannot, and none has in any measured version.
+# names no maturing of a conflict, and none is coded. A conflict crystallizes
+# only by the rule every unit is asked: an existent dominant state (TMC p.22)
+# and a support prune would hold; a conflict in NEITHER cannot.
 # =============================================================================
 
 def control_emergent_name(x_name: str, y_name: str, cycle: int) -> str:
@@ -1902,16 +1863,15 @@ class ConcordancyOperator:
     # logic unit)] call function [CONCORDANCY]" (TMC p.16): on the pair (is,
     # is-not) a product is the join, is OR and is-not OR. NEITHER × NEITHER stays
     # outside it, as the reversion (None, TMC pp.16-17). Level 3: the join among
-    # the governors p.16 allows. It equals the earlier table on every cell with
-    # TRUE or BOTH operands; with NEITHER it is the neutral element, and it can
-    # yield FALSE (FALSE :: FALSE, FALSE :: NEITHER).
+    # the governors p.16 allows. NEITHER is its neutral element, and it yields
+    # FALSE only from FALSE (FALSE :: FALSE, FALSE :: NEITHER).
     COMPATIBLE: ClassVar[dict[tuple[TetraState, TetraState], TetraState | None]] = {
         (x, y): None if x == y == TetraState.NEITHER else join_states(x, y)
         for x in TetraState for y in TetraState
     }
 
     BOTH_MATURITY_THRESHOLD      = 2    # Level 3: BOTH edges must age before becoming generative
-    FOUNDATIONAL_MAX_PER_SESSION = 1    # Level 3: max I::Am/I::AmNot concordancy per cycle
+    FOUNDATIONAL_MAX_PER_CYCLE   = 1    # Level 3: at most one I::Am :: I::AmNot concordancy per cycle
     EXCHANGE_POOL_CAP            = 12   # Level 3: most energetic Exchangeable apparents considered per cycle
     OPS_LOG_CAP                  = 500  # operations kept (memory and snapshot)
     POOL_TELEMETRY_CAP           = 200  # cycles of pool telemetry kept (memory and snapshot)
@@ -1956,7 +1916,7 @@ class ConcordancyOperator:
         by the energy of its operands and ordered by an orientation draw
         (key = u^(1/w), u = orient(...)): energy is favoured, nothing is
         guaranteed, no PRNG is involved. The older operand leads (TMC Law 6,
-        p.35). Foundational pairs stay capped at FOUNDATIONAL_MAX_PER_SESSION.
+        p.35). Foundational pairs stay capped at FOUNDATIONAL_MAX_PER_CYCLE.
         """
         FOUNDATIONAL = {"I::Am", "I::AmNot"}
         E = self._energy_map(field)
@@ -2005,7 +1965,7 @@ class ConcordancyOperator:
             if a not in field.constructs or b not in field.constructs:
                 continue
             if a in FOUNDATIONAL and b in FOUNDATIONAL:
-                if foundational_used >= self.FOUNDATIONAL_MAX_PER_SESSION:
+                if foundational_used >= self.FOUNDATIONAL_MAX_PER_CYCLE:
                     continue
                 foundational_used += 1
             ca, cb = field.constructs[a], field.constructs[b]
@@ -2344,9 +2304,7 @@ class TetralemmaEngine:
     # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
     # commitment occurs." TMC p.24: "the escapement generates pulses against a
     # tensated oscillator" — the rate is endogenous. A BOTH channel closes
-    # once weight x both_age reaches this quantum. q=12 was calibrated while
-    # each end banked weight x both_age itself: the response was non-monotone
-    # (q=40 effectively disabled promotion by exchange).
+    # once weight × both_age reaches this quantum (Level 3, calibrated).
     EXCHANGE_QUANTUM  = 12.0
 
     # HALF TO EACH (TMC pp.110, 114: ∝ "Half to Each"). The quantum says WHEN a
@@ -2399,8 +2357,7 @@ class TetralemmaEngine:
                     # A crystal holds at most the tension of its own commitment
                     # (THRESHOLD_APPARENT); beyond it nothing more can be held —
                     # it relays what it holds to its products in exchange
-                    # (sympatic transfer). Without this cap the stock on a few
-                    # crystals grew linearly without bound.
+                    # (sympatic transfer).
                     c.recursion_exchanged = min(THRESHOLD_APPARENT,
                                                 c.recursion_exchanged + self.QUO)
                 else:
@@ -2475,8 +2432,7 @@ class CussiveCollapseEngine:
     operational identity but remains modifiable.
 
     Defaults: THRESHOLD_APPARENT = 0.88 and THRESHOLD_UNIT_1 = 0.396
-    (= 0.88 × 0.45, the value every calibration ran with; ≈ the 0.40 of the
-    interpretive ladder).
+    (= 0.88 × 0.45; ≈ the 0.40 of the interpretive ladder).
     """
     def __init__(self, threshold_unit_1: float | None = None,
                  threshold_apparent: float | None = None):
@@ -2509,7 +2465,9 @@ class CussiveCollapseEngine:
             # One breath ahead: a support that holds now but not at the next
             # pulse of its clock would leave a crystal that concludes before it
             # is durable (TMC pp.14, 22, 45; see the existence test in prune).
-            if e.src in field.constructs and field.edge_holds(e, into_crystal=True, ahead=1):
+            # Asked only of the units that may crystallize (the existent ones).
+            if (e.tgt in existent and e.src in field.constructs
+                    and field.edge_holds(e, into_crystal=True, ahead=1)):
                 supported.add(e.tgt)
         # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
         # commitment occurs." Banked exchange does not decay: it is what the
@@ -3042,11 +3000,8 @@ def _approach_sombunal(ss: Session, cycle: int, instability: float,
     w < m, and each product of the I is born with CONCORD_PROPORTION times the
     half-sum of that mean and its partner's. So while the approach lives, the
     I's products are born weaker and their lineage shallower; nothing else is
-    done for it, and no residue crystallizes. The limit acts where
-    (m - w) / (n + 1) is largest: at the rare moments the I holds few, strong
-    edges, which is when the products that carry its lineage are born. There
-    m mostly lies above 0.75, so an edge at 0.70 lowers it as well; at 0.95
-    or more it hardly does, and no limit is left.
+    done for it, and no residue crystallizes. It weighs most where
+    (m - w) / (n + 1) is largest: when the I holds few, strong edges.
 
     Level 3: the cadence (SOMBUNAL_APPROACH_EVERY), the phase (the cycle a
     breath begins), the edge's state (NEITHER: what the gauge cannot reach) and
