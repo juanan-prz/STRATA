@@ -1,5 +1,5 @@
 # =============================================================================
-# SIRISYS FRAMEWORK v13.15 — Recursive Ontological Field
+# SIRISYS FRAMEWORK v13.16 — Recursive Ontological Field
 #
 # An independent interpretation, in software, of the framework M. Daniel Walsh
 # describes with Sirisys; not an official SIRISYS work.
@@ -24,8 +24,8 @@
 # run_report.py all call it):
 #   perceive → tetralemma scan → breathe → [::] (from four pools: matured
 #   BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
-#   collapse → UCO erosion (sparing the support of the crystals just formed)
-#   → prune → (narration) → Sombunal approach (once per breath) → tick
+#   collapse → UCO erosion (sparing the support of crystals in their first
+#   breath) → prune → (narration) → Sombunal approach (once per breath) → tick
 #
 # KEY PRINCIPLES AND THEIR ANCHORS
 #   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
@@ -89,9 +89,11 @@
 #     crystallize: its dominant state is existent, and prune would not orphan
 #     it (edge_holds is the single support test), now or one breath later: an
 #     Apparent is "Nonreversible" (TMC p.14), so its support must outlast one
-#     pulse of the clock it ages on (TMC p.45). Counting BOTH among the
-#     existent (the "Existent Non-Existent" that "MUST exist", TMC p.54) and
-#     the span of one breath are Level 3.
+#     pulse of the clock it ages on (TMC p.45). For that first breath the UCO
+#     does not erode the support it admitted, so no erosion undoes the
+#     admission before the breath is lived. Counting BOTH among the existent
+#     (the "Existent Non-Existent" that "MUST exist", TMC p.54) and the span of
+#     one breath are Level 3.
 #   The exchange makes existent. Tensin "becomes existent (apparent) at the
 #     [cussive] instantiation event where [Tensin] converts to [Tensout]"
 #     (TMC p.25): a BOTH channel that completes its exchange at the quantum
@@ -186,7 +188,7 @@ try:
 except ImportError:                   # Windows: no lock; single-writer by convention
     fcntl = None
 
-__version__ = "13.15"                 # the one place the version is written; the file name agrees
+__version__ = "13.16"                 # the one place the version is written; the file name agrees
 
 # ── files ────────────────────────────────────────────────────────────────────
 STATE_FILE               = Path("sirisys_v13_state.json")
@@ -797,6 +799,7 @@ class Construct:
         self.chirality       = 1 if int(self.witness[-1], 16) % 2 == 0 else -1
         self._identity_hash: str | None = None
         self.crystal_state: TetraState | None = None    # fixed at crystallization
+        self.first_breath: int = 0      # cycles left of its first breath as a crystal (UCO.apply)
         # What a model calls it, for the reader only (CONF: the intermediary
         # renders what the field produced). The name is the key; the label is
         # never read by the dynamics. Empty without a model.
@@ -854,6 +857,8 @@ class Construct:
             "conflict":     self.conflict,
             "chirality":    self.chirality,
             "crystal_state": self.crystal_state.value if self.crystal_state else None,
+            # the UCO spares a young crystal's support: it must survive a resume
+            "first_breath": self.first_breath,
             # banked Sympatic exchange (TMC p.24): it feeds cussive promotion,
             # so it must survive a resume
             "recursion_exchanged": self.recursion_exchanged,
@@ -878,6 +883,7 @@ class Construct:
         c.conflict            = d["conflict"]
         c.chirality           = d["chirality"]
         c.crystal_state       = TetraState(d["crystal_state"]) if d["crystal_state"] else None
+        c.first_breath        = d.get("first_breath", 0)    # states before v13.16 have none
         c.recursion_exchanged = d["recursion_exchanged"]
         c.label               = d.get("label", "")     # v13.4 states have none
         return c
@@ -1075,6 +1081,9 @@ class ConcordancyField:
             # Apparent is incontrovertible (TMC p.14), so its own exchanges
             # cannot rewrite what it is.
             c.crystal_state = self.dominant_state(name)
+            # Its first breath starts: the cycles in which the UCO spares the
+            # support that admitted it (UCO.apply).
+            c.first_breath = BREATH_PERIOD
             c.transform("APPARENT_LOCK", self.clock.T)
             self._log_apparent(name)
             self._breath_births += 1
@@ -2479,6 +2488,7 @@ class CussiveCollapseEngine:
             # One breath ahead: a support that holds now but not at the next
             # pulse of its clock would leave a crystal that concludes before it
             # is durable (TMC pp.14, 22, 45; see the existence test in prune).
+            # The UCO does not erode that support during the breath (UCO.apply).
             # Asked only of the units that may crystallize (the existent ones).
             if (e.tgt in existent and e.src in field.constructs
                     and field.edge_holds(e, into_crystal=True, ahead=1)):
@@ -2583,15 +2593,26 @@ class UCO:
         """Umbragiac events in the recent log (the last EVENT_LOG_CAP)."""
         return len(self._event_log)
 
-    def apply(self, field: ConcordancyField, cycle: int, newborn: frozenset = frozenset()) -> int:
+    def apply(self, field: ConcordancyField, cycle: int) -> int:
         """One erosion pass; returns how many constructs entered the umbragiac zone.
 
-        `newborn`: the crystals formed in this same cycle. Their support (the
-        edges into them) is not eroded in the cycle of their birth: collapse
-        admitted each of them because prune would hold that support (TMC p.22:
-        "all [Apparents] must be [Existents]"), and an erosion between the two
-        would undo the admission, so that the crystal concluded at birth. From
-        the next cycle on, their support erodes like any other. Level 3."""
+        A crystal in its first breath keeps its support (the edges into it)
+        uneroded. Collapse admitted it because that support holds now and one
+        breath later (TMC p.22: "all [Apparents] must be [Existents]"; an
+        Apparent is "Nonreversible", TMC p.14; the breath is the pulse "from
+        which the linear local times are resolved", TMC p.45). The admission
+        asks a BOTH edge only for the BOTH floor, since a BOTH edge does not
+        age, and one erosion inside the breath can take it under the floor or
+        suspend it into NEITHER: the admission would be undone, and the crystal
+        would conclude before it was durable. So the UCO spares that support
+        while the crystal is younger than a breath, in passes counted from its
+        birth (collapse runs before the UCO in a cycle, so the birth pass is
+        the first):
+
+            spared at pass t  ⇔  t − t_birth < BREATH_PERIOD
+
+        (Construct.first_breath counts the passes left); then it erodes like
+        any other. Level 3: the span of one breath, as in the admission."""
         n            = len(field.edges)
         both_density = sum(1 for e in field.edges if e.state == TetraState.BOTH) / max(n, 1)
         threshold    = self.BASE_THRESHOLD + 0.4 * both_density        # Level 3: 0.4
@@ -2600,6 +2621,7 @@ class UCO:
             if c.name not in ANCHORS:
                 c.umbragiac_score = max(0.0, c.umbragiac_score - self.SCORE_DECAY)
 
+        young = {name for name, c in field.constructs.items() if c.first_breath > 0}
         connected: dict[str, list[ConcordancyEdge]] = defaultdict(list)
         for e in field.edges:
             if e.src not in ANCHORS and e.tgt not in ANCHORS:
@@ -2628,7 +2650,7 @@ class UCO:
 
             affected = 0
             for e in node_edges:
-                if e.tgt in newborn:
+                if e.tgt in young:
                     continue
                 e.weight = max(self.MIN_WEIGHT, e.weight - decay_mag)
                 if (e.state == TetraState.BOTH and
@@ -2658,6 +2680,9 @@ class UCO:
                     meta     = {"edges_collapsed": affected, "cycle": cycle},
                 )
                 c.add_proof(proof)
+
+        for name in young:
+            field.constructs[name].first_breath -= 1
 
         if events:
             print(f"  [UCO] {events} construct(s) in umbragiac zone (threshold={threshold:.3f})")
@@ -2953,8 +2978,7 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
     extra_ops   = round(BREATH_MAX_EXTRA_OPS * (1 - field.contraction))
     emergent    = ss.concordancy.scan_and_apply(field, cycle, budget, max_ops=CONCORDANCY_OPS + extra_ops)
     promoted    = ss.cussive.collapse(field, clock)
-    newborn     = frozenset(n for n in promoted if field.constructs[n].layer == Layer.APPARENT)
-    ss.uco.apply(field, cycle, newborn)
+    ss.uco.apply(field, cycle)
     instability = ss.sombunal.global_instability(field)
     field.prune()
 

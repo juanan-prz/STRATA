@@ -25,10 +25,11 @@ one guards what the field must be, from the primary source:
   - The anchors (Zero Points, I::Am, I::AmNot, SYSTEM) never conclude.
   - The field's own tolerance stays between its floor and 1.
   - "all [Apparents] must be [Existents]" (TMC p.22): no crystal concludes in
-    the cycle it forms, and none is admitted with a support that would not
-    hold one breath later (TMC pp.14, 45). "The non-existent [00] ... cannot
-    be an apparent" (TMC p.22): a unit crystallizes only in an existent state,
-    TRUE or BOTH, never NEITHER.
+    the cycle it forms, none is admitted with a support that would not hold
+    one breath later (TMC pp.14, 45), and the UCO does not erode that support
+    during the crystal's first breath. "The non-existent [00] ... cannot be an
+    apparent" (TMC p.22): a unit crystallizes only in an existent state, TRUE
+    or BOTH, never NEITHER.
   - The exchange makes existent (TMC p.25): a BOTH channel that completes its
     exchange at the quantum stays TRUE.
   - [::] from the key (TMC pp.16, 102): on the pair (is, is-not) every product
@@ -228,6 +229,29 @@ check("the admission over one breath: a support that holds now but not one breat
       and af.constructs["ADM::edge"].layer == S.Layer.UNIT_1
       and af.constructs["ADM::held"].layer == S.Layer.APPARENT,
       f"weight 0.105: {af.constructs['ADM::edge'].layer.name}; weight 0.12: {af.constructs['ADM::held'].layer.name}")
+# The first breath (TMC pp.14, 22, 45): a crystal's BOTH support, its source deep in the umbragiac zone, is
+# not eroded for BREATH_PERIOD passes of the UCO from the crystal's birth, and erodes on the next; the same
+# source's edge into a unit that is no crystal erodes from the first pass
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    fb = S.new_session(S.LLMIntermediary(backend="none"))
+ff = fb.field
+held = ff.add_edge("FB::source", "::", "FB::crystal", weight=0.46, state=S.TetraState.BOTH)
+loose = ff.add_edge("FB::source", "::", "FB::unit", weight=0.46, state=S.TetraState.BOTH)
+with quiet():
+    ff.lock_apparent("FB::crystal")
+    trace = []
+    for cyc in range(S.BREATH_PERIOD + 1):
+        S.UCO().apply(ff, cyc)
+        trace.append((round(held.weight, 4), held.state.name))
+spared = trace[:S.BREATH_PERIOD]
+check("the first breath (TMC pp.14, 22, 45): the UCO spares a crystal's support for BREATH_PERIOD passes from its "
+      "birth and erodes it on the next, while the same source's edge into a unit erodes from the first pass",
+      ff.constructs["FB::crystal"].layer == S.Layer.APPARENT
+      and all(t == (0.46, "BOTH") for t in spared) and trace[-1][0] < 0.46
+      and getattr(ff.constructs["FB::crystal"], "first_breath", 0) == 0 and loose.weight < 0.46,
+      f"spared {sum(t == (0.46, 'BOTH') for t in spared)}/{S.BREATH_PERIOD} passes; then {trace[-1]}; "
+      f"the unit's edge {loose.weight:.3f}")
 # The exchange makes existent (TMC p.25): a BOTH channel with no diverging sibling that reaches the quantum
 # closes TRUE and starts afresh
 with quiet():
