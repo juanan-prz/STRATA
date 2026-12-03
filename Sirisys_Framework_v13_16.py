@@ -60,10 +60,10 @@
 #     "[00] tier self exploration", and of the variants of "Self :: Not Self"
 #     Walsh's favourite is "Neither do you or existence exist, nor do you or
 #     existence not exist" (TMC p.16). So the product of the foundational pair
-#     [I::Am] :: [I::AmNot] is NEITHER, the [00]: it cannot be an apparent
-#     (p.22) and is routed with the unreal (p.44). The join answers every other
-#     concordance. Level 3: the favourite only at the foundational pair, and
-#     after the chirality rule.
+#     [I::Am] :: [I::AmNot] is born NEITHER, the [00]: while it stays there it
+#     cannot be an apparent (p.22), and it is routed with the unreal (p.44). The
+#     join answers every other concordance. Level 3: the favourite only at the
+#     foundational pair, and after the chirality rule.
 #   Exchangeable crystals. Apparents are "Exchangeable" or "Universal" (TMC
 #     p.22); Zero Points are the Universal ones, every other Apparent can be an
 #     operand and stays incontrovertible. A crystal relays a share of the

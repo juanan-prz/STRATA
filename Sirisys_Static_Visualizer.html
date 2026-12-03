@@ -1690,11 +1690,13 @@ async function openFiles(files) {
   const loaded = read.filter(r => r.state).sort((a, b) => (a.state.cycle ?? 0) - (b.state.cycle ?? 0));
   const rejected = read.filter(r => r.error).map(r => r.error);
   const older = loaded.filter(r => r.estimated.length);
-  const runs = new Set(loaded.map(r => runOf(r.state)).filter(Boolean));
+  // A state outside a run folder (the console demonstration's) counts as one more instance
+  const runs = new Set(loaded.map(r => runOf(r.state)));
+  const run = runs.size === 1 ? [...runs][0] : null;
   const note = $('files-note');
   note.className = 'note' + (rejected.length || runs.size > 1 || older.length ? ' warn' : '');
   note.textContent = [
-    loaded.length ? `${loaded.length} file${loaded.length === 1 ? '' : 's'}` + (runs.size === 1 ? ` of run ${[...runs][0]}` : '') : '',
+    loaded.length ? `${loaded.length} file${loaded.length === 1 ? '' : 's'}` + (run ? ` of run ${run}` : '') : '',
     runs.size > 1 ? `from ${runs.size} different runs: a timeline compares one instance with itself` : '',
     rejected.length ? `not a SIRISYS state: ${rejected.join(', ')}` : '',
     ...older.map(r => `${r.file} was written before v13.3: ${r.estimated.join(', ')} estimated, `

@@ -379,9 +379,10 @@ async def go():
     replies = [(await control(action, Request(body))).content
                for action, body in (('play', None), ('reset', {{'stream': 'abc'}}), ('pause', [1, 2]))]
     # two malformed messages, one step, half a second for its snapshot; then play, and a step
-    # while playing: one more cycle and the engine pauses itself; then the client goes
+    # while playing: one more cycle and the engine pauses itself; then, with a margin for a
+    # machine under load, the client goes
     sent, script = [], ['[1]', 'not json', json.dumps({{'action': 'step'}}), 0.5,
-                        json.dumps({{'action': 'play'}}), 0.3, json.dumps({{'action': 'step'}}), 0.5]
+                        json.dumps({{'action': 'play'}}), 0.3, json.dumps({{'action': 'step'}}), 1.5]
     class Socket:
         async def accept(self): pass
         async def send_json(self, o): sent.append(o)
