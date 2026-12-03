@@ -140,7 +140,7 @@ Space works right after a click on any button. A button reached with the keyboar
 - *Counters*: cycle, T, constructs, edges, apparents (every crystallization in the instance; the Zero Points are crystals from the start), concluded, conflicts, BOTH edges, closures in the cycle, reincarnations, top-3 energy, instability (the share of uncrystallized constructs unstable in some way) and how many cycles ago the last crystal formed.
 - *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction) and the tolerance the field sets for itself once per breath.
 - *Layers*, *Modes*, *Lagrangian*: the population by layer, by existence mode and by Lagrangian tag. The tags do not yet govern any decision.
-- *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, energetic conflicts and exchangeable crystals), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
+- *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, energetic conflicts and exchangeable crystals; the fourth, the unreal units, is recorded in the telemetry but not drawn yet), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
 - *Criteria*: see below.
 - *Filters*: hide or show constructs by layer and edges by tetralemmic state.
 
@@ -277,9 +277,9 @@ python3 run_report.py --backend none --profile minimal --cycles 10000 --seeds 3 
 - `llm_null`: the semantic null. On each stream it gives the field the answers the `llm` arm received, in the same order and of the same lengths, but meaningless (text derived from a hash), through both channels and at the same cadence, without calling any model;
 - `degraded`: the control, without a model.
 
-Since v13.5 neither channel reaches the dynamics, so the four arms must seal the same ledger. The report says so at the end (`same ledger in every arm: YES`, and `same_ledger` in the file); a NO would mean the model reached the dynamics, which is a bug. Up to v13.4 names were keys and the arms separated the two channels: that is how E2 was read.
+Since v13.5 neither channel reaches the dynamics, so the four arms must seal the same ledger. The report says so at the end (`same ledger in every arm: YES`, and `same_ledger` in the file); a NO would mean the model reached the dynamics, which is a bug. Up to v13.4 names were keys, so the model did reach the dynamics, and the arms told the effect of each channel apart; the experiments of those versions were read that way.
 
-Without a model only the control runs, with a warning; when `--backend ollama` or `anthropic` is asked for and the model is not available, nothing runs (exit code 3). Withholding the questions as well gives the control bit for bit, which `test_phase1.py` checks.
+Without a model only the control runs, with a warning; when `--backend ollama` or `anthropic` is asked for and the model is not available, nothing runs (exit code 3). A model arm that withholds the questions as well, so that no call reaches the model, is the control bit for bit; `test_phase1.py` checks it.
 
 **The criteria.** Each run is judged by the self-adjustment criteria (`sirisys_measures.LifeCriteria`, the same code as `measure_phase3.py`, `live_c2.py` and the live view):
 
@@ -371,7 +371,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 | `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation, disk use |
 | `test_ontology.py` | What the field must be, cycle by cycle (below) |
 
-`test_ontology.py` checks, from the primary source, that:
+`test_ontology.py` checks, each with its source in TMC where it has one, that:
 
 - Zero Points are never operands;
 - the older operand leads and hands its chirality on;
@@ -393,7 +393,8 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - conflicts respect the Stop Chasm and the Adsurdic depth (TMC p.41);
 - the anchors never conclude;
 - the tolerance stays between its floor and 1;
-- with a model in the loop, every request carries a seed oriented by the history, and two identical runs seal the same ledger.
+- with a model in the loop, every request carries a seed oriented by the history, and two identical runs seal the same ledger;
+- a request carries the system prompt and at most the last 12 messages of its thread, and the intermediary keeps only its last 20, however long the life.
 
 -----
 

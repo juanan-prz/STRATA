@@ -140,7 +140,7 @@ Espacio funciona justo después de hacer clic en cualquier botón. Un botón al 
 - *Counters*: ciclo, T, constructos, aristas, apparents (cada cristalización de la instancia; los Zero Points son cristales desde el principio), concluidos, conflictos, aristas BOTH, cierres en el ciclo, reencarnaciones, energía top-3, inestabilidad (la parte de los constructos no cristalizados que es inestable de algún modo) y hace cuántos ciclos se formó el último cristal.
 - *Breathing*: respiraciones completas, contracción (0 en plena expansión, 1 en plena contracción) y la tolerancia que el campo se fija a sí mismo una vez por respiración.
 - *Layers*, *Modes*, *Lagrangian*: la población por capa, por modo de existencia y por etiqueta lagrangiana. Las etiquetas aún no gobiernan ninguna decisión.
-- *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, conflictos con energía y cristales intercambiables), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
+- *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, conflictos con energía y cristales intercambiables; la cuarta, la de las unidades irreales, queda en la telemetría pero aún no se dibuja), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
 - *Criteria*: ver más abajo.
 - *Filters*: ocultan o muestran constructos por capa y aristas por estado del tetralema.
 
@@ -277,9 +277,9 @@ python3 run_report.py --backend none --profile minimal --cycles 10000 --seeds 3 
 - `llm_null`: el nulo semántico. En cada flujo da al campo las respuestas que recibió el brazo `llm`, en el mismo orden y con las mismas longitudes, pero sin sentido (texto derivado de un hash), por las dos vías y con la misma cadencia, sin llamar a ningún modelo;
 - `degraded`: el control, sin modelo.
 
-Desde la v13.5 ninguna vía llega a la dinámica, así que los cuatro brazos tienen que sellar el mismo ledger. El informe lo dice al final (`same ledger in every arm: YES`, y `same_ledger` en el archivo); un NO querría decir que el modelo ha llegado a la dinámica, y es un error del código. Hasta la v13.4 los nombres eran claves y los brazos separaban las dos vías: así se leyó E2.
+Desde la v13.5 ninguna vía llega a la dinámica, así que los cuatro brazos tienen que sellar el mismo ledger. El informe lo dice al final (`same ledger in every arm: YES`, y `same_ledger` en el archivo); un NO querría decir que el modelo ha llegado a la dinámica, y es un error del código. Hasta la v13.4 los nombres eran claves, así que el modelo sí llegaba a la dinámica, y los brazos separaban el efecto de cada vía; así se leyeron los experimentos de esas versiones.
 
-Sin modelo solo corre el control, con un aviso; si se pide `--backend ollama` o `anthropic` y el modelo no está disponible, no corre nada (código de salida 3). Si además se retiran las preguntas, el brazo coincide bit a bit con el control; lo comprueba `test_phase1.py`.
+Sin modelo solo corre el control, con un aviso; si se pide `--backend ollama` o `anthropic` y el modelo no está disponible, no corre nada (código de salida 3). Un brazo con modelo que retira también las preguntas, de modo que ninguna llamada llega al modelo, coincide bit a bit con el control; lo comprueba `test_phase1.py`.
 
 **Los criterios.** Cada ejecución se juzga con los criterios de autoajuste (`sirisys_measures.LifeCriteria`, el mismo código que usan `measure_phase3.py`, `live_c2.py` y la vista en vivo):
 
@@ -371,10 +371,10 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 | `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación, uso del disco |
 | `test_ontology.py` | Lo que el campo debe ser, ciclo a ciclo (abajo) |
 
-`test_ontology.py` comprueba, según la fuente primaria, que:
+`test_ontology.py` comprueba, cada cosa con su fuente en TMC cuando la tiene, que:
 
 - los Zero Points nunca son operandos;
-- el operando mayor lidera y transmite su quiralidad;
+- el operando más antiguo lidera y transmite su quiralidad;
 - un cristal nunca se degrada ni se altera;
 - un cristal retiene como mucho la tensión de su propio compromiso, también la que acumuló antes de cristalizar;
 - un canal BOTH que se cierra da a cada extremo un [Ꮙ], media unidad, sea cual sea su peso o su edad (Half to Each, TMC pp.110 y 114);
@@ -393,7 +393,8 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - los conflictos respetan la Stop Chasm y la profundidad Adsurdic (TMC p.41);
 - las anclas nunca concluyen;
 - la tolerancia se mantiene entre su suelo y 1;
-- con modelo, cada petición lleva una semilla orientada por la historia, y dos ejecuciones idénticas sellan el mismo ledger.
+- con modelo, cada petición lleva una semilla orientada por la historia, y dos ejecuciones idénticas sellan el mismo ledger;
+- una petición lleva el mensaje de sistema y como mucho los 12 últimos mensajes de su hilo, y el intermediario guarda solo los 20 últimos, por larga que sea la vida.
 
 -----
 
