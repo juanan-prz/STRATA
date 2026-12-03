@@ -240,18 +240,26 @@ held = ff.add_edge("FB::source", "::", "FB::crystal", weight=0.46, state=S.Tetra
 loose = ff.add_edge("FB::source", "::", "FB::unit", weight=0.46, state=S.TetraState.BOTH)
 with quiet():
     ff.lock_apparent("FB::crystal")
-    trace = []
+    trace, kept = [], None
     for cyc in range(S.BREATH_PERIOD + 1):
         S.UCO().apply(ff, cyc)
         trace.append((round(held.weight, 4), held.state.name))
+        if cyc == S.BREATH_PERIOD // 2:                    # a save and a resume in the middle of the breath
+            state = json.loads(json.dumps(ff.to_dict()))
+            kept = S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"].first_breath
+            for cd in state["constructs"]:
+                cd.pop("first_breath", None)              # a state from before v13.16
+            pre1316 = S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"].first_breath
 spared = trace[:S.BREATH_PERIOD]
 check("the first breath (TMC pp.14, 22, 45): the UCO spares a crystal's support for BREATH_PERIOD passes from its "
-      "birth and erodes it on the next, while the same source's edge into a unit erodes from the first pass",
+      "birth and erodes it on the next, while the same source's edge into a unit erodes from the first pass; "
+      "the breath left survives a save and a resume, and a state from before v13.16 resumes with none",
       ff.constructs["FB::crystal"].layer == S.Layer.APPARENT
       and all(t == (0.46, "BOTH") for t in spared) and trace[-1][0] < 0.46
-      and getattr(ff.constructs["FB::crystal"], "first_breath", 0) == 0 and loose.weight < 0.46,
+      and getattr(ff.constructs["FB::crystal"], "first_breath", 0) == 0 and loose.weight < 0.46
+      and kept == S.BREATH_PERIOD - S.BREATH_PERIOD // 2 - 1 and pre1316 == 0,
       f"spared {sum(t == (0.46, 'BOTH') for t in spared)}/{S.BREATH_PERIOD} passes; then {trace[-1]}; "
-      f"the unit's edge {loose.weight:.3f}")
+      f"the unit's edge {loose.weight:.3f}; after a resume mid-breath, {kept} passes left")
 # The exchange makes existent (TMC p.25): a BOTH channel with no diverging sibling that reaches the quantum
 # closes TRUE and starts afresh
 with quiet():

@@ -283,7 +283,7 @@ def join_states(x: TetraState, y: TetraState) -> TetraState:
 
 
 # =============================================================================
-# LAGRANGIAN POINTS — DeOS Compiler Guide, pp.77-82
+# LAGRANGIAN POINTS — DeOS Compiler Guide, pp.77-82 (the invariant, p.80)
 #
 # "If the Five Zero Points act as immovable anchors, the Five Lagrangian
 # Points represent the regions of balance and interplay between forces."
@@ -311,7 +311,8 @@ class LagrangianPoint(Enum):
 # PROOF OBJECT — DeOS Compiler Guide, pp.83-98
 #
 # "Proofs function as mandatory and irreversible memory."
-# "Once emitted, a proof object cannot be discarded, overwritten, or bypassed."
+# "Once emitted, a proof object cannot be discarded, overwritten, or bypassed
+# without violating structural invariance." (p.83)
 #
 # Proof = ⟨id, subject, relation, object, witness, meta⟩
 # meta  = { anchor: Zi, lagrange: Lj, time: (era, offset) }
@@ -1482,12 +1483,13 @@ class ConcordancyField:
 
 def verify_proof_invariant(field: ConcordancyField) -> list[str]:
     """
-    DeOS invariant: ∀C, ∃(Z, L) such that I(C) ⊇ {wC, Zi, Lj}
-    Every non-ZeroPoint ontological construct must have a Lagrangian Point assigned.
-    SYSTEM is excluded — it is perception infrastructure, not an ontological construct.
+    DeOS invariant (Compiler Guide p.80): ∀C, ∃(Z, L) such that I(C) ⊇ {wC, Zi, Lj}
+    Every construct that is not a crystal or a Zero Point must have a Lagrangian
+    Point assigned. SYSTEM is excluded — it is perception infrastructure, not an
+    ontological construct.
     Returns list of construct names that violate the invariant.
 
-    DeOS Compiler Guide, pp.15-20 — Minimax Identity Axiom:
+    DeOS Compiler Guide, pp.9-10 and 20 — Minimax Identity Axiom:
         max(min(X)) = min(max(X))
     Where X = set of representations of a construct across abstraction layers.
     Identity is preserved iff the strongest guarantee at the lowest layer equals
@@ -1504,7 +1506,7 @@ def verify_proof_invariant(field: ConcordancyField) -> list[str]:
             if name not in EXCLUDED and c.layer != Layer.APPARENT and c.lagrange is None]
 
 
-def is_conflict_construct(c: Construct) -> bool:
+def is_conflict_construct(c: Construct | None) -> bool:
     """Conflict identity, fixed by the proof record — never by the label
     (labels depend on LLM output and would behave differently with and
     without an active model). A construct is a conflict iff it received a
@@ -2554,7 +2556,8 @@ class CussiveCollapseEngine:
 # =============================================================================
 # UMBRAGIAC COLLAPSE OPERATOR (UCO)
 #
-# Understanding_TMC (glossary, paraphrase): "[0] / Umbragiac Radialization — directional but not yet collapsed"
+# Understanding_TMC (glossary, p.92): the Umbragiac Field "Corresponds to the [0] plane, a space of
+# directional but unstructured recursion"
 # (TMC p.49-50: [0] Umbragiac Radialization, first plane of existence)
 #
 # Three regimes:
