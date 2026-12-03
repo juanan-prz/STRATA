@@ -14,7 +14,7 @@ Two depth measures:
   (TMC p.41);
 - genealogical depth (Genealogy): how many [::] generations separate a
   construct from what the field did not produce itself (percepts, anchors,
-  questions), for "Depth implies recursive delay from origin"
+  approaches to the Sombunal), for "Depth implies recursive delay from origin"
   (Understanding_TMC p.72).
 
 And the uncertainty of the instant (uncertainty_of_the_instant): what is still
@@ -261,7 +261,7 @@ class Genealogy:
     """Genealogical depth of the field's constructs, read-only.
 
     Depth 0 is anything the field did not produce by [::]: percepts, anchors,
-    questions. The product z of x::y (a concordancy or a conflict) has depth
+    approaches to the Sombunal. The product z of x::y (a concordancy or a conflict) has depth
     1 + max(depth(x), depth(y)).
 
     The parent -> product edges are pruned as they weaken, so depth cannot be
@@ -297,7 +297,7 @@ class Genealogy:
         layers = {}
         for layer in sorted(by_layer):
             ds = by_layer[layer]
-            produced = [d for d in ds if d > 0]     # leaves out percepts, anchors, questions
+            produced = [d for d in ds if d > 0]     # leaves out percepts, anchors, approaches
             layers[layer] = {"n": len(ds), "mean": round(sum(ds) / len(ds), 3), "max": max(ds),
                              "products": len(produced),
                              "mean_products": round(sum(produced) / len(produced), 3) if produced else 0.0}

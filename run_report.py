@@ -24,7 +24,8 @@ WHAT THE REPORT COMPARES
   the two channels.
     llm            the model, through both channels;
     llm_questions  the model asking only the Sombunal questions; the names are
-                   the control's own, so this arm separates the two channels;
+                   the control's own (up to v13.4 this arm separated the two
+                   channels);
     llm_null       the semantic null: on each stream, the model's answers as the
                    llm arm received them, in the same order and of the same
                    lengths, but meaningless (text derived from a hash). It reaches

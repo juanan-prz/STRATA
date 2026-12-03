@@ -61,9 +61,10 @@
 
     /* Tetralemmic states, on the edges: three hues apart from the layers and from the
        interface's own, told apart with any colour vision; NEITHER is neutral
-       (since v13.11 TRUE is most of the edges, and NEITHER few). On the canvas BOTH is also the thickest and the strongest, FALSE dashed and TRUE a
-       little stronger; NEITHER is solid and the thinnest, so that its grey stays visible without
-       outweighing a thin TRUE line beside it. The accent is never data */
+       (since v13.11 TRUE is most of the edges, and NEITHER few). On the canvas BOTH is also
+       the thickest and the strongest, FALSE dashed and TRUE a little stronger; NEITHER is
+       solid and the thinnest, so that its grey stays visible without outweighing a thin
+       TRUE line beside it. The accent is never data */
     --col-TRUE: #5e92ff;
     --col-FALSE: #cb86db;
     --col-BOTH: #f05a0a;
@@ -564,7 +565,7 @@
     <div class="panel-section"><h3 title="tags on constructs and proofs (DeOS Compiler Guide pp.77–80); they do not yet govern any decision">Lagrangian</h3><div id="lagrangian-list"></div></div>
     <div class="panel-section">
       <h3 title="the candidates for [::] this cycle, and what was done with them">Pool telemetry</h3>
-      <div class="stat-row" title="matured BOTH · energetic conflicts · exchangeable crystals (the 12 most energetic)"><span class="stat-key">pools B·C·X</span><span class="stat-val" id="t-pool">—</span></div>
+      <div class="stat-row" title="matured BOTH · energetic conflicts · exchangeable crystals (the 12 most energetic) · unreal units (dominant NEITHER; they pair only among themselves)"><span class="stat-key">pools B·C·X·U</span><span class="stat-val" id="t-pool">—</span></div>
       <div class="stat-row" title="[::] operations that gave a product, of those tried"><span class="stat-key">[::] ok/tried</span><span class="stat-val" id="t-exec">—</span></div>
       <div class="stat-row" title="products with I::Am or I::AmNot as an operand · with a crystal as an operand"><span class="stat-key">foundational · exchange</span><span class="stat-val" id="t-ops">—</span></div>
       <canvas id="telem-chart"></canvas>
@@ -1873,7 +1874,8 @@ function renderBreathing(snap) {
 
 function renderPoolTelemetry(snap) {
   const t = snap.telemetry || {};
-  setText('t-pool', [t.both_pool_size, t.conflict_pool_size, t.exchange_pool_size].map(v => v ?? '—').join(' · '));
+  setText('t-pool', [t.both_pool_size, t.conflict_pool_size, t.exchange_pool_size, t.unreal_pool_size]
+    .map(v => v ?? '—').join(' · '));
   setText('t-exec', (t.executions_successful || 0) + '/' + (t.executions_attempted || 0));
   setText('t-ops', [t.foundational_executions, t.exchange_executions].map(v => v ?? '—').join(' · '));
   if (t.cycle !== undefined) {
