@@ -702,7 +702,7 @@ def orient(key: str) -> float:
 
 class InternalClock:
     ERA_CAPACITY = 10_000
-    DECAY        = 0.08   # relational decay per unit of time (ticks; crystal support: breaths)
+    DECAY        = 0.08   # Level 3: relational decay per unit of time (ticks; crystal support: breaths)
 
     def __init__(self, era: int = 0, offset: int = 0):
         self._era    = era
@@ -1592,7 +1592,7 @@ class Sombunal:
         SYSTEM is excluded — it is a perception channel, not an ontological entity.
         """
         EXCLUDED     = set(ZERO_POINTS) | {"SYSTEM"}
-        Vc_THRESHOLD = 0.25   # below this, construct lacks ontological gravity
+        Vc_THRESHOLD = 0.25   # Level 3: below this, a construct lacks ontological gravity
         non_apparent = [c for c in field.constructs.values()
                         if c.layer != Layer.APPARENT and c.name not in EXCLUDED]
         if not non_apparent:
@@ -1895,10 +1895,13 @@ class ConcordancyOperator:
     POOL_TELEMETRY_CAP           = 200  # cycles of pool telemetry kept (memory and snapshot)
 
     # Conflict regulation
-    MAX_CF_DEPTH            = 4     # Adsurdic Threshold for conflict recursion (TMC p.41)
+    # TMC p.41 names both limits: the Adsurdic Threshold, "[s⁻⁵]", and the Stop Chasm,
+    # "When do we impose the stochastic operation?". The numbers are Level 3: silence
+    # from the fifth level reads the exponent of [s⁻⁵]; TMC gives no count for the chasm.
+    MAX_CF_DEPTH            = 4     # Adsurdic Threshold for conflict recursion
     CF_BASE_WEIGHT          = 0.35  # Level 3: base edge weight for new conflict
     CF_MIN_ENERGY           = 0.30  # Level 3: min umbragiac_score (raised by UCO erosion) for pool C
-    MAX_CONFLICTS_PER_CYCLE = 2     # Stop Chasm — prevent combinatorial growth (TMC p.41)
+    MAX_CONFLICTS_PER_CYCLE = 2     # Stop Chasm: prevents combinatorial growth
 
     def __init__(self, llm: LLMIntermediary, sombunal: Sombunal):
         self.llm      = llm
@@ -2349,6 +2352,8 @@ class TetralemmaEngine:
         a source. Dissolve weak edges toward NEITHER.
         both_age resets to 0 on any state transition — maturity must be earned
         fresh — and only then: an edge that stays in BOTH keeps its age.
+        Returns the channels closed at the quantum in this pass, those that
+        re-arm in the same pass included: each one is a cussive exchange.
         """
         grouped: dict[tuple, list[ConcordancyEdge]] = defaultdict(list)
         for e in field.edges:
@@ -2422,7 +2427,7 @@ class TetralemmaEngine:
 
         if updates:
             print(f"  [TETRALEMMA] {updates} state transition(s).")
-        return updates
+        return matured
 
 
 # =============================================================================
@@ -2973,7 +2978,7 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
     update_field(field, ev, clock)
 
     both_before = sum(1 for e in field.edges if e.state == TetraState.BOTH)
-    ss.tetralemma.scan(field)
+    closures    = ss.tetralemma.scan(field)
     both_after  = sum(1 for e in field.edges if e.state == TetraState.BOTH)
 
     field.breathe()
@@ -3010,7 +3015,7 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
     return {"percepts": ev, "emergent": emergent, "promoted": promoted,
             "contraction": round(field.contraction, 4),
             "instability": instability, "both_before_scan": both_before,
-            "both_after_scan": both_after, "closures": max(0, both_before - both_after),
+            "both_after_scan": both_after, "closures": closures,
             "both_count": both_count, "conflict_count": conflict_count,
             "action": action, "narration": narration, "question": question,
             "approach": approach,

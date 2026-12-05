@@ -1830,8 +1830,8 @@ let watchReported = false;        // a tripped model watch, said once in the log
 const replayNoted = new Set();    // what the log has said of this play of a replay (logReplay)
 
 // The BOTH channels the tetralemmic scan closed at the exchange quantum, as the framework
-// reports them ([EVENTUALITY] N). Its `closures` is the net drop in BOTH edges over the
-// scan, which opens new BOTH while it closes, so it counts fewer.
+// reports them ([EVENTUALITY] N), those that re-arm in the same scan included: the same
+// count as the `closures` of run_cycle.
 function closedAtQuantum(lines) {
   let closed = 0;
   for (const line of lines) {

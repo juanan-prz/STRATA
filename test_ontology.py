@@ -3,6 +3,8 @@
 The other suites guard the record (chain, cuts, tampering, continuity). This
 one guards what the field must be, from the primary source:
   - Zero Points are never operands: they are the Universal apparents (TMC p.22).
+    Nor is the I's approach to the Sombunal: it is the attempt on the
+    unreachable, not a unit of the field (Understanding_TMC p.70).
   - The older operand leads and the product inherits its handedness
     (Law 6, TMC p.35; first chirality dyad, p.50).
   - An Apparent is incontrovertible: while it exists it is never demoted, its
@@ -10,7 +12,8 @@ one guards what the field must be, from the primary source:
   - A crystal holds at most the tension of its own commitment, whenever it
     banked it: once collapsed it is no "free modulator" (Understanding_TMC p.81).
   - Half to Each (TMC pp.110, 114): a BOTH channel that closes exchanges one
-    [Ꮠ], one [Ꮙ] to each end (TMC pp.24, 26), whatever its weight and age.
+    [Ꮠ], one [Ꮙ] to each end (TMC pp.24, 26), whatever its weight and age,
+    and the scan reports every closure, those that re-arm at once included.
   - The escapement (TMC p.24): each BOTH channel beats on its own. A channel
     that closes re-arms wherever it stands, and a sibling still in BOTH keeps
     the exchange it has accumulated (TMC p.59: no leftovers).
@@ -58,7 +61,7 @@ with quiet():
     S = load_framework()
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 CO = S.ConcordancyOperator
-INVARIANTS = ("zp_operand", "leader_not_older", "chirality_not_leader", "crystal_changed",
+INVARIANTS = ("zp_operand", "approach_operand", "leader_not_older", "chirality_not_leader", "crystal_changed",
               "crystal_over_cap", "vanished_silently", "stop_chasm", "adsurdic", "anchor_concluded",
               "tolerance_out", "crystal_concluded_at_birth")
 check = Checks()
@@ -104,6 +107,8 @@ def broken_in(ss, cycle, present, crystals, terminations_before):
         x, y, z = op["x"], op["y"], op["z"]
         if x in S.ZERO_POINTS or y in S.ZERO_POINTS:
             yield "zp_operand"
+        if x.startswith("SOMBUNAL::approach") or y.startswith("SOMBUNAL::approach"):
+            yield "approach_operand"
         cx, cy, cz = f.constructs.get(x), f.constructs.get(y), f.constructs.get(z)
         if cx and cy:
             if (tuple(cx.born_at), x) > (tuple(cy.born_at), y):
@@ -138,7 +143,9 @@ for stream in (0, 1, 2):
     formed += crystals
     for name, cycles in b.items():
         broken[name] += cycles
-check("Zero Points are never operands (TMC p.22)", not broken["zp_operand"])
+check("Zero Points are never operands (TMC p.22), nor is the I's approach to the Sombunal "
+      "(Understanding_TMC p.70)", not broken["zp_operand"] and not broken["approach_operand"],
+      f"Zero Points at cycles {broken['zp_operand'][:5]}, approaches at {broken['approach_operand'][:5]}")
 check("the older operand leads (Law 6, TMC p.35)", not broken["leader_not_older"])
 check("the product inherits the leader's handedness (TMC p.50)", not broken["chirality_not_leader"])
 check("a crystal is never demoted, restated or shifted (TMC p.14)", not broken["crystal_changed"],
@@ -172,15 +179,16 @@ for src, tgt, w in (("H2E::a", "H2E::b", 0.6), ("I::Am", "H2E::c", 0.9), ("H2E::
 ends = ("H2E::a", "H2E::b", "H2E::c", "H2E::crystal", "I::Am")
 held = {n: h2e.field.constructs[n].recursion_exchanged for n in ends}
 with quiet():
-    S.TetralemmaEngine().scan(h2e.field)
+    closed = S.TetralemmaEngine().scan(h2e.field)
 gain = {n: round(h2e.field.constructs[n].recursion_exchanged - held[n], 9) for n in ends}
 check("Half to Each: a BOTH channel that reaches the quantum gives each end one [Ꮙ], whatever it weighed and "
       "however long it stood (the end of two closing channels gets two); an anchor banks nothing; a crystal "
-      "fills up to its commitment, no more; the channel's exchange starts afresh",
+      "fills up to its commitment, no more; the channel's exchange starts afresh; the scan reports the three "
+      "closures, the two that re-arm at once included",
       gain["H2E::b"] == quo and gain["H2E::c"] == quo and gain["H2E::a"] == 2 * quo and gain["I::Am"] == 0
       and h2e.field.constructs["H2E::crystal"].recursion_exchanged == S.THRESHOLD_APPARENT
-      and all(e.both_age == 0 for e in closing),
-      f"[Ꮙ] = {quo}, gains {gain}")
+      and all(e.both_age == 0 for e in closing) and closed == len(closing),
+      f"[Ꮙ] = {quo}, gains {gain}, closures reported {closed}")
 # The escapement (TMC p.24): each BOTH channel beats on its own. Three channels from one source: when the
 # oldest closes, the younger ones keep their age; when the youngest closes, it re-arms although the older
 # ones are still in BOTH

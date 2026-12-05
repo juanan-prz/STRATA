@@ -373,11 +373,11 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 
 `test_ontology.py` checks, each with its source in TMC where it has one, that:
 
-- Zero Points are never operands;
+- Zero Points are never operands, nor is the I's approach to the Sombunal;
 - the older operand leads and hands its chirality on;
 - a crystal is never demoted or altered;
 - a crystal holds at most the tension of its own commitment, also what it banked before crystallizing;
-- a BOTH channel that closes gives each end one [Ꮙ], half a unit, whatever its weight and age (Half to Each, TMC pp.110 and 114);
+- a BOTH channel that closes gives each end one [Ꮙ], half a unit, whatever its weight and age (Half to Each, TMC pp.110 and 114), and the scan counts every closure, those that re-arm at once included;
 - each BOTH channel beats on its own escapement: a channel that closes re-arms wherever it stands, and a sibling still in BOTH keeps the exchange it carries (TMC pp.24, 59);
 - a BOTH channel that completes its exchange stays TRUE, existent (TMC p.25);
 - a unit crystallizes only in an existent state, TRUE or BOTH, never NEITHER (TMC p.22);
