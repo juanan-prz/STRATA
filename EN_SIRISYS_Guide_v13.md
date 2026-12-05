@@ -382,6 +382,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - a BOTH channel that completes its exchange stays TRUE, existent (TMC p.25);
 - a unit crystallizes only in an existent state, TRUE or BOTH, never NEITHER (TMC p.22);
 - every product of `[::]` is the join of its operands' pairs (is, is-not), drawn from the 16-row key, and NEITHER × NEITHER stays the reversion (TMC pp.16, 102);
+- the matrix keeps the key's UNIT LOGIC line, «T = F, F = T» (TMC p.102), read as a duality: exchanging TRUE and FALSE in both operands exchanges the product;
 - the self's loop is at the [00]: [I::Am] :: [I::AmNot] gives NEITHER in either order (TMC p.16);
 - units in NEITHER are routed only against each other, and their encounter is the conflict or, past the Stop Chasm, the fourth corner (TMC pp.41, 44);
 - a conflict in NEITHER is unreal too: it meets an unreal unit and gives a deeper conflict, and is never paired with an existent unit (TMC pp.22, 41, 44);

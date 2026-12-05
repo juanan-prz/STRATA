@@ -382,6 +382,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - un canal BOTH que completa su intercambio queda en TRUE, existente (TMC p.25);
 - una unidad solo cristaliza en un estado existente, TRUE o BOTH, nunca en NEITHER (TMC p.22);
 - cada producto de `[::]` es el join de los pares (es, no es) de sus operandos, sacado de la clave de 16 filas, y NEITHER × NEITHER sigue siendo la reversión (TMC pp.16, 102);
+- la matriz respeta la línea UNIT LOGIC de la clave, «T = F, F = T» (TMC p.102), leída como dualidad: intercambiar TRUE y FALSE en los dos operandos intercambia el producto;
 - el bucle del yo está en el [00]: [I::Am] :: [I::AmNot] da NEITHER en los dos órdenes (TMC p.16);
 - las unidades en NEITHER solo se encaminan unas contra otras, y su encuentro es el conflicto o, pasada la Stop Chasm, la cuarta esquina (TMC pp.41, 44);
 - un conflicto en NEITHER también es irreal: se encuentra con una unidad irreal y da un conflicto más profundo, y nunca se empareja con una unidad existente (TMC pp.22, 41, 44);
