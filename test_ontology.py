@@ -37,6 +37,9 @@ one guards what the field must be, from the primary source:
     exchange at the quantum stays TRUE.
   - [::] from the key (TMC pp.16, 102): on the pair (is, is-not) every product
     is the join, is OR and is-not OR; NEITHER × NEITHER stays the reversion.
+    The matrix keeps the UNIT LOGIC line of the same key, "T = F, F = T"
+    (TMC p.102), read as a duality: exchanging TRUE and FALSE in both
+    operands exchanges the product.
   - The self's loop at the [00] (TMC p.16): the product of the foundational
     pair, "[I am that I am]: :[I am not that I am not]", is NEITHER, Walsh's
     favourite variant of "Self :: Not Self", in either order; the join answers
@@ -318,6 +321,15 @@ check("[::] from the key (TMC pp.16, 102): every product is the join of its oper
       "NEITHER x NEITHER stays the reversion, and the cells with TRUE or BOTH operands are as before",
       dict(CO.COMPATIBLE) == want and all(CO.COMPATIBLE[k] == v for k, v in earlier.items()),
       f"{sum(CO.COMPATIBLE.get(k) == v for k, v in want.items())}/16 cells")
+# "Implicit at the UNIT LOGIC level: ... T = F, F = T" (TMC p.102), read as a duality (Level 3): exchanging
+# TRUE and FALSE in both operands exchanges the product, and the reversion stays the reversion. The duality
+# is the matrix's: existence is not dual, since only TRUE and BOTH crystallize (TMC p.22, checked above)
+swap = {T_: F_, F_: T_, B_: B_, N_: N_}
+undual = [(x, y) for (x, y), z in CO.COMPATIBLE.items()
+          if CO.COMPATIBLE[(swap[x], swap[y])] != (None if z is None else swap[z])]
+check('[::] keeps the UNIT LOGIC duality (TMC p.102: "T = F, F = T"): exchanging TRUE and FALSE in both '
+      "operands exchanges the product",
+      len(CO.COMPATIBLE) == 16 and not undual, f"{16 - len(undual)}/16 cells")
 # The self's loop at the [00] (TMC p.16): "[I am that I am]: :[I am not that I am not]", explored at the
 # "[00] tier"; Walsh's favourite variant of "Self :: Not Self" is "Neither do you or existence exist, nor do you
 # or existence not exist". The foundational product is NEITHER in either order, though the join of the

@@ -68,6 +68,7 @@ import hashlib
 import inspect
 import json
 import platform
+import re
 import statistics
 import sys
 import time
@@ -133,6 +134,8 @@ def integrity_checks():
     changed in substance, and this file must be reviewed before its numbers are
     trusted. Returns the checks and the framework file's sha256[:16]."""
     src = FRAMEWORK.read_text(encoding="utf-8")
+    scan = inspect.getsource(S.TetralemmaEngine.scan)
+    unreal = re.search(r"unreal_cs\s*=\s*\[(.*?)\]", src, re.S)
     checks = {
         "conflict identity from the proof record": hasattr(S, "is_conflict_construct"),
         "no name-based conflict test": src.count("startswith('[CONFLICT'") <= 1,
@@ -157,6 +160,20 @@ def integrity_checks():
         "only the existent crystallizes": "EXISTENT_STATES" in src and "name not in existent" in src,
         "[::] from the key": "join_states(x, y)" in src,
         "the unreal meets the unreal": "(unreal_cs, unreal_cs)" in src,
+        # a closed BOTH channel stays existent (TMC p.25)
+        "a closed channel stays TRUE": re.search(r"e\.state\s*=\s*TetraState\.TRUE", scan) is not None,
+        # a conflict whose dominant state is NEITHER is unreal too (TMC pp.22, 44)
+        "a conflict in NEITHER is unreal too": unreal is not None and "conflict" not in unreal.group(1),
+        "a conflict does not mature": not hasattr(S.ConcordancyOperator, "intensify_conflicts"),
+        # the product of [I::Am] :: [I::AmNot] is the [00] (TMC p.16)
+        "the self's loop at the [00]": re.search(
+            r'if \{x_name, y_name\} == \{"I::Am", "I::AmNot"\}:\s*result_state = TetraState\.NEITHER',
+            src) is not None,
+        # the UCO spares a new crystal's support for one breath, across a resume (TMC pp.14, 22, 45)
+        "a crystal's first breath": ("c.first_breath = BREATH_PERIOD" in src and "e.tgt in young" in src
+                                     and '"first_breath":' in src),
+        # total_closures counts every channel closed at the quantum, re-armed ones included
+        "every closure counted": "return matured" in scan,
     }
     return checks, hashlib.sha256(src.encode()).hexdigest()[:16]
 

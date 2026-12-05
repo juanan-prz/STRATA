@@ -49,12 +49,17 @@
 #     conflicts among them), and that they share the one orientation draw, are
 #     Level 3.
 #   [::] from the key. [::] "may be rendered as the [ALU(arithmetic logic
-#     unit)] call function [CONCORDANCY]" (TMC p.16), and the key to all ALUs
-#     has "one row for each binary function of the two binary variables" (TMC
-#     p.102). Read as the pair (is, is-not), a product is a function of the key
-#     on each bit; the matrix is the join, is OR and is-not OR, outside the
+#     unit)] call function [CONCORDANCY]" (TMC p.16), and Addendum 1.1 is the
+#     "Truth Table 16 Row Key to ALL Arithmetic Logic Units" (TMC p.102): the
+#     standard key of the sixteen binary functions of (p, q), to which Walsh
+#     adds that "There are 16 rows in the key, beginning at row Zero named
+#     “All False”" and "Implicit at the UNIT LOGIC level: ... T = F, F = T".
+#     Read as the pair (is, is-not), a product is a function of the key on
+#     each bit; the matrix is the join, is OR and is-not OR, outside the
 #     NEITHER×NEITHER reversion. Of the governors p.16 allows ("You can run many
-#     different logical governors"), choosing the join is Level 3.
+#     different logical governors"), choosing the join is Level 3. The join
+#     keeps "T = F, F = T" read as a duality: exchanging TRUE and FALSE in both
+#     operands exchanges the product (Level 3 reading; test_ontology.py).
 #   The self's loop at the [00]. The same page explores the [SELF(unit)] "as a
 #     binary procedural loop: [I am that I am]: :[I am not that I am not]", at
 #     "[00] tier self exploration", and of the variants of "Self :: Not Self"
@@ -186,7 +191,7 @@ import numpy as np
 try:
     import fcntl  # POSIX advisory lock (macOS, Linux)
 except ImportError:                   # Windows: no lock; single-writer by convention
-    fcntl = None
+    fcntl = None  # type: ignore[assignment]
 
 __version__ = "13.16"                 # the one place the version is written; the file name agrees
 
@@ -446,7 +451,7 @@ class ProofLedger:
         self.head       = GENESIS_HASH
         self.count      = 0
         self.torn_bytes = 0          # bytes recovered from a torn last line
-        self.last_time  = None       # (era, offset) of the last sealed proof
+        self.last_time: tuple[int, ...] | None = None  # (era, offset) of the last sealed proof
         self._lock      = threading.Lock()
         self._fh        = None
         self._active_bytes = 0
@@ -1113,7 +1118,7 @@ class ConcordancyField:
         for e in self.edges:
             if e.src == name or e.tgt == name:
                 counts[e.state] += e.weight
-        return max(counts, key=counts.get) if counts else TetraState.NEITHER
+        return max(counts, key=counts.__getitem__) if counts else TetraState.NEITHER
 
     # ── breathing ────────────────────────────────────────────────────────
     # TMC p.44: the [000] "rhythmic 'Breathing' cycle wherein the elastic
@@ -1200,7 +1205,8 @@ class ConcordancyField:
         (Understanding_DeOS pp.84, 118: persistence is earned by redundancy of
         witnessing, not by relation type). Anchors are never pruned.
         """
-        kept, dissolved = [], []
+        kept: list[ConcordancyEdge] = []
+        dissolved: list[ConcordancyEdge] = []
         for e in self.edges:
             # only a crystal's support (edges into it) ages on breaths (above)
             tgt = self.constructs.get(e.tgt)
@@ -1680,8 +1686,8 @@ class LLMIntermediary:
         self.host        = (host if host.startswith("http") else "http://" + host).rstrip("/")
         self.max_tokens  = max_tokens
         self.history     = history or []
-        self.request     = []                # the messages of the request in progress
-        self._client     = None
+        self.request: list[dict] = []        # the messages of the request in progress
+        self._client: Any = None
         self._available  = False
         self._call_count = 0
         self._init()
@@ -1882,7 +1888,9 @@ class ConcordancyOperator:
     # is-not) a product is the join, is OR and is-not OR. NEITHER × NEITHER stays
     # outside it, as the reversion (None, TMC pp.16-17). Level 3: the join among
     # the governors p.16 allows. NEITHER is its neutral element, and it yields
-    # FALSE only from FALSE (FALSE :: FALSE, FALSE :: NEITHER).
+    # FALSE only from FALSE (FALSE :: FALSE, FALSE :: NEITHER), as it yields
+    # TRUE only from TRUE: "T = F, F = T" at the UNIT LOGIC level (TMC p.102),
+    # read as a duality (Level 3).
     COMPATIBLE: ClassVar[dict[tuple[TetraState, TetraState], TetraState | None]] = {
         (x, y): None if x == y == TetraState.NEITHER else join_states(x, y)
         for x in TetraState for y in TetraState
@@ -1978,7 +1986,8 @@ class ConcordancyOperator:
                  "candidate_pairs": len(pairs),
                  "executions_attempted": 0, "executions_successful": 0,
                  "foundational_executions": 0, "exchange_executions": 0}
-        emergent, foundational_used = [], 0
+        emergent: list[str] = []
+        foundational_used = 0
         exchange = set(exchange_cs)
         for a, b in ordered:
             if len(emergent) >= max_ops:
@@ -2503,8 +2512,8 @@ class CussiveCollapseEngine:
         # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
         # commitment occurs." Banked exchange does not decay: it is what the
         # construct has already put through the Sympatic channel.
-        for name, c in field.constructs.items():
-            banked = c.recursion_exchanged
+        for name, held in field.constructs.items():
+            banked = held.recursion_exchanged
             if banked:
                 tension[name] += banked
 
@@ -2942,7 +2951,7 @@ class Session:
         self.tetralemma  = TetralemmaEngine()
         self.cussive     = CussiveCollapseEngine()
         self.uco         = UCO()
-        self.resumed_from          = None
+        self.resumed_from: str | None = None
         self.recovery_gap_cycles   = 0
         self.snapshot_ledger_count = 0
 
@@ -3144,7 +3153,8 @@ def resume_session(path: Path, llm: LLMIntermediary | None = None) -> tuple[Sess
     prev = path.with_name(path.name + ".prev")
     if not path.exists() and not prev.exists():
         return None, 0
-    saved, used = None, None
+    saved: dict | None = None
+    used: Path = path                  # the record actually read (set below)
     for candidate in (path, prev):
         if candidate.exists():
             try:
