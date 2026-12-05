@@ -373,11 +373,11 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 
 `test_ontology.py` comprueba, cada cosa con su fuente en TMC cuando la tiene, que:
 
-- los Zero Points nunca son operandos;
+- los Zero Points nunca son operandos, ni tampoco el acercamiento del I al Sombunal;
 - el operando más antiguo lidera y transmite su quiralidad;
 - un cristal nunca se degrada ni se altera;
 - un cristal retiene como mucho la tensión de su propio compromiso, también la que acumuló antes de cristalizar;
-- un canal BOTH que se cierra da a cada extremo un [Ꮙ], media unidad, sea cual sea su peso o su edad (Half to Each, TMC pp.110 y 114);
+- un canal BOTH que se cierra da a cada extremo un [Ꮙ], media unidad, sea cual sea su peso o su edad (Half to Each, TMC pp.110 y 114), y el escaneo cuenta cada cierre, también los que se rearman en el acto;
 - cada canal BOTH late con su propio escape: un canal que se cierra se rearma esté donde esté, y un hermano que sigue en BOTH conserva lo que lleva intercambiado (TMC pp.24, 59);
 - un canal BOTH que completa su intercambio queda en TRUE, existente (TMC p.25);
 - una unidad solo cristaliza en un estado existente, TRUE o BOTH, nunca en NEITHER (TMC p.22);
