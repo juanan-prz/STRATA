@@ -43,6 +43,9 @@ one guards what the field must be, from the primary source:
   - The breath at the field's pace (TMC pp.44-45; v13.17): the inward half
     turns sooner when the cycle's closures run above their mean over a breath,
     later when below; the outward half keeps the base pace.
+  - The scan suspends nothing (v13.17): a light edge of a diverging group
+    keeps its state; an existing edge passes to NEITHER only by the erosion
+    of contradiction.
   - The self's loop at the [00] (TMC p.16): the product of the foundational
     pair, "[I am that I am]: :[I am not that I am not]", is NEITHER, Walsh's
     favourite variant of "Self :: Not Self", in either order; the join answers
@@ -300,6 +303,18 @@ check("the breath at the field's pace (TMC pp.44-45): with the closures above th
       fast[0] < S.BREATH_PERIOD // 2 < slow[0] and steady[0] == S.BREATH_PERIOD // 2
       and fast[1] == slow[1] == steady[1] == S.BREATH_PERIOD // 2 and kept == 3 and pre1317 is None,
       f"inward/outward cycles: fast {fast[:2]}, slow {slow[:2]}, steady {steady[:2]}; mean kept {kept}")
+# The scan suspends nothing (v13.17): a light edge (0.17) whose sibling has another target keeps its state; only
+# the erosion of contradiction suspends an existing edge
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    ws = S.new_session(S.LLMIntermediary(backend="none"))
+light = ws.field.add_edge("WS::source", "::", "WS::a", weight=0.17, state=S.TetraState.TRUE)
+heavy = ws.field.add_edge("WS::source", "::", "WS::b", weight=0.30, state=S.TetraState.TRUE)
+with quiet():
+    S.TetralemmaEngine().scan(ws.field)
+check("the scan suspends nothing: a light edge of a diverging group keeps its state (v13.17 retired the "
+      "suspension by weight)", light.state == S.TetraState.TRUE and heavy.state == S.TetraState.TRUE,
+      f"light {light.state.name}, heavy {heavy.state.name}")
 # The exchange makes existent (TMC p.25): a BOTH channel with no diverging sibling that reaches the quantum
 # closes TRUE and starts afresh
 with quiet():
