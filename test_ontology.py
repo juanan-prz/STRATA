@@ -25,7 +25,11 @@ one guards what the field must be, from the primary source:
   - The Stop Chasm and the Adsurdic threshold (TMC p.41): never more than
     MAX_CONFLICTS_PER_CYCLE conflicts in a cycle, and conflict recursion never
     deeper than MAX_CF_DEPTH.
-  - The anchors (Zero Points, I::Am, I::AmNot, SYSTEM) never conclude.
+  - The anchors (Zero Points, I::Am, I::AmNot, SYSTEM) never conclude, and
+    I::Am, I::AmNot and SYSTEM never crystallize: they are the field's
+    generative substrate, and lock_apparent refuses them.
+  - A pair enters a cycle at most once: the foundational pair
+    [I::Am] :: [I::AmNot] concords at most once per cycle.
   - The field's own tolerance stays between its floor and 1.
   - "all [Apparents] must be [Existents]" (TMC p.22): no crystal concludes in
     the cycle it forms, none is admitted with a support that would not hold
@@ -72,7 +76,7 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 CO = S.ConcordancyOperator
 INVARIANTS = ("zp_operand", "approach_operand", "leader_not_older", "chirality_not_leader", "crystal_changed",
               "crystal_over_cap", "vanished_silently", "stop_chasm", "adsurdic", "anchor_concluded",
-              "tolerance_out", "crystal_concluded_at_birth")
+              "tolerance_out", "crystal_concluded_at_birth", "anchor_crystallized", "foundational_twice")
 check = Checks()
 
 
@@ -103,6 +107,8 @@ def broken_in(ss, cycle, present, crystals, terminations_before):
             yield "vanished_silently"
     ops = [op for op in ss.concordancy.ops_log if op["cycle"] == cycle]
     conflicts = [op for op in ops if op.get("state") == "CONFLICT"]
+    if sum(1 for op in ops if {op["x"], op["y"]} == S.FOUNDATIONAL) > 1:
+        yield "foundational_twice"
     if len(conflicts) > CO.MAX_CONFLICTS_PER_CYCLE:
         yield "stop_chasm"
     if (any(op.get("depth", 0) > CO.MAX_CF_DEPTH for op in conflicts)
@@ -110,6 +116,8 @@ def broken_in(ss, cycle, present, crystals, terminations_before):
         yield "adsurdic"
     if any(a not in f.constructs for a in S.ANCHORS):
         yield "anchor_concluded"
+    if any(f.constructs[a].layer == S.Layer.APPARENT for a in S.ANCHORS - set(S.ZERO_POINTS) if a in f.constructs):
+        yield "anchor_crystallized"
     if not S.TOLERANCE_FLOOR <= f.tolerance <= 1.0:
         yield "tolerance_out"
     for op in ops:
@@ -527,6 +535,19 @@ check("nothing leaves the field without a TERMINATE proof", not broken["vanished
 check("at most MAX_CONFLICTS_PER_CYCLE conflicts in a cycle (Stop Chasm, TMC p.41)", not broken["stop_chasm"])
 check("conflict recursion never passes MAX_CF_DEPTH (Adsurdic threshold, TMC p.41)", not broken["adsurdic"])
 check("the anchors never conclude", not broken["anchor_concluded"])
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    anchored = S.new_session(S.LLMIntermediary(backend="none"))
+    for name in ("I::Am", "I::AmNot", "SYSTEM"):
+        anchored.field.add_construct(name)
+        anchored.field.lock_apparent(name)
+check("I::Am, I::AmNot and SYSTEM never crystallize: lock_apparent refuses them, and no life crystallizes one",
+      not broken["anchor_crystallized"]
+      and all(anchored.field.constructs[n].layer != S.Layer.APPARENT for n in ("I::Am", "I::AmNot", "SYSTEM"))
+      and anchored.field.apparents_total == len([z for z, layer in S.ZERO_POINTS.items()
+                                                 if layer == S.Layer.APPARENT]))
+check("the foundational pair [I::Am] :: [I::AmNot] concords at most once in a cycle (a pair enters a cycle once)",
+      not broken["foundational_twice"])
 check("the tolerance stays between its floor and 1", not broken["tolerance_out"])
 births = broken["crystal_concluded_at_birth"]
 check("no crystal concludes in the cycle it forms: all Apparents must be Existents (TMC p.22)",

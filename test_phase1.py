@@ -243,8 +243,11 @@ check("a name is the first non-empty line of the model's answer: a note after it
       and S.LLMIntermediary._name_of("") == "" and S.LLMIntermediary._name_of("x" * 300).endswith("…"),
       repr(S.LLMIntermediary._name_of("Umbraic\n\nNote: the Sombunal is whispering")))
 with quiet():
-    remote = S.LLMIntermediary(backend="ollama", host="http://10.0.0.5:11434")
-check("ollama on another host is NOT local", not remote.is_local)
+    remote = S.LLMIntermediary(backend="ollama", host="10.0.0.5:11434")
+    api, nobody = S.LLMIntermediary(backend="anthropic"), S.LLMIntermediary(backend="none")
+check("ollama on another host is NOT local, nor is the API; without a model nothing leaves the machine; "
+      "a bare host:port is read as http://",
+      not remote.is_local and remote.host == "http://10.0.0.5:11434" and not api.is_local and nobody.is_local)
 
 
 class FakeMessages:

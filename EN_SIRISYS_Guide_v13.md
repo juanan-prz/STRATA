@@ -37,7 +37,7 @@ Keep every file in one folder, with no subfolders: each program finds the others
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | The test suites |
 | `sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
 | `requirements.txt` | Python dependencies |
-| `pyproject.toml` | The code-quality tools' settings: the framework is formatted with `ruff format`, passes `ruff check` and is strictly typed (`mypy`) |
+| `pyproject.toml` | The code-quality tools' settings: the framework is formatted with `ruff format`, passes every `ruff check` rule but a few listed with their reasons, and is strictly typed for two checkers (`mypy` and `pyright`) |
 | `README.md`, `ES_README.md` | The front page (English, Spanish) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
@@ -65,7 +65,7 @@ A model is optional and, since v13.5, does not change the dynamics: it translate
 | Variable | Values | Default |
 |---|---|---|
 | `SIRISYS_LLM_BACKEND` | `anthropic`, `ollama`, `none` | `anthropic` |
-| `SIRISYS_LLM_MODEL` | a model name | Anthropic: `claude-sonnet-4-6`; Ollama: the first model it lists |
+| `SIRISYS_LLM_MODEL` | a model name | Anthropic: `claude-sonnet-5-5`; Ollama: the first model it lists |
 | `OLLAMA_HOST` | the Ollama address | `http://127.0.0.1:11434` |
 | `ANTHROPIC_API_KEY` | the API key | none |
 
@@ -366,7 +366,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 
 | Suite | What it guards |
 |---|---|
-| `test_sirisys.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back, a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
+| `test_sirisys.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back (across an era, and past a record older than its ledger), a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
 | `test_phase1.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` and `live_c2.py`, and the names and constants the views share with the framework |
 | `test_phase2_guarantee.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
 | `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
@@ -395,7 +395,8 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - nothing leaves the field without a termination proof;
 - no crystal concludes in the cycle it forms;
 - conflicts respect the Stop Chasm and the Adsurdic depth (TMC p.41);
-- the anchors never conclude;
+- the anchors never conclude, and I::Am, I::AmNot and SYSTEM never crystallize;
+- a pair enters a cycle at most once, so the foundational pair [I::Am] :: [I::AmNot] concords at most once per cycle;
 - the tolerance stays between its floor and 1;
 - with a model in the loop, every request carries a seed oriented by the history, and two identical runs seal the same ledger;
 - a request carries the system prompt and at most the last 12 messages of its thread, and the intermediary keeps only its last 20, however long the life.
