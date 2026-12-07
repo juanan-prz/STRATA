@@ -1,7 +1,8 @@
 """Read-only field topology metrics. Pure Python, no external dependencies.
 
-Called once per half-breath (every BREATH_PERIOD/2 cycles) from run_report.py and
-live_c2.py. Samples both expansion and contraction phases of the breath.
+Called once per half base breath (every BREATH_PERIOD/2 cycles) from run_report.py and
+live_c2.py. Since v13.17 the field's own breath varies with its closures, so the
+samples fall at varying phases of it; each carries its contraction.
 Reads the contraction value and breath count directly from the field — no
 hardcoded cycle arithmetic.
 

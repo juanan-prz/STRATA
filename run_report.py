@@ -371,7 +371,7 @@ def run_arm(seed, cycles, llm_active, log, model=None, backend=None, profile="st
         heads.append(S.get_ledger().head[:16])       # where two runs part, if they do
         life.after_cycle(ss, cycle, field_seconds)
         genealogy.update(ss.concordancy, cycle, field)
-        if cycle % (S.BREATH_PERIOD // 2) == 0:       # expansion and contraction of every breath
+        if cycle % (S.BREATH_PERIOD // 2) == 0:       # every half base breath (the field's own breath varies)
             topology.append(field_topology.field_topology(
                 field, cycle=cycle, zero_points=ZERO_POINTS, genealogy=genealogy))
 
