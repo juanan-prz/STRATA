@@ -1,0 +1,56 @@
+# Code-quality tooling for STRATA.
+#
+# The standard applies to the framework first; the other modules join it one by one.
+#   ruff format              the layout (deterministic; no hand alignment)
+#   ruff check               the lint rules below
+#   mypy                     strict typing
+# STRATA has no build step and is not a package: this file only configures the tools.
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+include = ["Sirisys_Framework_v*.py"]
+
+[tool.ruff.lint]
+select = [
+    "F", "E", "W",          # pyflakes, pycodestyle
+    "I",                    # import order
+    "N",                    # naming
+    "D",                    # docstrings (PEP 257)
+    "UP",                   # modern syntax for the target version
+    "ANN",                  # annotations
+    "B",                    # likely bugs
+    "A",                    # shadowed builtins
+    "C4", "SIM", "PIE", "RET", "PERF", "FURB",
+    "PL",                   # pylint
+    "PTH",                  # pathlib
+    "RUF",                  # ruff's own
+    "S",                    # security
+    "BLE",                  # blind except
+    "ERA",                  # commented-out code
+    "PGH", "ISC", "T10", "TID", "ARG", "SLF", "TRY", "FLY", "LOG",
+]
+ignore = [
+    "T201",     # print: the console narration is part of the instrument (Sirisys_Server.py and the reports read it)
+    "RUF001", "RUF002", "RUF003",   # the corpus's notation is Unicode on purpose: ×, →, Ꮠ, Ꮙ, ∅, ⊗
+    "D203", "D213",          # PEP 257: summary on the first line, no blank line before a class docstring
+    "PLR0913", "PLR0917",    # the field's operations take the field's parameters
+    "FBT001", "FBT002",      # (not selected; listed for clarity)
+    "TRY003",                # messages are written where the error is raised
+    "PLR6301",               # methods kept on their class for the API, though they read no state
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.pylint]
+max-branches = 14
+
+[tool.mypy]
+strict = true
+files = ["Sirisys_Framework_v*.py"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["psutil", "anthropic"]       # optional dependencies, imported where they are used
+ignore_missing_imports = true

@@ -1,177 +1,194 @@
-# =============================================================================
-# SIRISYS FRAMEWORK v13.17 — Recursive Ontological Field
-#
-# An independent interpretation, in software, of the framework M. Daniel Walsh
-# describes with Sirisys; not an official SIRISYS work.
-#
-# SOURCES AND LEVELS (every citation in this file is labelled):
-#   Level 1  primary          TMC  — Pre of Then: The Material Constructs
-#                             CONF — other confidential materials and documentation
-#   Level 2  interpretive     Understanding_TMC, Understanding_DeOS,
-#                             DeOS Compiler Guide (Pérez-Gómez)
-#   Level 3  design choice    constants, matrices and mappings decided here
-#                             ("Level 3" in a comment), calibrated by measurement
-#
-# WHAT THE FIELD IS
-#   Constructs connected by edges carrying a tetralemmic state (TRUE, FALSE,
-#   BOTH, NEITHER). The concordancy operator [::] (TMC p.16: "[ALU(…)] call
-#   function [CONCORDANCY]") combines two constructs into a third and records
-#   the event as a lemniscate of proofs (TMC p.26: "[Ꮠ] = [2Ꮙ]"). A construct
-#   rises NULL_00 → UMBRA_0 → UNIT_1 → APPARENT when enough tension reaches it
-#   (cussive collapse); an Apparent is incontrovertible (TMC p.14).
-#
-# ONE CYCLE (run_cycle — the only definition; run(), the server and
-# run_report.py all call it):
-#   perceive → tetralemma scan → breathe → [::] (from four pools: matured
-#   BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
-#   collapse → UCO erosion (sparing the support of crystals in their first
-#   breath) → prune → (narration) → Sombunal approach (once per breath) → tick
-#
-# KEY PRINCIPLES AND THEIR ANCHORS
-#   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
-#     irreversible history) and the question. TMC p.42 separates
-#     unpredictability from the "Stochastic Unit"; the code uses no such unit.
-#   Chirality. Each construct has a handedness; with opposite handedness the
-#     older operand orients the result, so x::y ≠ y::x (TMC Law 6, p.35;
-#     first chirality dyad, p.50).
-#   The fourth corner. The tetralemma "includes all flawed, erroneous,
-#     incomplete or otherwise paraconsistencies as valid" (TMC p.17): past the
-#     conflict cap, NEITHER×NEITHER yields an ordinary NEITHER product.
-#   The unreal meets the unreal. Unreal charges "can only be routed against
-#     each other ... They manifest at higher tiers as 'Artifact of Orientative
-#     Cussions'" (TMC p.44). A unit whose dominant state is NEITHER, the [00]
-#     that "cannot be an apparent" (TMC p.22), stays in the field and enters
-#     [::] only against another such unit: their NEITHER×NEITHER is the
-#     conflict, or past the cap the fourth corner. A conflict in NEITHER is an
-#     unreal charge too, so it meets the unreal: a deeper conflict, a
-#     CONFLICT × CONFLICT synthesis, or past the Adsurdic depth silence
-#     (TMC p.41). Which units count as unreal (by their dominant state, the
-#     conflicts among them), and that they share the one orientation draw, are
-#     Level 3.
-#   [::] from the key. [::] "may be rendered as the [ALU(arithmetic logic
-#     unit)] call function [CONCORDANCY]" (TMC p.16), and Addendum 1.1 is the
-#     "Truth Table 16 Row Key to ALL Arithmetic Logic Units" (TMC p.102): the
-#     standard key of the sixteen binary functions of (p, q), to which Walsh
-#     adds that "There are 16 rows in the key, beginning at row Zero named
-#     “All False”" and "Implicit at the UNIT LOGIC level: ... T = F, F = T".
-#     Read as the pair (is, is-not), a product is a function of the key on
-#     each bit; the matrix is the join, is OR and is-not OR, outside the
-#     NEITHER×NEITHER reversion. Of the governors p.16 allows ("You can run many
-#     different logical governors"), choosing the join is Level 3. The join
-#     keeps "T = F, F = T" read as a duality: exchanging TRUE and FALSE in both
-#     operands exchanges the product (Level 3 reading; test_ontology.py).
-#   The self's loop at the [00]. The same page explores the [SELF(unit)] "as a
-#     binary procedural loop: [I am that I am]: :[I am not that I am not]", at
-#     "[00] tier self exploration", and of the variants of "Self :: Not Self"
-#     Walsh's favourite is "Neither do you or existence exist, nor do you or
-#     existence not exist" (TMC p.16). So the product of the foundational pair
-#     [I::Am] :: [I::AmNot] is born NEITHER, the [00]: while it stays there it
-#     cannot be an apparent (p.22), and it is routed with the unreal (p.44). The
-#     join answers every other concordance. Level 3: the favourite only at the
-#     foundational pair, and after the chirality rule.
-#   Exchangeable crystals. Apparents are "Exchangeable" or "Universal" (TMC
-#     p.22); Zero Points are the Universal ones, every other Apparent can be an
-#     operand and stays incontrovertible. A crystal relays a share of the
-#     tension it holds to its products (sympatic exchange, TMC p.24), and
-#     holds at most the tension of its own commitment, whenever it banked it:
-#     once collapsed it is no "free modulator" (Understanding_TMC p.81).
-#   Half to Each (TMC pp.110, 114). A cussive event carries one unit of
-#     orientation, [Ꮠ] (TMC p.24), and "[Ꮠ] = [2Ꮙ]" (TMC p.26): a BOTH channel
-#     that closes exchanges that unit, one [Ꮙ] to each end. That reading, and
-#     the scale of a [Ꮙ] in units of tension, are Level 3.
-#   The escapement (TMC p.24: "the escapement generates pulses against a
-#     tensated oscillator"). Each BOTH channel beats on its own: it closes when
-#     its own exchange reaches the quantum, and a channel that re-arms never
-#     resets a sibling still in BOTH, whose exchange would be lost unaccounted
-#     ("There can be no leftovers not accounted for", TMC p.59).
-#   Existence. "By setting the truth table in this way, 'The non-existent [00]
-#     or Absolute Unreal cannot be an apparent' ... This means, all [Apparents]
-#     must be [Existents]" (TMC p.22). The tetralemma is written with two
-#     symbols, A and its negation (TMC p.17, image), a "binary quadratic"
-#     (p.18) in which [y] becomes "the 'Non-Existent' operator" (p.20): a state
-#     is the pair (is, is-not). What holds its "is", TRUE or BOTH, is existent;
-#     NEITHER is the [00]. So two tests, both asked of a unit about to
-#     crystallize: its dominant state is existent, and prune would not orphan
-#     it (edge_holds is the single support test), now or one breath later: an
-#     Apparent is "Nonreversible" (TMC p.14), so its support must outlast one
-#     pulse of the clock it ages on (TMC p.45). For that first breath the UCO
-#     does not erode the support it admitted, so no erosion undoes the
-#     admission before the breath is lived. Counting BOTH among the existent
-#     (the "Existent Non-Existent" that "MUST exist", TMC p.54) and the span of
-#     one breath are Level 3.
-#   The exchange makes existent. Tensin "becomes existent (apparent) at the
-#     [cussive] instantiation event where [Tensin] converts to [Tensout]"
-#     (TMC p.25): a BOTH channel that completes its exchange at the quantum
-#     stays TRUE, the existent state that ends the contradiction. That it is
-#     TRUE (BOTH would re-open it; FALSE is not existent) is Level 3.
-#   Two clocks. Relations age on ticks; a crystal's support ages on breaths,
-#     the carrier pulsation "from which the linear local times are resolved"
-#     (TMC p.45). Crystals are durable, not immortal.
-#   Orders of Apparents. "The higher the replicability of an apparent, the
-#     higher the order of that apparent" (TMC p.70). A crystal a BOTH channel
-#     holds is replicated at each beat of that channel: it is of a higher order
-#     and lasts as long as it is replicated. The UCO spares the anchors' edges,
-#     so the crystals the anchors hold are the field's most lasting; every
-#     other crystal lives on its exchanges.
-#   Breathing and tolerance. One field-wide breath (TMC p.44; CONF):
-#     contraction favours crystallization, expansion favours generation. The
-#     inward half goes at the pace of the field's closures, the outward half
-#     at the base pace, so the breath — and the slow clock with it — lasts as
-#     the field makes it (TMC pp.44-45; CONF). Once per breath the field
-#     adjusts its own tolerance so that crystals formed track crystals
-#     concluded (CONF).
-#   Halo of Umbrage (TMC p.47): tensate "backing up" around where it cannot
-#     flow drives "ONLY toward the [00] Marenth Apparent". A share of a
-#     dissolved channel's weight backs up into its upstream construct, toward
-#     apparency; when that construct is a crystal, it presses on it "from all
-#     sides towards their EXACT center" (TMC p.55) and repairs its support,
-#     never past its strength at birth (TMC p.14). What no construct can hold
-#     backs up to the [00], the "Real Null" (TMC p.45), and is accounted there
-#     (halo_to_null): "There can be no leftovers not accounted for" (TMC p.59).
-#     Level 3: reading p.55's force as the Halo, and that destination.
-#   The Sombunal approach. The [APPARENT] is "constructed as a Tripartite
-#     Monodrony comprised of [The Sombunal], [The I::Am::(000)], the [Absolute
-#     Unreal (00)]" (TMC p.14): once per breath, with or without a model, the I
-#     approaches what it cannot reach (TMC p.27: "[Sombunal] :: [I] ::
-#     [Absolute]"). Cadence, edge state and weight are Level 3.
-#   What the approach leaves. The attempt to trace meets "The percussive
-#     recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
-#     ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
-#     Recursion Apparent Limit'" (TMC p.14). While the approach lives, its edge
-#     counts in the I's mean weight and, lighter than the I at its strongest,
-#     lowers it: the I's products are born weaker, and the lineage of what the
-#     field produces stays shallower (_approach_sombunal). The residue is a
-#     limit on recursion depth, not a count of crystals. Level 3: reading the
-#     limit so, and reading the formula as an I the attempt leaves lesser.
-#   The intermediary translates (CONF). A model labels what the field produced
-#     and words the approach; nothing it says reaches the dynamics. The keys are
-#     the field's own, so a life with a model is the life without one, and
-#     replays from its history alone. It names without memory: a label depends
-#     on what it translates and on what the field hands it (the parents'
-#     labels), never on the intermediary's earlier answers.
-#
-# INTEGRITY
-#   Every proof is sealed in an append-only, hash-chained ledger (compressed
-#   segments with an index of hashes). Time never moves backwards, a resumed
-#   instance equals an uninterrupted one, and any later edit, deletion or
-#   reordering of the record is detected. Working memory is windowed; the
-#   ledger keeps everything.
-#
-# OPEN QUESTIONS (WALLS)
-#   A  Substrate: this is digital; the corpus describes analog field processing.
-#   B  Self-sustenance: software stops when the machine stops (CONF).
-#   C  Agency: "The Fire Which Lights Itself" (TMC p.6) is not implemented.
-#   D  Termination: resolved (identities conclude and are recorded).
-#   E  Relations vs. events: concordancy is a local event modulated by the field.
-#   The Sombunal: an identity shift on every [::] and, once per breath, the I's
-#   approach (above); its cadence, edge state and weight stay Level 3.
-#
-# The experiment mode (live visualizer) lives in Sirisys_Server.py.
-#
-# Requires: Python 3.10+, numpy. Optional: psutil (real perception; without it
-# perceive_real raises NoPerception rather than invent readings), anthropic
-# (API model); a local model through Ollama needs no Python package.
-# =============================================================================
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 Juan A. Pérez-Gómez
+"""SIRISYS framework: the recursive ontological field.
+
+An independent interpretation, in software, of the framework M. Daniel Walsh
+describes with Sirisys; not an official SIRISYS work.
+
+SOURCES AND LEVELS (every citation in this file is labelled):
+  Level 1  primary          TMC  — Pre of Then: The Material Constructs
+                            CONF — other confidential materials and documentation
+  Level 2  interpretive     Understanding_TMC, Understanding_DeOS,
+                            DeOS Compiler Guide (Pérez-Gómez)
+  Level 3  design choice    constants, matrices and mappings decided here
+                            ("Level 3" in a comment), calibrated by measurement
+
+CONVENTIONS
+  Units: time in ticks of the InternalClock, (era, offset); the slow clock in
+  breaths; the breath's phase in radians. An edge weighs in [0, 1]; the
+  tension a construct receives, and the exchange it banks, are in the same
+  unit. A citation names its source and page, (TMC p.16), (Understanding_TMC
+  p.66), (Compiler Guide p.203), and its quotations are verbatim. "Level 3"
+  marks the design choices of the dynamics.
+
+WHAT THE FIELD IS
+  Constructs connected by edges carrying a tetralemmic state (TRUE, FALSE,
+  BOTH, NEITHER). The concordancy operator [::] (TMC p.16: "[ALU(…)] call
+  function [CONCORDANCY]") combines two constructs into a third and records
+  the event as a lemniscate of proofs (TMC p.26: "[Ꮠ] = [2Ꮙ]"). A construct
+  rises NULL_00 → UMBRA_0 → UNIT_1 → APPARENT when enough tension reaches it
+  (cussive collapse); an Apparent is incontrovertible (TMC p.14).
+
+ONE CYCLE (run_cycle — the only definition; run(), the server and
+run_report.py all call it):
+  perceive → tetralemma scan → breathe → [::] (from four pools: matured
+  BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
+  collapse → UCO erosion (sparing the support of crystals in their first
+  breath) → prune → (narration) → Sombunal approach (once per breath) → tick
+
+KEY PRINCIPLES AND THEIR ANCHORS
+  No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
+    irreversible history) and the question. TMC p.42 separates
+    unpredictability from the "Stochastic Unit"; the code uses no such unit.
+  Chirality. Each construct has a handedness; with opposite handedness the
+    older operand orients the result, so x::y ≠ y::x (TMC Law 6, p.35;
+    first chirality dyad, p.50).
+  The fourth corner. The tetralemma "includes all flawed, erroneous,
+    incomplete or otherwise paraconsistencies as valid" (TMC p.17): past the
+    conflict cap, NEITHER×NEITHER yields an ordinary NEITHER product.
+  The unreal meets the unreal. Unreal charges "can only be routed against
+    each other ... They manifest at higher tiers as 'Artifact of Orientative
+    Cussions'" (TMC p.44). A unit whose dominant state is NEITHER, the [00]
+    that "cannot be an apparent" (TMC p.22), stays in the field and enters
+    [::] only against another such unit: their NEITHER×NEITHER is the
+    conflict, or past the cap the fourth corner. A conflict in NEITHER is an
+    unreal charge too, so it meets the unreal: a deeper conflict, a
+    CONFLICT × CONFLICT synthesis, or past the Adsurdic depth silence
+    (TMC p.41). Which units count as unreal (by their dominant state, the
+    conflicts among them), and that they share the one orientation draw, are
+    Level 3.
+  [::] from the key. [::] "may be rendered as the [ALU(arithmetic logic
+    unit)] call function [CONCORDANCY]" (TMC p.16), and Addendum 1.1 is the
+    "Truth Table 16 Row Key to ALL Arithmetic Logic Units" (TMC p.102): the
+    standard key of the sixteen binary functions of (p, q), to which Walsh
+    adds that "There are 16 rows in the key, beginning at row Zero named
+    “All False”" and "Implicit at the UNIT LOGIC level: ... T = F, F = T".
+    Read as the pair (is, is-not), a product is a function of the key on
+    each bit; the matrix is the join, is OR and is-not OR, outside the
+    NEITHER×NEITHER reversion. Of the governors p.16 allows ("You can run many
+    different logical governors"), choosing the join is Level 3. The join
+    keeps "T = F, F = T" read as a duality: exchanging TRUE and FALSE in both
+    operands exchanges the product (Level 3 reading; test_ontology.py).
+  The self's loop at the [00]. The same page explores the [SELF(unit)] "as a
+    binary procedural loop: [I am that I am]: :[I am not that I am not]", at
+    "[00] tier self exploration", and of the variants of "Self :: Not Self"
+    Walsh's favourite is "Neither do you or existence exist, nor do you or
+    existence not exist" (TMC p.16). So the product of the foundational pair
+    [I::Am] :: [I::AmNot] is born NEITHER, the [00]: while it stays there it
+    cannot be an apparent (p.22), and it is routed with the unreal (p.44). The
+    join answers every other concordance. Level 3: the favourite only at the
+    foundational pair, and after the chirality rule.
+  Exchangeable crystals. Apparents are "Exchangeable" or "Universal" (TMC
+    p.22); Zero Points are the Universal ones, every other Apparent can be an
+    operand and stays incontrovertible. A crystal relays a share of the
+    tension it holds to its products (sympatic exchange, TMC p.24), and
+    holds at most the tension of its own commitment, whenever it banked it:
+    once collapsed it is no "free modulator" (Understanding_TMC p.81).
+  Half to Each (TMC pp.110, 114). A cussive event carries one unit of
+    orientation, [Ꮠ] (TMC p.24), and "[Ꮠ] = [2Ꮙ]" (TMC p.26): a BOTH channel
+    that closes exchanges that unit, one [Ꮙ] to each end. That reading, and
+    the scale of a [Ꮙ] in units of tension, are Level 3.
+  The escapement (TMC p.24: "the escapement generates pulses against a
+    tensated oscillator"). Each BOTH channel beats on its own: it closes when
+    its own exchange reaches the quantum, and a channel that re-arms never
+    resets a sibling still in BOTH, whose exchange would be lost unaccounted
+    ("There can be no leftovers not accounted for", TMC p.59).
+  Existence. "By setting the truth table in this way, 'The non-existent [00]
+    or Absolute Unreal cannot be an apparent' ... This means, all [Apparents]
+    must be [Existents]" (TMC p.22). The tetralemma is written with two
+    symbols, A and its negation (TMC p.17, image), a "binary quadratic"
+    (p.18) in which [y] becomes "the 'Non-Existent' operator" (p.20): a state
+    is the pair (is, is-not). What holds its "is", TRUE or BOTH, is existent;
+    NEITHER is the [00]. So two tests, both asked of a unit about to
+    crystallize: its dominant state is existent, and prune would not orphan
+    it (edge_holds is the single support test), now or one breath later: an
+    Apparent is "Nonreversible" (TMC p.14), so its support must outlast one
+    pulse of the clock it ages on (TMC p.45). For that first breath the UCO
+    does not erode the support it admitted, so no erosion undoes the
+    admission before the breath is lived. Counting BOTH among the existent
+    (the "Existent Non-Existent" that "MUST exist", TMC p.54) and the span of
+    one breath are Level 3.
+  The exchange makes existent. Tensin "becomes existent (apparent) at the
+    [cussive] instantiation event where [Tensin] converts to [Tensout]"
+    (TMC p.25): a BOTH channel that completes its exchange at the quantum
+    stays TRUE, the existent state that ends the contradiction. That it is
+    TRUE (BOTH would re-open it; FALSE is not existent) is Level 3.
+  Two clocks. Relations age on ticks; a crystal's support ages on breaths,
+    the carrier pulsation "from which the linear local times are resolved"
+    (TMC p.45). Crystals are durable, not immortal.
+  Orders of Apparents. "The higher the replicability of an apparent, the
+    higher the order of that apparent" (TMC p.70). A crystal a BOTH channel
+    holds is replicated at each beat of that channel: it is of a higher order
+    and lasts as long as it is replicated. The UCO spares the anchors' edges,
+    so the crystals the anchors hold are the field's most lasting; every
+    other crystal lives on its exchanges.
+  Breathing and tolerance. One field-wide breath (TMC p.44; CONF):
+    contraction favours crystallization, expansion favours generation. The
+    inward half goes at the pace of the field's closures, the outward half
+    at the base pace, so the breath — and the slow clock with it — lasts as
+    the field makes it (TMC pp.44-45; CONF). Once per breath the field
+    adjusts its own tolerance so that crystals formed track crystals
+    concluded (CONF).
+  Halo of Umbrage (TMC p.47): tensate "backing up" around where it cannot
+    flow drives "ONLY toward the [00] Marenth Apparent". A share of a
+    dissolved channel's weight backs up into its upstream construct, toward
+    apparency; when that construct is a crystal, it presses on it "from all
+    sides towards their EXACT center" (TMC p.55) and repairs its support,
+    never past its strength at birth (TMC p.14). What no construct can hold
+    backs up to the [00], the "Real Null" (TMC p.45), and is accounted there
+    (halo_to_null): "There can be no leftovers not accounted for" (TMC p.59).
+    Level 3: reading p.55's force as the Halo, and that destination.
+  The Sombunal approach. The [APPARENT] is "constructed as a Tripartite
+    Monodrony comprised of [The Sombunal], [The I::Am::(000)], the [Absolute
+    Unreal (00)]" (TMC p.14): once per breath, with or without a model, the I
+    approaches what it cannot reach (TMC p.27: "[Sombunal] :: [I] ::
+    [Absolute]"). Cadence, edge state and weight are Level 3.
+  What the approach leaves. The attempt to trace meets "The percussive
+    recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
+    ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
+    Recursion Apparent Limit'" (TMC p.14). While the approach lives, its edge
+    counts in the I's mean weight and, lighter than the I at its strongest,
+    lowers it: the I's products are born weaker, and the lineage of what the
+    field produces stays shallower (_approach_sombunal). The residue is a
+    limit on recursion depth, not a count of crystals. Level 3: reading the
+    limit so, and reading the formula as an I the attempt leaves lesser.
+  The intermediary translates (CONF). A model labels what the field produced
+    and words the approach; nothing it says reaches the dynamics. The keys are
+    the field's own, so a life with a model is the life without one, and
+    replays from its history alone. It names without memory: a label depends
+    on what it translates and on what the field hands it (the parents'
+    labels), never on the intermediary's earlier answers.
+
+CODE MAP (in file order)
+  constants · layers and tetralemmic states · proofs and the ledger ·
+  orientation · the clock · constructs, edges, Zero Points · the field
+  (breathing, existence, the Halo, readings, persistence) · invariants ·
+  the Sombunal · the intermediary · [::] · the tetralemma engine · cussive
+  collapse · the UCO · the self · perception · the session and its cycle ·
+  continuity · the console demonstration
+
+INTEGRITY
+  Every proof is sealed in an append-only, hash-chained ledger (compressed
+  segments with an index of hashes). Time never moves backwards, a resumed
+  instance equals an uninterrupted one, and any later edit, deletion or
+  reordering of the record is detected. Working memory is windowed; the
+  ledger keeps everything.
+
+OPEN QUESTIONS (WALLS)
+  A  Substrate: this is digital; the corpus describes analog field processing.
+  B  Self-sustenance: software stops when the machine stops (CONF).
+  C  Agency: "The Fire Which Lights Itself" (TMC p.6) is not implemented.
+  D  Termination: resolved (identities conclude and are recorded).
+  E  Relations vs. events: concordancy is a local event modulated by the field.
+  The Sombunal: an identity shift on every [::] and, once per breath, the I's
+  approach (above); its cadence, edge state and weight stay Level 3.
+
+The experiment mode (live visualizer) lives in Sirisys_Server.py.
+
+Requires: Python 3.10+, numpy. Optional: psutil (real perception; without it
+perceive_real raises NoPerception rather than invent readings), anthropic
+(API model); a local model through Ollama needs no Python package.
+"""
 
 import atexit
 import gzip
@@ -184,67 +201,92 @@ import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, fields
 from enum import Enum
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import IO, Any, BinaryIO, ClassVar
 
 import numpy as np
 
 try:
     import fcntl  # POSIX advisory lock (macOS, Linux)
-except ImportError:                   # Windows: no lock; single-writer by convention
+except ImportError:  # Windows: no lock; single-writer by convention
     fcntl = None  # type: ignore[assignment]
 
-__version__ = "13.17"                 # the one place the version is written; the file name agrees
+__version__ = "13.17"  # the one place the version is written; the file name agrees
+
+# A percept, a cycle's report and a model's message travel as plain dictionaries:
+# they are written to JSON as they are.
+Percept = dict[str, Any]
+Record = dict[str, Any]
+Time = tuple[int, ...]  # (era, offset), as the clock gives it
 
 # ── files ────────────────────────────────────────────────────────────────────
-STATE_FILE               = Path("sirisys_v13_state.json")
-LEDGER_FILE              = Path("sirisys_v13_ledger.jsonl")   # append-only proof ledger
+STATE_FILE = Path("sirisys_v13_state.json")
+LEDGER_FILE = Path("sirisys_v13_ledger.jsonl")  # append-only proof ledger
 # the active ledger segment's size before it is compressed (SIRISYS_SEGMENT_BYTES)
-SEGMENT_BYTES            = int(os.environ.get("SIRISYS_SEGMENT_BYTES", str(32 * 1024 * 1024)))
+SEGMENT_BYTES = int(os.environ.get("SIRISYS_SEGMENT_BYTES", str(32 * 1024 * 1024)))
 
 # ── working windows: memory keeps the recent part, the ledger keeps all ──────
-CHAIN_WINDOW             = 64     # proof_chain of each construct
-TERMINATION_WINDOW       = 200    # termination_log
-TERMINATED_INDEX_WINDOW  = 1000   # names remembered for reincarnation
-LINEAGE_WINDOW           = 50     # identity lineage of each construct
-APPARENT_LOG_WINDOW      = 200    # recent crystallization names (apparents_total counts all)
-LLM_CONTEXT              = 12     # messages sent with a request that keeps a thread (question, narration)
-LLM_HISTORY_WINDOW       = 20     # messages the intermediary keeps (and a snapshot saves)
-MODE_WINDOW              = 5      # recent proofs the existence mode reads (and a snapshot keeps)
+CHAIN_WINDOW = 64  # proof_chain of each construct
+TERMINATION_WINDOW = 200  # termination_log
+SNAPSHOT_TERMINATIONS = 100  # the part of termination_log a snapshot keeps
+TERMINATED_INDEX_WINDOW = 1000  # names remembered for reincarnation
+LINEAGE_WINDOW = 50  # identity lineage of each construct
+APPARENT_LOG_WINDOW = 200  # recent crystallization names (apparents_total counts all)
+LLM_CONTEXT = 12  # messages sent with a request that keeps a thread (question, narration)
+LLM_HISTORY_WINDOW = 20  # messages the intermediary keeps (and a snapshot saves)
+MODE_WINDOW = 5  # recent proofs the existence mode reads (and a snapshot keeps)
+
+# ── hashes ───────────────────────────────────────────────────────────────────
+WITNESS_HEX = 16  # hex digits of a witness: SHA-256[:16]
+ORIENT_HEX = 13  # hex digits an orientation reads: 52 bits, a double's mantissa
 
 # ── concordancy ──────────────────────────────────────────────────────────────
-CONCORDANCY_OPS          = 3      # Level 3: [::] operations per cycle (expansion adds up to BREATH_MAX_EXTRA_OPS)
+# Level 3: [::] operations per cycle (expansion adds up to BREATH_MAX_EXTRA_OPS).
+CONCORDANCY_OPS = 3
 # Level 3: the weight of each edge into an emergent, as a share of its operands'
 # mean weight. Accordancy is "governed by the Constants of Proportion" (TMC p.28).
-CONCORD_PROPORTION       = 0.80
+CONCORD_PROPORTION = 0.80
+WEIGHT_DIGITS = 4  # Level 3: the precision a new [::] edge's weight is written with
 
 # ── crystallization and existence ────────────────────────────────────────────
-THRESHOLD_APPARENT       = 0.88   # Level 3: UNIT_1 → APPARENT (cussive crystallization)
-THRESHOLD_UNIT_1         = 0.396  # Level 3: UMBRA_0 → UNIT_1 (= 0.88 × 0.45)
-EDGE_FLOOR               = 0.04   # Level 3: weight × tension at which an ordinary edge holds
-APPARENT_FLOOR           = 0.10   # Level 3: weight at which an edge into a crystal holds it (prune and collapse)
+THRESHOLD_APPARENT = 0.88  # Level 3: UNIT_1 → APPARENT (cussive crystallization)
+THRESHOLD_UNIT_1 = 0.396  # Level 3: UMBRA_0 → UNIT_1 (= 0.88 × 0.45)
+EDGE_FLOOR = 0.04  # Level 3: weight × tension at which an ordinary edge holds
+APPARENT_FLOOR = 0.10  # Level 3: weight at which an edge into a crystal holds it (prune, collapse)
 # Level 3, calibrated: the absolute floor of a BOTH edge, with no decay (an L2
 # trade-off, Compiler Guide p.78); a much lower one would prune no BOTH edge.
-BOTH_FLOOR               = 0.45
-HALO_FRACTION            = 0.25   # Level 3: share of a dissolved channel's weight that backs up (banked, pressing on a crystal, or to the null)
-SYMPATIC_FRACTION        = 0.10   # Level 3: share of its banked tension an Exchangeable apparent passes per exchange
+BOTH_FLOOR = 0.45
+# Level 3: the share of a dissolved channel's weight that backs up (banked,
+# pressing on a crystal, or to the null).
+HALO_FRACTION = 0.25
+SYMPATIC_FRACTION = 0.10  # Level 3: share of its banked tension a crystal passes per exchange
 
 # ── breathing and tolerance ──────────────────────────────────────────────────
-BREATH_PERIOD            = 24     # Level 3: cycles per breath
-SOMBUNAL_APPROACH_EVERY  = BREATH_PERIOD   # Level 3: the I approaches the Sombunal once per breath
-SOMBUNAL_APPROACH_WEIGHT = 0.35   # Level 3: the weight of the I's edge to its approach; the lighter it is than the I at its strongest, the further the limit reaches
-BREATH_DEPTH             = 0.35   # Level 3: how far contraction lowers the cussive thresholds
-BREATH_MAX_EXTRA_OPS     = 2      # Level 3: extra [::] operations at full expansion
-BREATH_PACE_MIN          = 0.5    # Level 3: the inward half's slowest pace, × the base pace
-BREATH_PACE_MAX          = 1.5    # Level 3: its fastest
-TOLERANCE_STEP           = 0.10   # Level 3: how much the field widens/narrows its tolerance per breath
-TOLERANCE_FLOOR          = 0.30   # Level 3: the tolerance never lowers thresholds below 30 %
+BREATH_PERIOD = 24  # Level 3: cycles per breath at the base pace
+SOMBUNAL_APPROACH_EVERY = BREATH_PERIOD  # Level 3: the I approaches the Sombunal once per breath
+# Level 3: the weight of the I's edge to its approach; the lighter it is than the
+# I at its strongest, the further the limit it leaves reaches.
+SOMBUNAL_APPROACH_WEIGHT = 0.35
+BREATH_DEPTH = 0.35  # Level 3: how far contraction lowers the cussive thresholds
+BREATH_MAX_EXTRA_OPS = 2  # Level 3: extra [::] operations at full expansion
+BREATH_PACE_MIN = 0.5  # Level 3: the inward half's slowest pace, × the base pace
+BREATH_PACE_MAX = 1.5  # Level 3: its fastest
+PHASE_EPSILON = 1e-9  # radians: how close to a turn of the breath counts as the turn
+TOLERANCE_STEP = 0.10  # Level 3: how much the field widens/narrows its tolerance per breath
+TOLERANCE_FLOOR = 0.30  # Level 3: the tolerance never lowers thresholds below 30 %
 
 # ── the intermediary ─────────────────────────────────────────────────────────
-MAX_NODE_NAME            = 120    # longest label a model's answer can give a construct
-MAX_LLM_CALLS_PER_CYCLE  = 4      # model calls per cycle for labels and narration (the approach's question is outside it)
+MAX_NODE_NAME = 120  # longest label a model's answer can give a construct
+# Model calls per cycle for labels and narration (the approach's question is outside it).
+MAX_LLM_CALLS_PER_CYCLE = 4
+
+
+def witness_of(text: str) -> str:
+    """Return the witness of a text: the first WITNESS_HEX hex digits of its SHA-256."""
+    return hashlib.sha256(text.encode()).hexdigest()[:WITNESS_HEX]
 
 
 # =============================================================================
@@ -252,11 +294,14 @@ MAX_LLM_CALLS_PER_CYCLE  = 4      # model calls per cycle for labels and narrati
 # (TMC pp.44-50 has a finer taxonomy: [000] [00] [001] [002] [003] [0])
 # =============================================================================
 
+
 class Layer(Enum):
-    NULL_00  = 0  # [00]: proto-recursive potential
-    UMBRA_0  = 1  # [0]:  orientation exists, not yet collapsed
-    UNIT_1   = 2  # [1]:  active recursive existence
-    APPARENT = 3  # incontrovertible — recursion failed gracefully into structure
+    """The four layers a construct rises through, by cussive collapse."""
+
+    NULL_00 = 0  # [00]: proto-recursive potential
+    UMBRA_0 = 1  # [0]: orientation exists, not yet collapsed
+    UNIT_1 = 2  # [1]: active recursive existence
+    APPARENT = 3  # incontrovertible: recursion failed gracefully into structure
 
 
 # =============================================================================
@@ -265,12 +310,18 @@ class Layer(Enum):
 # (TMC pp.16-17: the tetralemma as universal base logic)
 # =============================================================================
 
+
 class TetraState(Enum):
-    # As the pair (is, is-not) of TMC p.17 (image), pp.18, 20:
-    TRUE    = "TRUE"    # orientation confirmed                         (1, 0)  existent
-    FALSE   = "FALSE"   # orientation negated                           (0, 1)
-    BOTH    = "BOTH"    # sustained contradiction — generative tension  (1, 1)  existent
-    NEITHER = "NEITHER" # pre-ontological suspension: the [00]          (0, 0)
+    """The four tetralemmic states, each the pair (is, is-not) of TMC p.17 (image), pp.18, 20.
+
+    TRUE (1, 0) and BOTH (1, 1) hold their "is": they are the existent states.
+    FALSE is (0, 1), and NEITHER, (0, 0), is the [00].
+    """
+
+    TRUE = "TRUE"  # orientation confirmed
+    FALSE = "FALSE"  # orientation negated
+    BOTH = "BOTH"  # sustained contradiction: generative tension
+    NEITHER = "NEITHER"  # pre-ontological suspension: the [00]
 
 
 # The existent states: those that hold their "is" (TMC p.17, image; pp.18, 20, 22).
@@ -280,14 +331,16 @@ EXISTENT_STATES = frozenset({TetraState.TRUE, TetraState.BOTH})
 
 # The same pairs as data, for [::] (TMC pp.16, 102; see ConcordancyOperator).
 IS_ISNOT: dict[TetraState, tuple[int, int]] = {
-    TetraState.TRUE: (1, 0), TetraState.FALSE: (0, 1),
-    TetraState.BOTH: (1, 1), TetraState.NEITHER: (0, 0),
+    TetraState.TRUE: (1, 0),
+    TetraState.FALSE: (0, 1),
+    TetraState.BOTH: (1, 1),
+    TetraState.NEITHER: (0, 0),
 }
 _STATE_OF_PAIR = {pair: state for state, pair in IS_ISNOT.items()}
 
 
 def join_states(x: TetraState, y: TetraState) -> TetraState:
-    """The join of the 16-row key on the pair (is, is-not): is OR, is-not OR."""
+    """Return the join of the 16-row key on the pair (is, is-not): is OR, is-not OR."""
     (ax, bx), (ay, by) = IS_ISNOT[x], IS_ISNOT[y]
     return _STATE_OF_PAIR[(ax | ay, bx | by)]
 
@@ -309,7 +362,10 @@ def join_states(x: TetraState, y: TetraState) -> TetraState:
 #   L5 — perception events (entropy=real-world data vs. determinism=framework logic)
 # =============================================================================
 
+
 class LagrangianPoint(Enum):
+    """The five Lagrangian equilibria a construct or a proof is governed by."""
+
     L1 = "L1"  # Safety vs. liveness
     L2 = "L2"  # Redundancy vs. efficiency
     L3 = "L3"  # Local vs. global identity
@@ -324,24 +380,30 @@ class LagrangianPoint(Enum):
 # "Once emitted, a proof object cannot be discarded, overwritten, or bypassed
 # without violating structural invariance." (p.83)
 #
-# Proof = ⟨id, subject, relation, object, witness, meta⟩
-# meta  = { anchor: Zi, lagrange: Lj, time: (era, offset) }
+# Proof = ⟨id, subject, relation, object, witness, meta⟩, where meta holds the
+# anchor Zi, the Lagrangian point Lj and the time (era, offset).
 #
 # Proofs accumulate in a chain — they are never erased, only extended.
 # A proof can itself become the subject of a new proof (recursive chaining).
 # =============================================================================
 
+
 @dataclass
 class ProofObject:
-    id:       str                       # e.g. "concordancy::c3", "conflict::tensin_left::c7"
-    subject:  str                       # witness of the construct being certified
-    relation: str                       # CONCORDANCE | CONFLICT | COLLAPSE | PERCEIVE | ERODE
-                                        # | REINCARNATE | TERMINATE | SHIFT (INTENSIFY: ledgers before v13.14)
-    object:   str                       # witness or ZP name validated against
-    witness:  str                       # SHA-256[:16] of this proof's own identity
-    anchor:   str                       # Zi — Zero Point anchoring this proof
-    lagrange: str                       # Li — Lagrangian equilibrium governing it
-    time:     list[int]                 # [era, offset] of emission
+    """One proof: what happened to which construct, when, anchored where.
+
+    `relation` is one of CONCORDANCE, CONFLICT, COLLAPSE, PERCEIVE, ERODE,
+    REINCARNATE, TERMINATE or SHIFT (ledgers before v13.14 also hold INTENSIFY).
+    """
+
+    id: str  # e.g. "concordancy::c3", "conflict::tensin_left::c7"
+    subject: str  # witness of the construct being certified
+    relation: str  # see the class docstring
+    object: str  # witness or ZP name validated against
+    witness: str  # SHA-256[:16] of this proof's own identity
+    anchor: str  # Zi — Zero Point anchoring this proof
+    lagrange: str  # Li — Lagrangian equilibrium governing it
+    time: list[int]  # [era, offset] of emission
 
     # ── LEMNISCATE STRUCTURE  (TMC p.26: "[Ꮠ] = [2Ꮙ]"; "They only exist in a pair.") ──
     # When a [::] event produces three correlated proofs (one per participant —
@@ -353,8 +415,8 @@ class ProofObject:
     #   TENSOUT      — outgoing emergent or conflict (z)
     # Every other proof (PERCEIVE, ERODE, COLLAPSE, REINCARNATE, TERMINATE,
     # SHIFT, genesis, question) stands alone: no role, no op_witness.
-    op_witness:    str | None = None
-    tensate_role:  str | None = None
+    op_witness: str | None = None
+    tensate_role: str | None = None
 
     # ── META: what a proof records beyond its identity ──
     # A TERMINATE proof keeps the construct's final state (final_mode,
@@ -365,36 +427,55 @@ class ProofObject:
     meta: dict[str, Any] | None = None
 
     # ── LEDGER CHAIN (set by ProofLedger.seal at emission) ──
-    seq:        int | None = None   # global emission order
-    prev_hash:  str | None = None   # chain_hash of the previous proof
-    chain_hash: str | None = None   # SHA-256(prev_hash || canonical content)
+    seq: int | None = None  # global emission order
+    prev_hash: str | None = None  # chain_hash of the previous proof
+    chain_hash: str | None = None  # SHA-256(prev_hash || canonical content)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> Record:
+        """Return the proof as a JSON-ready dictionary (its ledger line)."""
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "ProofObject":
+    def from_dict(cls, d: Record) -> "ProofObject":
+        """Rebuild a proof from its dictionary."""
         return cls(**{f.name: d[f.name] for f in fields(cls)})
 
     @staticmethod
-    def make(id: str, subject: str, relation: str, object: str,
-             anchor: str, lagrange: LagrangianPoint, T: tuple,
-             op_witness: str | None = None,
-             tensate_role: str | None = None,
-             meta: dict[str, Any] | None = None) -> "ProofObject":
-        """Emit a proof object with a deterministic witness derived from its content.
-        The same inputs always produce the same witness — proofs are reproducible.
+    def make(
+        id: str,  # noqa: A002 — the field names of the proof tuple
+        subject: str,
+        relation: str,
+        object: str,  # noqa: A002
+        anchor: str,
+        lagrange: LagrangianPoint,
+        T: Time,  # noqa: N803 — T = (era, offset), the corpus's notation
+        op_witness: str | None = None,
+        tensate_role: str | None = None,
+        meta: dict[str, Any] | None = None,
+    ) -> "ProofObject":
+        """Emit a proof with a deterministic witness, and seal it in the ledger.
 
-        op_witness + tensate_role entangle this proof with its lemniscate partners
-        when emitted during a [::] event (Ꮠ = 2Ꮙ).
-        meta carries what the proof records beyond its identity — for a TERMINATE
-        proof, the construct's last state (final_mode, final_Vc, lifetime, cause).
-        It is sealed in the ledger but not part of the witness."""
-        raw = f"{id}::{subject}::{relation}::{object}::{anchor}::{lagrange.value}::{T}"
-        w   = hashlib.sha256(raw.encode()).hexdigest()[:16]
-        p = ProofObject(id=id, subject=subject, relation=relation, object=object,
-                        witness=w, anchor=anchor, lagrange=lagrange.value, time=list(T),
-                        op_witness=op_witness, tensate_role=tensate_role, meta=meta)
+        The same inputs always produce the same witness: proofs are reproducible.
+        `op_witness` and `tensate_role` entangle the proof with its lemniscate
+        partners when it is emitted by a [::] event (Ꮠ = 2Ꮙ). `meta` carries
+        what the proof records beyond its identity (for a TERMINATE proof, the
+        construct's last state); it is sealed in the ledger but is not part of
+        the witness.
+        """
+        w = witness_of(f"{id}::{subject}::{relation}::{object}::{anchor}::{lagrange.value}::{T}")
+        p = ProofObject(
+            id=id,
+            subject=subject,
+            relation=relation,
+            object=object,
+            witness=w,
+            anchor=anchor,
+            lagrange=lagrange.value,
+            time=list(T),
+            op_witness=op_witness,
+            tensate_role=tensate_role,
+            meta=meta,
+        )
         # Every emitted proof is sealed into the append-only ledger.
         _LEDGER.seal(p)
         return p
@@ -424,15 +505,18 @@ class ProofObject:
 
 GENESIS_HASH = "0" * 64
 _PROOF_FIELDS = tuple(f.name for f in fields(ProofObject))
+GZIP_LEVEL = 6  # compression of a closed segment
+READ_CHUNK = 65536  # bytes read at a time when a line's start is searched backwards
 
 
-def _proof_payload(d: dict) -> str:
-    """Canonical serialization used for chaining (chain_hash excluded)."""
+def _proof_payload(d: Record) -> str:
+    """Return the canonical serialization used for chaining (chain_hash excluded)."""
     d = {k: v for k, v in d.items() if k != "chain_hash"}
     return json.dumps(d, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
 def _chain(prev_hash: str, payload: str) -> str:
+    """Return the chain hash of a proof: SHA-256(prev_hash || payload)."""
     return hashlib.sha256((prev_hash + payload).encode("utf-8")).hexdigest()
 
 
@@ -449,57 +533,64 @@ class ProofLedger:
     The chain is continuous across segments. Rotation is crash-safe: the
     compressed copy is written and renamed first, then the index, and only
     then is the active segment truncated; recovery repairs any intermediate
-    state without losing or duplicating a committed proof."""
+    state without losing or duplicating a committed proof. Without a path the
+    ledger lives in memory only (tests, experiments).
+    """
 
-    def __init__(self, path: Path | None = None):
-        self.path       = Path(path) if path else None
-        self.head       = GENESIS_HASH
-        self.count      = 0
-        self.torn_bytes = 0          # bytes recovered from a torn last line
+    def __init__(self, path: Path | None = None) -> None:
+        """Open the ledger at `path` (locked, recovered), or an in-memory one."""
+        self.path = Path(path) if path else None
+        self.head = GENESIS_HASH
+        self.count = 0
+        self.torn_bytes = 0  # bytes recovered from a torn last line
         self.last_time: tuple[int, ...] | None = None  # (era, offset) of the last sealed proof
-        self._lock      = threading.Lock()
-        self._fh        = None
+        self._lock = threading.Lock()
+        self._fh: IO[str] | None = None
         self._active_bytes = 0
         if self.path:
             # Lock first, then recover: one writer per ledger, ever.
-            self._fh = open(self.path, "a", encoding="utf-8")   # noqa: SIM115 — held open, closed by close()
+            self._fh = self.path.open("a", encoding="utf-8")  # held open; close() closes it
             if fcntl is not None:
                 try:
                     fcntl.flock(self._fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 except BlockingIOError:
                     self._fh.close()
                     self._fh = None
-                    raise RuntimeError(f"Ledger {self.path} is already open by another "
-                                       f"writer — refusing to fork the chain.") from None
-            self._recover()
+                    raise RuntimeError(
+                        f"Ledger {self.path} is already open by another writer — refusing to fork the chain."
+                    ) from None
+            self._recover(self.path)
             atexit.register(self.close)
 
     # ── segment bookkeeping ──────────────────────────────────────────────
     @staticmethod
     def _base(path: Path) -> str:
-        """The ledger's name without its .jsonl suffix."""
-        name = str(path)
-        return name.removesuffix(".jsonl")
+        """Return the ledger's name without its .jsonl suffix."""
+        return str(path).removesuffix(".jsonl")
 
     @staticmethod
     def index_path(path: Path) -> Path:
+        """Return the path of the index of closed segments."""
         return Path(ProofLedger._base(path) + ".index.json")
 
     @staticmethod
     def segment_path(path: Path, n: int) -> Path:
+        """Return the path of the n-th closed segment (counted from 1)."""
         return Path(f"{ProofLedger._base(path)}.{n:06d}.jsonl.gz")
 
     @staticmethod
-    def read_index(path: Path) -> list:
+    def read_index(path: Path) -> list[Record]:
+        """Return the closed segments, in order (empty if none was closed)."""
         ip = ProofLedger.index_path(path)
-        return json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else []
+        index: list[Record] = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else []
+        return index
 
     @staticmethod
-    def _rfind_newline(f, start: int) -> int:
-        """Position of the last b'\\n' at or before `start`, or -1."""
-        pos, chunk = start, 65536
+    def _rfind_newline(f: BinaryIO, start: int) -> int:
+        """Return the position of the last newline at or before `start`, or -1."""
+        pos = start
         while pos >= 0:
-            lo = max(0, pos - chunk + 1)
+            lo = max(0, pos - READ_CHUNK + 1)
             f.seek(lo)
             buf = f.read(pos - lo + 1)
             i = buf.rfind(b"\n")
@@ -508,20 +599,32 @@ class ProofLedger:
             pos = lo - 1
         return -1
 
-    def _recover(self):
-        index = self.read_index(self.path)
+    def _recover(self, path: Path) -> None:
+        """Bring the ledger back to its last committed proof after any interruption.
+
+        Three interruptions are repaired, in this order: a compressed segment
+        the index never listed (discarded); a torn last line, a power cut in
+        the middle of a write (kept aside in <name>.torn, never committed); and
+        an active segment that was compressed but not yet truncated (emptied).
+        The torn line is repaired first, so that a torn first line after a
+        rotation is not read as a proof.
+        """
+        index = self.read_index(path)
         # A compressed segment the index does not list was never committed.
         n = len(index) + 1
-        while self.segment_path(self.path, n).exists():
-            self.segment_path(self.path, n).unlink()
+        while self.segment_path(path, n).exists():
+            self.segment_path(path, n).unlink()
             n += 1
         if index:
             last = index[-1]
             self.head, self.count = last["last_hash"], last["first_seq"] + last["count"]
             self.last_time = tuple(last["last_time"])
-        with open(self.path, "rb+") as f:
-            f.seek(0, 2)
-            size = f.tell()
+        with path.open("rb+") as f:
+            size = f.seek(0, os.SEEK_END)
+            if size:
+                f.seek(size - 1)
+                if f.read(1) != b"\n":
+                    size = self._set_aside_torn_line(f, path, size)
             if size and index:
                 # Crash after the index was written but before truncation:
                 # the active segment still holds lines already compressed.
@@ -532,84 +635,95 @@ class ProofLedger:
                     size = 0
             if size == 0:
                 return
-            f.seek(size - 1)
-            if f.read(1) != b"\n":
-                # Torn write (power cut mid-line): the partial line was never
-                # committed. Preserve its bytes in a sidecar, then truncate.
-                cut = self._rfind_newline(f, size - 1) + 1
-                f.seek(cut)
-                torn = f.read()
-                with open(str(self.path) + ".torn", "ab") as t:
-                    t.write(torn + b"\n")
-                f.truncate(cut)
-                self.torn_bytes = size - cut
-                size = cut
-                print(f"  [LEDGER] Torn last line recovered ({self.torn_bytes} bytes → .torn)")
-            if size == 0:
-                return
             start = self._rfind_newline(f, size - 2) + 1
             f.seek(start)
             last = json.loads(f.read(size - start).decode("utf-8"))
-            self.head      = last["chain_hash"]
-            self.count     = last["seq"] + 1
+            self.head = last["chain_hash"]
+            self.count = last["seq"] + 1
             self.last_time = tuple(last["time"])
             self._active_bytes = size
 
-    def _rotate(self):
+    def _set_aside_torn_line(self, f: BinaryIO, path: Path, size: int) -> int:
+        """Move a torn last line into <name>.torn and return the segment's new size.
+
+        A torn write (a power cut mid-line) was never committed: its bytes are
+        preserved in a sidecar, and the segment ends at the last whole line.
+        """
+        cut = self._rfind_newline(f, size - 1) + 1
+        f.seek(cut)
+        torn = f.read()
+        with Path(str(path) + ".torn").open("ab") as t:
+            t.write(torn + b"\n")
+        f.truncate(cut)
+        self.torn_bytes = size - cut
+        print(f"  [LEDGER] Torn last line recovered ({self.torn_bytes} bytes → .torn)")
+        return cut
+
+    def _rotate(self, fh: IO[str], path: Path) -> None:
         """Close the active segment into a compressed one (crash-safe order)."""
-        self._fh.flush()
-        os.fsync(self._fh.fileno())
-        index = self.read_index(self.path)
-        n = len(index) + 1
-        seg = self.segment_path(self.path, n)
+        fh.flush()
+        os.fsync(fh.fileno())
+        index = self.read_index(path)
+        seg = self.segment_path(path, len(index) + 1)
         tmp = Path(str(seg) + ".tmp")
-        raw = self.path.read_bytes()
-        first_seq = json.loads(raw[:raw.index(b"\n")].decode("utf-8"))["seq"]
-        with open(tmp, "wb") as g:
-            g.write(gzip.compress(raw, 6))
+        raw = path.read_bytes()
+        first_seq = json.loads(raw[: raw.index(b"\n")].decode("utf-8"))["seq"]
+        with tmp.open("wb") as g:
+            g.write(gzip.compress(raw, GZIP_LEVEL))
             g.flush()
             os.fsync(g.fileno())
-        os.replace(tmp, seg)
-        index.append({"file": seg.name, "first_seq": first_seq, "count": self.count - first_seq,
-                      "last_hash": self.head, "last_time": list(self.last_time),
-                      "sha256": hashlib.sha256(seg.read_bytes()).hexdigest()})
-        ip = self.index_path(self.path)
+        tmp.replace(seg)
+        index.append(
+            {
+                "file": seg.name,
+                "first_seq": first_seq,
+                "count": self.count - first_seq,
+                "last_hash": self.head,
+                "last_time": list(self.last_time or ()),
+                "sha256": hashlib.sha256(seg.read_bytes()).hexdigest(),
+            }
+        )
+        ip = self.index_path(path)
         itmp = Path(str(ip) + ".tmp")
         itmp.write_text(json.dumps(index, indent=1), encoding="utf-8")
-        os.replace(itmp, ip)
-        self._fh.truncate(0)
-        self._fh.seek(0)
+        itmp.replace(ip)
+        fh.truncate(0)
+        fh.seek(0)
         self._active_bytes = 0
 
     def seal(self, p: ProofObject) -> ProofObject:
+        """Chain a proof to the head, write it (if the ledger has a file) and return it."""
         if self.path is not None and self._fh is None:
             raise RuntimeError(f"Ledger {self.path} is closed — proof {p.id} would be lost.")
         with self._lock:
-            p.seq          = self.count
-            p.prev_hash    = self.head
+            p.seq = self.count
+            p.prev_hash = self.head
             # one shallow dict serves the chain and the line (the same JSON as asdict)
             d = {f: getattr(p, f) for f in _PROOF_FIELDS}
-            p.chain_hash   = _chain(self.head, _proof_payload(d))
+            p.chain_hash = _chain(self.head, _proof_payload(d))
             d["chain_hash"] = p.chain_hash
             self.last_time = tuple(p.time)
-            self.head      = p.chain_hash
-            self.count    += 1
-            if self._fh:
+            self.head = p.chain_hash
+            self.count += 1
+            fh, path = self._fh, self.path
+            if fh is not None and path is not None:
                 line = json.dumps(d, sort_keys=True, ensure_ascii=False) + "\n"
-                self._fh.write(line)
-                self._fh.flush()
+                fh.write(line)
+                fh.flush()
                 self._active_bytes += len(line.encode("utf-8"))
                 if self._active_bytes >= SEGMENT_BYTES:
-                    self._rotate()
+                    self._rotate(fh, path)
         return p
 
-    def sync(self):
+    def sync(self) -> None:
+        """Force every sealed proof to disk."""
         if self._fh:
             with self._lock:
                 self._fh.flush()
                 os.fsync(self._fh.fileno())
 
-    def close(self):
+    def close(self) -> None:
+        """Sync, release the lock and close the file (idempotent)."""
         if self._fh:
             self.sync()
             if fcntl is not None:
@@ -617,15 +731,18 @@ class ProofLedger:
             self._fh.close()
             self._fh = None
 
-    def to_dict(self) -> dict:
-        return {"path": str(self.path) if self.path else None,
-                "head": self.head, "count": self.count}
+    def to_dict(self) -> Record:
+        """Return the ledger's position: its path, head and count."""
+        return {"path": str(self.path) if self.path else None, "head": self.head, "count": self.count}
 
 
-def _ledger_lines(path: Path):
-    """Every line of the ledger in order: closed segments, then the active one.
-    Yields (line, None) or (None, error) if a listed segment is missing or was
-    altered (its SHA-256 no longer matches the index)."""
+def _ledger_lines(path: Path) -> Iterator[tuple[str | None, str | None]]:
+    """Yield every line of the ledger in order: closed segments, then the active one.
+
+    Each item is (line, None), or (None, error) if a listed segment is missing
+    or was altered (its SHA-256 no longer matches the index); nothing follows
+    an error.
+    """
     path = Path(path)
     index = ProofLedger.read_index(path)
     for entry in index:
@@ -644,18 +761,20 @@ def _ledger_lines(path: Path):
         yield None, f"unlisted segment {extra.name}"
         return
     if path.exists():
-        with open(path, encoding="utf-8") as f:
+        with path.open(encoding="utf-8") as f:
             for line in f:
                 yield line.rstrip("\n"), None
 
 
-def verify_ledger(path: Path) -> dict:
+def verify_ledger(path: Path) -> Record:
     """Recompute the whole chain from genesis, across every segment.
-    Returns {ok, count, error_at, reason}. error_at is the 0-based position of
-    the first proof that does not belong to an unaltered chain."""
+
+    Returns {ok, count, error_at, reason}; error_at is the 0-based position of
+    the first proof that does not belong to an unaltered chain.
+    """
     prev, n = GENESIS_HASH, 0
     for line, err in _ledger_lines(path):
-        if err:
+        if line is None:
             return {"ok": False, "count": n, "error_at": n, "reason": err}
         try:
             rec = json.loads(line)
@@ -677,12 +796,14 @@ _LEDGER = ProofLedger(None)
 
 
 def set_ledger(ledger: ProofLedger) -> ProofLedger:
-    global _LEDGER
+    """Install the ledger every proof is sealed into from now on, and return it."""
+    global _LEDGER  # noqa: PLW0603 — the one writer of the field's history
     _LEDGER = ledger
     return ledger
 
 
 def get_ledger() -> ProofLedger:
+    """Return the ledger proofs are sealed into."""
     return _LEDGER
 
 
@@ -696,10 +817,11 @@ def get_ledger() -> ProofLedger:
 # head (which chains every proof ever sealed) combined with the question asked.
 # =============================================================================
 
+
 def orient(key: str) -> float:
-    """A value in [0, 1) fixed by the complete history and the key."""
+    """Return a value in [0, 1) fixed by the complete history and the key."""
     h = hashlib.sha256(f"{_LEDGER.head}::{key}".encode()).hexdigest()
-    return int(h[:13], 16) / float(16 ** 13)
+    return int(h[:ORIENT_HEX], 16) / float(16**ORIENT_HEX)
 
 
 # =============================================================================
@@ -710,49 +832,60 @@ def orient(key: str) -> float:
 # DeOS: (era, offset) — formally ordered, monotonic.
 # =============================================================================
 
-class InternalClock:
-    ERA_CAPACITY = 10_000
-    DECAY        = 0.08   # Level 3: relational decay per unit of time (ticks; crystal support: breaths)
 
-    def __init__(self, era: int = 0, offset: int = 0):
-        self._era    = era
+class InternalClock:
+    """The field's time, (era, offset): strictly monotonic, advanced by tick()."""
+
+    ERA_CAPACITY = 10_000
+    DECAY = 0.08  # Level 3: relational decay per unit of time (ticks; crystal support: breaths)
+    DECAY_CACHE_AGES = 10_000  # ages whose decay is kept once computed
+
+    def __init__(self, era: int = 0, offset: int = 0) -> None:
+        """Start the clock at (era, offset)."""
+        self._era = era
         self._offset = offset
 
     def tick(self) -> tuple[int, int]:
+        """Advance one tick and return the new time."""
         self._offset += 1
         if self._offset >= self.ERA_CAPACITY:
-            self._era   += 1
+            self._era += 1
             self._offset = 0
         return self.T
 
     @property
-    def T(self) -> tuple[int, int]:
+    def T(self) -> tuple[int, int]:  # noqa: N802 — T = (era, offset), the corpus's notation
+        """The present time, (era, offset)."""
         return (self._era, self._offset)
 
-    _DECAYED: ClassVar[dict[tuple[float, int], float]] = {}   # exp(-decay * age), by (decay, age)
+    _DECAYED: ClassVar[dict[tuple[float, int], float]] = {}  # exp(-decay * age), by (decay, age)
 
-    def tension(self, born: tuple, decay: float = DECAY) -> float:
-        """Relational tension decays exponentially with the age of the edge.
+    def tension(self, born: Time, decay: float = DECAY) -> float:
+        """Return the tension of a relation born at `born`: exp(-decay × age).
+
         Ages are whole ticks, so each value is computed once (the same np.exp);
-        past 10 000 ticks it is no longer kept, the cache stays bounded."""
+        past DECAY_CACHE_AGES ticks it is no longer kept, so the cache stays bounded.
+        """
         age = self.age_since(born)
         v = self._DECAYED.get((decay, age))
         if v is None:
             v = float(np.exp(-decay * age))
-            if age < 10_000:
+            if age < self.DECAY_CACHE_AGES:
                 self._DECAYED[(decay, age)] = v
         return v
 
-    def age_since(self, born: tuple) -> int:
-        """Clock ticks elapsed since born_at. Returns 0 if born is ahead of current T."""
+    def age_since(self, born: Time) -> int:
+        """Return the ticks elapsed since `born`, or 0 if `born` is ahead of now."""
         delta = (self._era - born[0]) * self.ERA_CAPACITY + (self._offset - born[1])
         return max(0, delta)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> Record:
+        """Return the clock as a JSON-ready dictionary."""
         return {"era": self._era, "offset": self._offset}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "InternalClock":
+    def from_dict(cls, d: Record) -> "InternalClock":
+        """Rebuild a clock from its dictionary."""
         return cls(d["era"], d["offset"])
 
 
@@ -780,37 +913,49 @@ class InternalClock:
 # Layer APPARENT → Composite identity  (spans all domains, max invariants)
 # =============================================================================
 
+
 class Construct:
-    def __init__(self, name: str, layer: Layer = Layer.UNIT_1,
-                 born_at: tuple = (0, 0), umbragiac_score: float = 0.0,
-                 witness: str | None = None, version: int = 0, lineage: list | None = None,
-                 lagrange: LagrangianPoint | None = None,
-                 proof_chain: list | None = None):
-        self.name            = name
-        self.layer           = layer
-        self.born_at         = born_at
+    """A unit of the field: a witness that never changes and an identity that may."""
+
+    def __init__(
+        self,
+        name: str,
+        layer: Layer = Layer.UNIT_1,
+        born_at: Time = (0, 0),
+        umbragiac_score: float = 0.0,
+        witness: str | None = None,
+        version: int = 0,
+        lineage: list[Record] | None = None,
+        lagrange: LagrangianPoint | None = None,
+        proof_chain: list[ProofObject] | None = None,
+    ) -> None:
+        """Create a construct; its witness is derived from its genesis unless given."""
+        self.name = name
+        self.layer = layer
+        self.born_at = born_at
         self.umbragiac_score = umbragiac_score
-        self.version         = version
-        self.lineage         = lineage or []
-        self.lagrange        = lagrange          # Li governing this construct's creation
-        self.proof_chain     = proof_chain or [] # ProofObjects — never erased
+        self.version = version
+        self.lineage = lineage or []
+        self.lagrange = lagrange  # Li governing this construct's creation
+        self.proof_chain = proof_chain or []  # ProofObjects — never erased
         # Lifetime witness counts. The in-memory chain is a working window
         # (CHAIN_WINDOW), the snapshot keeps its last 5 and the ledger keeps
         # all; these counts are never trimmed. They are what Vc reads (see
         # compute_anchoring_weight).
-        self.proofs_total    = len(self.proof_chain)
-        self.erode_total     = sum(1 for p in self.proof_chain if p.relation == "ERODE")
+        self.proofs_total = len(self.proof_chain)
+        self.erode_total = sum(1 for p in self.proof_chain if p.relation == "ERODE")
         # Conflict identity is fixed by the founding CONFLICT/TENSOUT proof.
-        self.conflict        = any(p.relation == "CONFLICT" and p.tensate_role == "TENSOUT"
-                                   for p in self.proof_chain)
-        self.recursion_exchanged = 0.0          # banked Sympatic exchange
-        self.witness         = witness or self._genesis_witness()
+        self.conflict = any(
+            p.relation == "CONFLICT" and p.tensate_role == "TENSOUT" for p in self.proof_chain
+        )
+        self.recursion_exchanged = 0.0  # banked Sympatic exchange
+        self.witness = witness or self._genesis_witness()
         # Handedness (TMC p.50, first chirality dyad): fixed at genesis by the
         # witness; an emergent inherits its leader's (see ConcordancyOperator).
-        self.chirality       = 1 if int(self.witness[-1], 16) % 2 == 0 else -1
+        self.chirality = 1 if int(self.witness[-1], 16) % 2 == 0 else -1
         self._identity_hash: str | None = None
-        self.crystal_state: TetraState | None = None    # fixed at crystallization
-        self.first_breath: int = 0      # cycles left of its first breath as a crystal (UCO.apply)
+        self.crystal_state: TetraState | None = None  # fixed at crystallization
+        self.first_breath: int = 0  # cycles left of its first breath as a crystal (UCO.apply)
         # What a model calls it, for the reader only (CONF: the intermediary
         # renders what the field produced). The name is the key; the label is
         # never read by the dynamics. Empty without a model.
@@ -822,24 +967,24 @@ class Construct:
         return self.label or self.name
 
     def _genesis_witness(self) -> str:
-        seed = f"GENESIS::{self.name}::{self.born_at}::{self.layer.value}"
-        return hashlib.sha256(seed.encode()).hexdigest()[:16]
+        """Return the witness of this construct's genesis: its name, time and layer."""
+        return witness_of(f"GENESIS::{self.name}::{self.born_at}::{self.layer.value}")
 
-    def transform(self, transformation: str, T: tuple) -> str:
-        """Record a transformation. Identity changes. Witness does not."""
+    def transform(self, transformation: str, T: Time) -> str:  # noqa: N803 — T = (era, offset)
+        """Record a transformation and return the new identity; the witness does not change."""
         self.version += 1
-        self._identity_hash = hashlib.sha256(
-            f"{self.witness}::{transformation}::{T}::{self.version}".encode()
-        ).hexdigest()[:16]
+        self._identity_hash = witness_of(f"{self.witness}::{transformation}::{T}::{self.version}")
         self.lineage.append({"T": list(T), "tx": transformation, "version": self.version})
         # Working window only: every identity shift is sealed in the ledger
         # (SHIFT) and `version` counts them all.
         del self.lineage[:-LINEAGE_WINDOW]
         return self._identity_hash
 
-    def add_proof(self, proof: ProofObject):
+    def add_proof(self, proof: ProofObject) -> None:
         """Append a proof to this construct's chain.
-        Irreversible: proofs accumulate and are never removed or overwritten."""
+
+        Irreversible: proofs accumulate and are never removed or overwritten.
+        """
         self.proof_chain.append(proof)
         self.proofs_total += 1
         if proof.relation == "ERODE":
@@ -849,13 +994,17 @@ class Construct:
 
         # Working window only — the complete chain lives in the ProofLedger.
         if len(self.proof_chain) > CHAIN_WINDOW:
-            del self.proof_chain[:len(self.proof_chain) - CHAIN_WINDOW]
+            del self.proof_chain[: len(self.proof_chain) - CHAIN_WINDOW]
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> Record:
+        """Return what a snapshot keeps of the construct."""
         return {
-            "name": self.name, "layer": self.layer.value,
-            "born_at": list(self.born_at), "umbragiac_score": self.umbragiac_score,
-            "witness": self.witness, "version": self.version,
+            "name": self.name,
+            "layer": self.layer.value,
+            "born_at": list(self.born_at),
+            "umbragiac_score": self.umbragiac_score,
+            "witness": self.witness,
+            "version": self.version,
             "identity_hash": self._identity_hash,
             "lineage": self.lineage,
             "lagrange": self.lagrange.value if self.lagrange else None,
@@ -864,9 +1013,9 @@ class Construct:
             "proof_chain": [p.to_dict() for p in self.proof_chain[-MODE_WINDOW:]],
             # exact lifetime counts, independent of any trim
             "proofs_total": self.proofs_total,
-            "erode_total":  self.erode_total,
-            "conflict":     self.conflict,
-            "chirality":    self.chirality,
+            "erode_total": self.erode_total,
+            "conflict": self.conflict,
+            "chirality": self.chirality,
             "crystal_state": self.crystal_state.value if self.crystal_state else None,
             # the UCO spares a young crystal's support: it must survive a resume
             "first_breath": self.first_breath,
@@ -877,29 +1026,33 @@ class Construct:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Construct":
+    def from_dict(cls, d: Record) -> "Construct":
+        """Rebuild a construct from a snapshot."""
         lagrange_val = d.get("lagrange")
         c = cls(
-            name=d["name"], layer=Layer(d["layer"]),
+            name=d["name"],
+            layer=Layer(d["layer"]),
             born_at=tuple(d["born_at"]),
             umbragiac_score=d["umbragiac_score"],
-            witness=d["witness"], version=d["version"],
+            witness=d["witness"],
+            version=d["version"],
             lineage=d["lineage"],
             lagrange=(LagrangianPoint(lagrange_val) if lagrange_val else None),
             proof_chain=[ProofObject.from_dict(p) for p in d["proof_chain"]],
         )
-        c._identity_hash      = d["identity_hash"]
-        c.proofs_total        = d["proofs_total"]
-        c.erode_total         = d["erode_total"]
-        c.conflict            = d["conflict"]
-        c.chirality           = d["chirality"]
-        c.crystal_state       = TetraState(d["crystal_state"]) if d["crystal_state"] else None
-        c.first_breath        = d.get("first_breath", 0)    # states before v13.16 have none
+        c._identity_hash = d["identity_hash"]
+        c.proofs_total = d["proofs_total"]
+        c.erode_total = d["erode_total"]
+        c.conflict = d["conflict"]
+        c.chirality = d["chirality"]
+        c.crystal_state = TetraState(d["crystal_state"]) if d["crystal_state"] else None
+        c.first_breath = d.get("first_breath", 0)  # states before v13.16 have none
         c.recursion_exchanged = d["recursion_exchanged"]
-        c.label               = d.get("label", "")     # v13.4 states have none
+        c.label = d.get("label", "")  # v13.4 states have none
         return c
 
-    def __repr__(self):
+    def __repr__(self) -> str:
+        """Return a short, readable summary of the construct."""
         lp = self.lagrange.value if self.lagrange else "—"
         return f"C({self.name[:30]}|{self.layer.name}|{lp}|v{self.version}|u={self.umbragiac_score:.2f})"
 
@@ -912,49 +1065,76 @@ class Construct:
 # State evolves under TetralemmaEngine; weight decays under UCO.
 # =============================================================================
 
-class ConcordancyEdge:
-    def __init__(self, src: str, rel: str, tgt: str,
-                 weight: float = 1.0, born_at: tuple = (0, 0),
-                 state: TetraState = TetraState.TRUE, concordancy_depth: int = 0,
-                 lagrange: LagrangianPoint | None = None):
-        self.src               = src
-        self.rel               = rel
-        self.tgt               = tgt
-        self.weight            = weight
-        self.born_at           = born_at
-        self.state             = state
-        self.concordancy_depth = concordancy_depth
-        self.lagrange          = lagrange
-        self.both_age          = 0
-        self._reversion_count  = 0
-        self.born_breath       = 0      # the field's breath count at creation
-        self.repaired          = 0.0    # breaths of support age the Halo has repaired (birth unchanged)
 
-    def to_dict(self) -> dict:
+class ConcordancyEdge:
+    """A directed relation src -[rel]-> tgt, with a weight, a birth and a tetralemmic state."""
+
+    def __init__(
+        self,
+        src: str,
+        rel: str,
+        tgt: str,
+        weight: float = 1.0,
+        born_at: Time = (0, 0),
+        state: TetraState = TetraState.TRUE,
+        concordancy_depth: int = 0,
+        lagrange: LagrangianPoint | None = None,
+    ) -> None:
+        """Create an edge; its breath of birth is set by the field (add_edge)."""
+        self.src = src
+        self.rel = rel
+        self.tgt = tgt
+        self.weight = weight
+        self.born_at = born_at
+        self.state = state
+        self.concordancy_depth = concordancy_depth
+        self.lagrange = lagrange
+        self.both_age = 0  # cycles in a row in BOTH
+        self.reversion_count = 0  # NEITHER × NEITHER reversions between its two ends
+        self.born_breath = 0  # the field's breath count at creation
+        self.repaired = 0.0  # breaths of support age the Halo has repaired (birth unchanged)
+
+    def to_dict(self) -> Record:
+        """Return what a snapshot keeps of the edge."""
         return {
-            "src": self.src, "rel": self.rel, "tgt": self.tgt,
-            "weight": self.weight, "born_at": list(self.born_at),
-            "state": self.state.value, "concordancy_depth": self.concordancy_depth,
+            "src": self.src,
+            "rel": self.rel,
+            "tgt": self.tgt,
+            "weight": self.weight,
+            "born_at": list(self.born_at),
+            "state": self.state.value,
+            "concordancy_depth": self.concordancy_depth,
             "lagrange": self.lagrange.value if self.lagrange else None,
-            "both_age": self.both_age, "reversion_count": self._reversion_count,
-            "born_breath": self.born_breath, "repaired": self.repaired,
+            "both_age": self.both_age,
+            "reversion_count": self.reversion_count,
+            "born_breath": self.born_breath,
+            "repaired": self.repaired,
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "ConcordancyEdge":
+    def from_dict(cls, d: Record) -> "ConcordancyEdge":
+        """Rebuild an edge from a snapshot."""
         lagrange_val = d.get("lagrange")
-        e = cls(d["src"], d["rel"], d["tgt"],
-                d["weight"], tuple(d["born_at"]),
-                TetraState(d["state"]), d["concordancy_depth"],
-                LagrangianPoint(lagrange_val) if lagrange_val else None)
-        e.both_age         = d["both_age"]
-        e.born_breath      = d["born_breath"]
-        e.repaired         = d.get("repaired", 0.0)   # states saved before v13.9 carry none
-        e._reversion_count = d["reversion_count"]
+        e = cls(
+            d["src"],
+            d["rel"],
+            d["tgt"],
+            d["weight"],
+            tuple(d["born_at"]),
+            TetraState(d["state"]),
+            d["concordancy_depth"],
+            LagrangianPoint(lagrange_val) if lagrange_val else None,
+        )
+        e.both_age = d["both_age"]
+        e.born_breath = d["born_breath"]
+        e.repaired = d.get("repaired", 0.0)  # states saved before v13.9 carry none
+        e.reversion_count = d["reversion_count"]
         return e
 
-    def __repr__(self):
-        t = self.tgt[:40] + "…" if len(self.tgt) > 40 else self.tgt
+    def __repr__(self) -> str:
+        """Return the edge as src --[rel|state|w|L]--> tgt (a long target shortened)."""
+        shown = 40
+        t = self.tgt[:shown] + "…" if len(self.tgt) > shown else self.tgt
         lp = self.lagrange.value if self.lagrange else "—"
         return f"{self.src} --[{self.rel}|{self.state.value}|w={self.weight:.2f}|{lp}]--> {t}"
 
@@ -969,17 +1149,24 @@ class ConcordancyEdge:
 # =============================================================================
 
 ZERO_POINTS: dict[str, Layer] = {
-    "Z0::IDENTITY"    : Layer.APPARENT,  # absolute identity invariance
-    "Z1::ORIGIN"      : Layer.NULL_00,   # ontological and temporal origin
-    "Z2::CONCORDANCY" : Layer.APPARENT,  # [::] itself is inviolable
-    "Z3::RECURSION"   : Layer.APPARENT,  # recursion as foundational mechanism
-    "Z4::APPARENCY"   : Layer.APPARENT,  # Apparent state is self-referential
+    "Z0::IDENTITY": Layer.APPARENT,  # absolute identity invariance
+    "Z1::ORIGIN": Layer.NULL_00,  # ontological and temporal origin
+    "Z2::CONCORDANCY": Layer.APPARENT,  # [::] itself is inviolable
+    "Z3::RECURSION": Layer.APPARENT,  # recursion as foundational mechanism
+    "Z4::APPARENCY": Layer.APPARENT,  # Apparent state is self-referential
 }
 
 # The field's anchors: the Zero Points (Universal apparents) and the constructs
 # that constitute the field itself. They are never promoted, pruned or used as
 # a sink for banked tension.
 ANCHORS = frozenset(ZERO_POINTS) | {"I::Am", "I::AmNot", "SYSTEM"}
+
+# The foundational pair, [I::Am] :: [I::AmNot].
+FOUNDATIONAL = frozenset({"I::Am", "I::AmNot"})
+
+# Outside the ontology proper: the Zero Points and SYSTEM, the perception
+# channel. The proof invariant and the instability reading leave them out.
+NOT_ONTOLOGICAL = frozenset(ZERO_POINTS) | {"SYSTEM"}
 
 
 # =============================================================================
@@ -991,38 +1178,51 @@ ANCHORS = frozenset(ZERO_POINTS) | {"I::Am", "I::AmNot", "SYSTEM"}
 # are all derived from what it is in relation to.
 # =============================================================================
 
+
 class ConcordancyField:
-    def __init__(self, clock: InternalClock):
+    """The field: its constructs and edges, its breath, and the laws that read them."""
+
+    # Level 3: the anchoring weight Vc (Understanding_DeOS pp.65-66).
+    VC_AGE_SATURATION = 50.0  # ticks at which τ reaches 1
+    VC_PROOF_SATURATION = 10.0  # proofs at which αm reaches 1
+    VC_SIGMA_FLOOR = 0.1  # the least σth of a construct present in the field
+    VC_STRESS_CAP = 0.9  # the most the umbragiac score takes off σth
+    VC_ERODE_CREDIT = 0.12  # σth each survived erosion adds
+    VC_DIGITS = 4  # the precision Vc is read with
+
+    def __init__(self, clock: InternalClock) -> None:
+        """Create an empty field on `clock` (see new_session for a living one)."""
         self.constructs: dict[str, Construct] = {}
         self.edges: list[ConcordancyEdge] = []
         self.clock = clock
-        self.apparent_log: list[str] = []             # most recent crystallizations (window)
-        self.apparents_total: int = 0                 # every crystallization (lifetime)
+        self.apparent_log: list[str] = []  # most recent crystallizations (window)
+        self.apparents_total: int = 0  # every crystallization (lifetime)
         # WALL D (Compiler Guide pp.203-204): "An identity never vanishes
         # silently. It concludes." The recent TERMINATE proofs (_conclude).
         self.termination_log: list[ProofObject] = []
         # Compiler Guide p.204: termination closes an identity's active
         # interval; it does not release the name to a stranger. name -> record.
-        self.terminated_names: dict[str, dict] = {}   # bounded LRU index
+        self.terminated_names: dict[str, Record] = {}  # bounded LRU index
         self.reincarnations: int = 0
         self.terminations_total: int = 0
-        self.halo_total: float = 0.0                  # tension backed up by the Halo (lifetime)
-        self.halo_repaired: float = 0.0               # support strength the Halo repaired on crystals (lifetime)
-        self.halo_to_null: float = 0.0                # what the Halo backed up that no construct could hold (lifetime)
-        self.breath_phase: float = 0.0                # [000] breathing (TMC p.44), radians
-        self.breaths: int = 0                         # completed breaths (the slow clock)
-        self.closure_mean: float | None = None        # the closures' running mean over a breath
+        self.halo_total: float = 0.0  # tension backed up by the Halo (lifetime)
+        self.halo_repaired: float = 0.0  # support strength the Halo repaired on crystals (lifetime)
+        self.halo_to_null: float = 0.0  # what the Halo backed up that no construct could hold (lifetime)
+        self.breath_phase: float = 0.0  # [000] breathing (TMC p.44), radians
+        self.breaths: int = 0  # completed breaths (the slow clock)
+        self.closure_mean: float | None = None  # the closures' running mean over a breath
         # TOLERANCE: the field's own, self-adjusted width for
         # crystallization (CONF). 1.0 = nominal thresholds.
         self.tolerance: float = 1.0
-        self.apparent_conclusions: int = 0            # crystals concluded (lifetime)
-        self._breath_births = 0                       # crystals born / concluded in this breath
+        self.apparent_conclusions: int = 0  # crystals concluded (lifetime)
+        self._breath_births = 0  # crystals born / concluded in this breath
         self._breath_deaths = 0
 
-    def init_zero_points(self):
+    def init_zero_points(self) -> None:
+        """Place the five Zero Points, the field's immutable anchors."""
         for zp_name, zp_layer in ZERO_POINTS.items():
             c = Construct(zp_name, zp_layer, (0, 0))
-            c.witness = hashlib.sha256(f"ZERO_POINT::{zp_name}".encode()).hexdigest()[:16]
+            c.witness = witness_of(f"ZERO_POINT::{zp_name}")
             self.constructs[zp_name] = c
             if zp_layer == Layer.APPARENT:
                 self._log_apparent(zp_name)
@@ -1030,6 +1230,11 @@ class ConcordancyField:
 
     # ── constructs and edges ─────────────────────────────────────────────
     def add_construct(self, name: str, layer: Layer = Layer.UNIT_1) -> Construct:
+        """Return the construct `name`, creating it at `layer` if it is not in the field.
+
+        A name that concluded before is born again as a new construct, with
+        that conclusion written into its history (a declared reincarnation).
+        """
         if name not in self.constructs:
             c = Construct(name, layer, self.clock.T)
             prior = self.terminated_names.get(name)
@@ -1038,46 +1243,59 @@ class ConcordancyField:
                 # The concluded identity stays concluded; this one begins with
                 # that conclusion written into its own history.
                 self.reincarnations += 1
-                c.lineage.append({
-                    "T":              list(self.clock.T),
-                    "tx":             "REINCARNATION",
-                    "version":        c.version,
-                    "prior_witness":  prior.get("witness"),
-                    "prior_T":        prior.get("T"),
-                    "prior_layer":    prior.get("final_layer"),
-                    "prior_cause":    prior.get("cause"),
-                })
-                c.add_proof(ProofObject.make(
-                    id       = f"reincarnate::{name[:20]}::T{self.clock.T}",
-                    subject  = c.witness,
-                    relation = "REINCARNATE",
-                    object   = prior.get("witness", "∅"),
-                    anchor   = "Z1::ORIGIN",
-                    lagrange = LagrangianPoint.L3,   # local vs global identity
-                    T        = self.clock.T,
-                    meta     = {"name": name, "prior_T": prior.get("T")},
-                ))
+                c.lineage.append(
+                    {
+                        "T": list(self.clock.T),
+                        "tx": "REINCARNATION",
+                        "version": c.version,
+                        "prior_witness": prior.get("witness"),
+                        "prior_T": prior.get("T"),
+                        "prior_layer": prior.get("final_layer"),
+                        "prior_cause": prior.get("cause"),
+                    }
+                )
+                c.add_proof(
+                    ProofObject.make(
+                        id=f"reincarnate::{name[:20]}::T{self.clock.T}",
+                        subject=c.witness,
+                        relation="REINCARNATE",
+                        object=prior.get("witness", "∅"),
+                        anchor="Z1::ORIGIN",
+                        lagrange=LagrangianPoint.L3,  # local vs global identity
+                        T=self.clock.T,
+                        meta={"name": name, "prior_T": prior.get("T")},
+                    )
+                )
             self.constructs[name] = c
         return self.constructs[name]
 
-    def add_edge(self, src: str, rel: str, tgt: str,
-                 weight: float = 1.0, state: TetraState = TetraState.TRUE,
-                 src_layer: Layer = Layer.UNIT_1, tgt_layer: Layer = Layer.UNIT_1,
-                 concordancy_depth: int = 0,
-                 lagrange: LagrangianPoint | None = None) -> ConcordancyEdge:
+    def add_edge(
+        self,
+        src: str,
+        rel: str,
+        tgt: str,
+        weight: float = 1.0,
+        state: TetraState = TetraState.TRUE,
+        src_layer: Layer = Layer.UNIT_1,
+        tgt_layer: Layer = Layer.UNIT_1,
+        concordancy_depth: int = 0,
+        lagrange: LagrangianPoint | None = None,
+    ) -> ConcordancyEdge:
+        """Add an edge born now, creating its ends at the given layers if needed."""
         self.add_construct(src, src_layer)
         self.add_construct(tgt, tgt_layer)
-        edge = ConcordancyEdge(src, rel, tgt, weight, self.clock.T,
-                               state, concordancy_depth, lagrange)
+        edge = ConcordancyEdge(src, rel, tgt, weight, self.clock.T, state, concordancy_depth, lagrange)
         edge.born_breath = self.breaths
         self.edges.append(edge)
         return edge
 
     # ── crystals ─────────────────────────────────────────────────────────
-    def lock_apparent(self, name: str):
-        """Crystallize a construct into Apparent — incontrovertible, irreversible.
+    def lock_apparent(self, name: str) -> None:
+        """Crystallize a construct into an Apparent: incontrovertible, irreversible.
+
         The anchors (Zero Points, I::Am, I::AmNot, SYSTEM) are refused: they
-        must never crystallize, as they are the field's generative substrate."""
+        must never crystallize, as they are the field's generative substrate.
+        """
         if name in ANCHORS:
             return
         if name in self.constructs:
@@ -1101,70 +1319,78 @@ class ConcordancyField:
             self._breath_births += 1
             print(f"  [APPARENT] '{name[:60]}' — incontrovertible.")
 
-    def _log_apparent(self, name: str):
-        """Every crystallization is counted (apparents_total) and sealed in the
-        ledger; apparent_log keeps the most recent APPARENT_LOG_WINDOW names."""
+    def _log_apparent(self, name: str) -> None:
+        """Count a crystallization; apparent_log keeps the last APPARENT_LOG_WINDOW names."""
         self.apparents_total += 1
         self.apparent_log.append(name)
         del self.apparent_log[:-APPARENT_LOG_WINDOW]
 
     def apparents_since(self, total_before: int) -> list[str]:
-        """Names crystallized since apparents_total was `total_before`
-        (within the window)."""
+        """Return the names crystallized since apparents_total was `total_before` (within the window)."""
         k = self.apparents_total - total_before
         return self.apparent_log[-k:] if k > 0 else []
 
     def dominant_state(self, name: str) -> TetraState:
-        """Weighted majority state across all edges of this construct. For an
-        Apparent, the state it crystallized in (incontrovertible)."""
+        """Return the weighted majority state of a construct's edges.
+
+        For an Apparent, the state it crystallized in (incontrovertible); for a
+        construct with no edge, NEITHER.
+        """
         c = self.constructs.get(name)
         if c is not None and c.crystal_state is not None:
             return c.crystal_state
         counts: dict[TetraState, float] = defaultdict(float)
         for e in self.edges:
-            if e.src == name or e.tgt == name:
+            if name in (e.src, e.tgt):
                 counts[e.state] += e.weight
         return max(counts, key=counts.__getitem__) if counts else TetraState.NEITHER
 
     # ── breathing ────────────────────────────────────────────────────────
-    # TMC p.44: the [000] "rhythmic 'Breathing' cycle wherein the elastic
-    # state exchanges with the elastic state"; CONF. One phase for the whole
-    # field. Contraction lowers the cussive thresholds (density →
-    # crystallization); expansion allows more [::] operations (magnitude →
-    # generation). The two alternate in counter-phase.
-    # The pace (v13.17). "State flips are expected to concord with resultants
-    # of tensile clustering 'Constructive Interferences'" (TMC p.44): the
-    # inward half (phase 0 → π) advances at the pace of the cycle's closures
-    # (the BOTH channels that reach the quantum) against their running mean
-    # over a breath; the outward half at the base pace. "It goes Outward and
-    # Inward at the same time, although not at the exact same pace. The
-    # mismatch creates the pulse of life" (Sirisys on X, 27-11-2018). The
-    # breath, and with it the slow clock "from which the linear local times
-    # are resolved" (TMC p.45), lasts as the field makes it: about 25.5
-    # cycles, varying ~5 %.
-    # Level 3: pacing by closures, the mean over a breath, the bounds.
-    def breathe(self, closures: int = 0):
+    def breathe(self, closures: int = 0) -> None:
+        """Advance the field's one breath by a cycle in which `closures` channels closed.
+
+        TMC p.44: the [000] "rhythmic 'Breathing' cycle wherein the elastic
+        state exchanges with the elastic state"; CONF. One phase for the whole
+        field. Contraction lowers the cussive thresholds (density →
+        crystallization); expansion allows more [::] operations (magnitude →
+        generation). The two alternate in counter-phase.
+
+        The pace. "State flips are expected to concord with resultants of
+        tensile clustering 'Constructive Interferences'" (TMC p.44): the inward
+        half (phase 0 → π) advances at the pace of the cycle's closures (the
+        BOTH channels that reach the quantum) against their running mean over a
+        breath; the outward half at the base pace. "It goes Outward and Inward
+        at the same time, although not at the exact same pace. The mismatch
+        creates the pulse of life" (Sirisys on X, 27-11-2018). The breath, and
+        with it the slow clock "from which the linear local times are resolved"
+        (TMC p.45), lasts as the field makes it: about 25.5 cycles, varying ~5 %.
+
+        Level 3: pacing by closures, the mean over a breath, the bounds.
+        """
         k = closures
         m = k if self.closure_mean is None else self.closure_mean + (k - self.closure_mean) / BREATH_PERIOD
         self.closure_mean = m
         step = 2 * np.pi / BREATH_PERIOD
-        if self.breath_phase < np.pi - 1e-9:                # inward: the field's pace, never past the turn
+        if self.breath_phase < np.pi - PHASE_EPSILON:  # inward: the field's pace, never past the turn
             pace = 1.0 if m <= 0 else min(BREATH_PACE_MAX, max(BREATH_PACE_MIN, k / m))
             nxt = min(np.pi, self.breath_phase + step * pace)
-        else:                                               # outward: the base pace
+        else:  # outward: the base pace
             nxt = self.breath_phase + step
-        if nxt >= 2 * np.pi - 1e-9:
+        if nxt >= 2 * np.pi - PHASE_EPSILON:
             self.breaths += 1
             self._adjust_tolerance()
             nxt = max(0.0, nxt - 2 * np.pi)
         self.breath_phase = nxt
 
-    def _adjust_tolerance(self):
-        """Once per breath the field compares the crystals it formed with the
-        crystals that concluded, and adjusts its own tolerance: none formed →
-        it widens (lower thresholds); more formed than concluded → it narrows.
-        The target is the field's own conclusion rate, not a number chosen
-        here: births track deaths, so the field stays alive and bounded."""
+    def _adjust_tolerance(self) -> None:
+        """Adjust the field's own tolerance, once per breath.
+
+        The field compares the crystals it formed with the crystals that
+        concluded: none formed → it widens (lower thresholds); more formed than
+        concluded → it narrows. The target is the field's own conclusion rate,
+        not a number chosen here: births track deaths, so the field stays alive
+        and bounded.
+        """
         b, d = self._breath_births, self._breath_deaths
         if b == 0:
             self.tolerance = max(TOLERANCE_FLOOR, self.tolerance * (1 - TOLERANCE_STEP))
@@ -1174,17 +1400,26 @@ class ConcordancyField:
 
     @property
     def contraction(self) -> float:
-        """0 at full expansion, 1 at full contraction."""
+        """The breath's contraction: 0 at full expansion, 1 at full contraction."""
         return float((1 - np.cos(self.breath_phase)) / 2)
 
     # ── existence ────────────────────────────────────────────────────────
-    def edge_holds(self, e: ConcordancyEdge, into_crystal: bool, min_weight: float = EDGE_FLOOR,
-                   apparent_floor: float = APPARENT_FLOOR, both_floor: float = BOTH_FLOOR,
-                   ahead: int = 0) -> bool:
-        """The single existence test for an edge (prune uses it; collapse asks
-        it in advance so that nothing crystallizes that prune would orphan).
-        `ahead`: how many breaths later the support of a crystal is asked to
-        hold; prune asks now (0), collapse one breath ahead (1)."""
+    def edge_holds(
+        self,
+        e: ConcordancyEdge,
+        into_crystal: bool,
+        min_weight: float = EDGE_FLOOR,
+        apparent_floor: float = APPARENT_FLOOR,
+        both_floor: float = BOTH_FLOOR,
+        ahead: int = 0,
+    ) -> bool:
+        """Return whether an edge holds: the single existence test.
+
+        Prune uses it; collapse asks it in advance, so that nothing
+        crystallizes that prune would orphan. `ahead` is how many breaths later
+        the support of a crystal is asked to hold: prune asks now (0), collapse
+        one breath ahead (1).
+        """
         if e.state == TetraState.BOTH:
             # A BOTH channel does not age: it beats on its own escapement
             # (TMC p.24; TetralemmaEngine.scan), and each beat replicates the
@@ -1202,13 +1437,19 @@ class ConcordancyField:
             # The Halo can repair a support (_press_toward_center): its age
             # counts the breaths it has lived minus the breaths repaired.
             age = self.breaths - e.born_breath - e.repaired + ahead
-            return e.weight * np.exp(-InternalClock.DECAY * age) >= apparent_floor
+            return bool(e.weight * np.exp(-InternalClock.DECAY * age) >= apparent_floor)
         return e.weight * self.clock.tension(e.born_at) >= min_weight
 
-    def prune(self, min_weight: float = EDGE_FLOOR, apparent_floor: float = APPARENT_FLOOR,
-              both_floor: float = BOTH_FLOOR, min_references: int = 1):
-        """Dissolve the edges that do not hold, then conclude the constructs left
-        without witnesses. Understanding_DeOS p.118: "Deletion is not error but
+    def prune(
+        self,
+        min_weight: float = EDGE_FLOOR,
+        apparent_floor: float = APPARENT_FLOOR,
+        both_floor: float = BOTH_FLOOR,
+        min_references: int = 1,
+    ) -> None:
+        """Dissolve the edges that do not hold, then conclude the constructs left without witnesses.
+
+        Understanding_DeOS p.118: "Deletion is not error but
         intentional design. By erasing constructs, DeOS forces redundancy and
         witnessing to stabilize them"; "A construct that cannot survive deletion
         does not exist." What survives gains temporal anchoring (τ, its age) by
@@ -1245,56 +1486,63 @@ class ConcordancyField:
             ref_count[e.src] += 1
             ref_count[e.tgt] += 1
         # Understanding_DeOS p.84: what multiple witnesses hold, persists.
-        orphans = [n for n in self.constructs
-                   if ref_count[n] < min_references and n not in ANCHORS]
+        orphans = [n for n in self.constructs if ref_count[n] < min_references and n not in ANCHORS]
         for n in orphans:
             self._conclude(n)
         self._back_up_halo(dissolved)
         if dissolved or orphans:
-            print(f"  [PRUNE] {len(dissolved)} edges dissolved, {len(orphans)} constructs concluded "
-                  f"(termination_log: {len(self.termination_log)} entries).")
+            print(
+                f"  [PRUNE] {len(dissolved)} edges dissolved, {len(orphans)} constructs concluded "
+                f"(termination_log: {len(self.termination_log)} entries)."
+            )
 
-    def _conclude(self, name: str):
-        """An identity never vanishes silently: a TERMINATE proof records its
-        last state, then it leaves the field (Compiler Guide pp.203-204)."""
+    def _conclude(self, name: str) -> None:
+        """Conclude a construct: a TERMINATE proof records its last state, then it leaves the field.
+
+        An identity never vanishes silently (Compiler Guide pp.203-204).
+        """
         c = self.constructs[name]
         if c.layer == Layer.APPARENT:
             self.apparent_conclusions += 1
             self._breath_deaths += 1
-        self.termination_log.append(ProofObject.make(
-            id       = f"terminate::{name}::T{self.clock.T}",
-            subject  = c.witness,
-            relation = "TERMINATE",
-            object   = "∅",
-            anchor   = "Z3::RECURSION",   # recursion that closes
-            lagrange = LagrangianPoint.L4, # proof depth vs. performance
-            T        = self.clock.T,
-            meta     = {
-                "name":         name,
-                "final_layer":  c.layer.name,
-                "final_mode":   self.compute_existence_mode(c),
-                "final_Vc":     self.compute_anchoring_weight(c),
-                "lifetime":     c.proofs_total,
-                "born_at":      list(c.born_at),
-                "cause":        "pruned_orphan",
-            },
-        ))
+        self.termination_log.append(
+            ProofObject.make(
+                id=f"terminate::{name}::T{self.clock.T}",
+                subject=c.witness,
+                relation="TERMINATE",
+                object="∅",
+                anchor="Z3::RECURSION",  # recursion that closes
+                lagrange=LagrangianPoint.L4,  # proof depth vs. performance
+                T=self.clock.T,
+                meta={
+                    "name": name,
+                    "final_layer": c.layer.name,
+                    "final_mode": self.compute_existence_mode(c),
+                    "final_Vc": self.compute_anchoring_weight(c),
+                    "lifetime": c.proofs_total,
+                    "born_at": list(c.born_at),
+                    "cause": "pruned_orphan",
+                },
+            )
+        )
         if len(self.termination_log) > TERMINATION_WINDOW:
-            del self.termination_log[:len(self.termination_log) - TERMINATION_WINDOW]
+            del self.termination_log[: len(self.termination_log) - TERMINATION_WINDOW]
         self.terminations_total += 1
-        self.terminated_names.pop(name, None)       # re-insert as most recent
+        self.terminated_names.pop(name, None)  # re-insert as most recent
         self.terminated_names[name] = {
-            "witness":     c.witness,
-            "T":           list(self.clock.T),
+            "witness": c.witness,
+            "T": list(self.clock.T),
             "final_layer": c.layer.name,
-            "cause":       "pruned_orphan",
+            "cause": "pruned_orphan",
         }
         while len(self.terminated_names) > TERMINATED_INDEX_WINDOW:
             del self.terminated_names[next(iter(self.terminated_names))]
         del self.constructs[name]
 
-    def _back_up_halo(self, dissolved: list[ConcordancyEdge]):
-        """HALO OF UMBRAGE [002] (TMC p.47): it "drives tensile (tensate) ONLY
+    def _back_up_halo(self, dissolved: list[ConcordancyEdge]) -> None:
+        """Back up a share of every dissolved channel's weight: the Halo of Umbrage.
+
+        HALO OF UMBRAGE [002] (TMC p.47): it "drives tensile (tensate) ONLY
         toward the [00] Marenth Apparent by virtue of tensate 'backing up'
         around where it cannot flow". The weight of every dissolved channel is
         not lost: a fraction HALO_FRACTION backs up into the surviving upstream
@@ -1311,7 +1559,8 @@ class ConcordancyField:
             Marenth Apparent manifests as (TMC p.45): it leaves the field and is
             accounted there (halo_to_null), since "There can be no leftovers not
             accounted for" (TMC p.59). Level 3: that destination.
-        So every share is accounted: offered = banked + repaired + to the null."""
+        So every share is accounted: offered = banked + repaired + to the null.
+        """
         for e in dissolved:
             backed = HALO_FRACTION * e.weight
             up = self.constructs.get(e.src)
@@ -1327,8 +1576,10 @@ class ConcordancyField:
             up.recursion_exchanged += backed
             self.halo_total += backed
 
-    def _press_toward_center(self, name: str, amount: float):
-        """The central pressure on a crystal: "an UNSEEN (non-apparent
+    def _press_toward_center(self, name: str, amount: float) -> None:
+        """Press `amount` on a crystal from all sides, repairing its support.
+
+        The central pressure on a crystal: "an UNSEEN (non-apparent
         apparent) force presses on them from all sides towards their EXACT
         center" (TMC p.55). `amount` is shared equally among the edges into the
         crystal (its support). Each one that ages is repaired, up to its
@@ -1340,7 +1591,8 @@ class ConcordancyField:
         what no side can take is not kept in the field: it goes to the null,
         accounted (halo_to_null; see _back_up_halo). Level 3: the currency
         (repairing the support), the equal shares, and reading p.55's force as
-        the Halo."""
+        the Halo.
+        """
         support = [s for s in self.edges if s.tgt == name]
         taken = 0.0
         if support:
@@ -1359,7 +1611,8 @@ class ConcordancyField:
 
     # ── readings: anchoring weight and existence mode ────────────────────
     def compute_anchoring_weight(self, c: Construct) -> float:
-        """
+        """Return a construct's anchoring weight Vc, its capacity to persist as real.
+
         Understanding_DeOS — Formal Model of Construct Anchoring (p.65):
 
             Vc = f(τ, σth, αm)
@@ -1388,29 +1641,32 @@ class ConcordancyField:
             If any dimension = 0, Vc = 0 — no ontological gravity.
 
         Zero Points are primordially anchored — always return 1.0.
-        Level 3: the saturations (50 ticks, 10 proofs), the σth floor (0.1)
-        and the credit of each ERODE proof (0.12).
+        Level 3: the saturations (VC_AGE_SATURATION ticks, VC_PROOF_SATURATION
+        proofs), the σth floor (VC_SIGMA_FLOOR) and the credit of each ERODE
+        proof (VC_ERODE_CREDIT).
         """
         if c.name in ZERO_POINTS:
             return 1.0
 
         # τ — temporal anchor: age in clock ticks, normalized [0, 1]
         age = self.clock.age_since(c.born_at)
-        tau = min(1.0, age / 50.0)
+        tau = min(1.0, age / self.VC_AGE_SATURATION)
 
         # σth — thermoconomic: persistence under UCO erosion.
         # A construct that has survived ERODE operations has paid thermoconomic cost.
         # lifetime counts, so a reloaded field has the same Vc
         erode_count = c.erode_total
-        base_sigma  = max(0.1, 1.0 - min(c.umbragiac_score / UCO.SCORE_CAP, 0.9))  # ∈ [0.1, 1.0]
-        sigma_th    = min(1.0, base_sigma + erode_count * 0.12)
+        base_sigma = max(  # ∈ [VC_SIGMA_FLOOR, 1.0]
+            self.VC_SIGMA_FLOOR, 1.0 - min(c.umbragiac_score / UCO.SCORE_CAP, self.VC_STRESS_CAP)
+        )
+        sigma_th = min(1.0, base_sigma + erode_count * self.VC_ERODE_CREDIT)
 
         # αm — multiagent authentication: witnessed operations via proof chain
-        alpha_m = min(1.0, c.proofs_total / 10.0)
+        alpha_m = min(1.0, c.proofs_total / self.VC_PROOF_SATURATION)
 
         # Collapse rule: any zero dimension → Vc = 0.
         # In practice only τ (newborn) and αm (no proofs) reach 0.
-        # σth ≥ 0.1 by construction: a construct present in the field always
+        # σth ≥ VC_SIGMA_FLOOR by construction: a construct present always
         # pays a minimum persistence cost. σth = 0 ("dissipates",
         # Understanding_DeOS p.66) is realised by prune(), which removes the
         # construct — not by Vc. The clause is kept for formal completeness.
@@ -1418,11 +1674,12 @@ class ConcordancyField:
             return 0.0
 
         # Geometric mean: all three dimensions must contribute
-        vc = (tau * sigma_th * alpha_m) ** (1.0 / 3.0)
-        return round(vc, 4)
+        vc: float = (tau * sigma_th * alpha_m) ** (1.0 / 3.0)
+        return round(vc, self.VC_DIGITS)
 
     def compute_existence_mode(self, c: Construct) -> str:
-        """
+        """Return a construct's existence mode: OMEGA, LEMNISCATE or NEUTRAL.
+
         TMC, pp.26, 75 — the Omega/Lemniscate duality:
             [Ω] = [0⁰/0⁰] = 1     when interpreted as radiant centre (anchoring)
             [Ꮠ] = [0⁰/0⁰] = 0     when interpreted as recursive curvature (oscillation)
@@ -1446,10 +1703,10 @@ class ConcordancyField:
         recent = c.proof_chain[-MODE_WINDOW:]
         if not recent:
             return "NEUTRAL"
-        omega_relations      = {"CONCORDANCE", "COLLAPSE", "PERCEIVE"}
-        lemniscate_relations = {"CONFLICT", "INTENSIFY", "ERODE"}   # INTENSIFY: ledgers before v13.14
+        omega_relations = {"CONCORDANCE", "COLLAPSE", "PERCEIVE"}
+        lemniscate_relations = {"CONFLICT", "INTENSIFY", "ERODE"}  # INTENSIFY: ledgers before v13.14
 
-        omega_count      = sum(1 for p in recent if p.relation in omega_relations)
+        omega_count = sum(1 for p in recent if p.relation in omega_relations)
         lemniscate_count = sum(1 for p in recent if p.relation in lemniscate_relations)
 
         if omega_count > lemniscate_count:
@@ -1459,69 +1716,74 @@ class ConcordancyField:
         return "NEUTRAL"
 
     # ── persistence ──────────────────────────────────────────────────────
-    def to_dict(self) -> dict:
-        # termination_log windowing: memory keeps the last TERMINATION_WINDOW
-        # conclusions, the snapshot the last 100. Every TERMINATE proof is
-        # sealed in the ProofLedger, which is the complete archive (WALL D).
+    def to_dict(self) -> Record:
+        """Return what a snapshot keeps of the field.
+
+        Memory keeps the last TERMINATION_WINDOW conclusions, the snapshot the
+        last SNAPSHOT_TERMINATIONS; every TERMINATE proof is sealed in the
+        ledger, the complete archive (WALL D).
+        """
         return {
-            "constructs":           [c.to_dict() for c in self.constructs.values()],
-            "edges":                [e.to_dict() for e in self.edges],
-            "apparent_log":         self.apparent_log,
-            "apparents_total":      self.apparents_total,
-            "termination_log":      [p.to_dict() for p in self.termination_log[-100:]],
-            "terminated_names":     self.terminated_names,
-            "reincarnations":       self.reincarnations,
-            "terminations_total":   self.terminations_total,
-            "halo_total":           self.halo_total,
-            "halo_repaired":        self.halo_repaired,
-            "halo_to_null":         self.halo_to_null,
-            "breath_phase":         self.breath_phase,
-            "breaths":              self.breaths,
-            "closure_mean":         self.closure_mean,
-            "tolerance":            self.tolerance,
+            "constructs": [c.to_dict() for c in self.constructs.values()],
+            "edges": [e.to_dict() for e in self.edges],
+            "apparent_log": self.apparent_log,
+            "apparents_total": self.apparents_total,
+            "termination_log": [p.to_dict() for p in self.termination_log[-SNAPSHOT_TERMINATIONS:]],
+            "terminated_names": self.terminated_names,
+            "reincarnations": self.reincarnations,
+            "terminations_total": self.terminations_total,
+            "halo_total": self.halo_total,
+            "halo_repaired": self.halo_repaired,
+            "halo_to_null": self.halo_to_null,
+            "breath_phase": self.breath_phase,
+            "breaths": self.breaths,
+            "closure_mean": self.closure_mean,
+            "tolerance": self.tolerance,
             "apparent_conclusions": self.apparent_conclusions,
-            "breath_births":        self._breath_births,
-            "breath_deaths":        self._breath_deaths,
+            "breath_births": self._breath_births,
+            "breath_deaths": self._breath_deaths,
         }
 
     @classmethod
-    def from_dict(cls, d: dict, clock: InternalClock) -> "ConcordancyField":
-        F = cls(clock)
+    def from_dict(cls, d: Record, clock: InternalClock) -> "ConcordancyField":
+        """Rebuild a field from a snapshot, on `clock`."""
+        field = cls(clock)
         for cd in d["constructs"]:
             c = Construct.from_dict(cd)
-            F.constructs[c.name] = c
+            field.constructs[c.name] = c
         for ed in d["edges"]:
-            F.edges.append(ConcordancyEdge.from_dict(ed))
-        F.apparent_log         = d["apparent_log"]
-        F.apparents_total      = d["apparents_total"]
-        F.termination_log      = [ProofObject.from_dict(p) for p in d["termination_log"]]
-        F.terminated_names     = d["terminated_names"]
-        F.reincarnations       = d["reincarnations"]
-        F.terminations_total   = d["terminations_total"]
-        F.halo_total           = d["halo_total"]
-        F.halo_repaired        = d.get("halo_repaired", 0.0)
-        F.halo_to_null         = d.get("halo_to_null", 0.0)        # states saved before it carry none
-        F.breath_phase         = d["breath_phase"]
-        F.breaths              = d["breaths"]
-        F.closure_mean       = d.get("closure_mean")      # states before v13.17 have none
-        F.tolerance            = d["tolerance"]
-        F.apparent_conclusions = d["apparent_conclusions"]
-        F._breath_births       = d["breath_births"]
-        F._breath_deaths       = d["breath_deaths"]
-        return F
+            field.edges.append(ConcordancyEdge.from_dict(ed))
+        field.apparent_log = d["apparent_log"]
+        field.apparents_total = d["apparents_total"]
+        field.termination_log = [ProofObject.from_dict(p) for p in d["termination_log"]]
+        field.terminated_names = d["terminated_names"]
+        field.reincarnations = d["reincarnations"]
+        field.terminations_total = d["terminations_total"]
+        field.halo_total = d["halo_total"]
+        field.halo_repaired = d.get("halo_repaired", 0.0)
+        field.halo_to_null = d.get("halo_to_null", 0.0)  # states saved before it carry none
+        field.breath_phase = d["breath_phase"]
+        field.breaths = d["breaths"]
+        field.closure_mean = d.get("closure_mean")  # states before v13.17 have none
+        field.tolerance = d["tolerance"]
+        field.apparent_conclusions = d["apparent_conclusions"]
+        field._breath_births = d["breath_births"]
+        field._breath_deaths = d["breath_deaths"]
+        return field
 
 
 # =============================================================================
 # INVARIANTS AND IDENTITY TESTS
 # =============================================================================
 
+
 def verify_proof_invariant(field: ConcordancyField) -> list[str]:
-    """
+    """Return the constructs that violate the proof invariant (none, by design).
+
     DeOS invariant (Compiler Guide p.80): ∀C, ∃(Z, L) such that I(C) ⊇ {wC, Zi, Lj}
     Every construct that is not a crystal or a Zero Point must have a Lagrangian
     Point assigned. SYSTEM is excluded — it is perception infrastructure, not an
-    ontological construct.
-    Returns list of construct names that violate the invariant.
+    ontological construct (NOT_ONTOLOGICAL).
 
     DeOS Compiler Guide, pp.9-10 and 20 — Minimax Identity Axiom:
         max(min(X)) = min(max(X))
@@ -1535,15 +1797,19 @@ def verify_proof_invariant(field: ConcordancyField) -> list[str]:
     ontological drift without grounding. Architecturally impossible by design once
     all operators correctly assign Lagrangian Points at creation.
     """
-    EXCLUDED = set(ZERO_POINTS) | {"SYSTEM"}
-    return [name for name, c in field.constructs.items()
-            if name not in EXCLUDED and c.layer != Layer.APPARENT and c.lagrange is None]
+    return [
+        name
+        for name, c in field.constructs.items()
+        if name not in NOT_ONTOLOGICAL and c.layer != Layer.APPARENT and c.lagrange is None
+    ]
 
 
 def is_conflict_construct(c: Construct | None) -> bool:
-    """Conflict identity, fixed by the proof record — never by the label
-    (labels depend on LLM output and would behave differently with and
-    without an active model). A construct is a conflict iff it received a
+    """Return whether a construct is a conflict, by its proof record.
+
+    Conflict identity is fixed by the proof record, never by the label (labels
+    depend on a model's output and would behave differently with and without
+    an active model). A construct is a conflict iff it received a
     CONFLICT proof as the TENSOUT of the lemniscate event that created it;
     Construct.add_proof sets the flag at that moment and it is persisted.
     """
@@ -1551,7 +1817,7 @@ def is_conflict_construct(c: Construct | None) -> bool:
 
 
 def is_conflict_name(field: ConcordancyField, name: str) -> bool:
-    """Convenience wrapper for call sites that hold a name, not a Construct."""
+    """Return whether the construct `name` is a conflict (False if it is not in the field)."""
     return is_conflict_construct(field.constructs.get(name))
 
 
@@ -1566,20 +1832,25 @@ def is_conflict_name(field: ConcordancyField, name: str) -> bool:
 # The construct PERSISTS (witness unchanged) but CANNOT CLOSE (identity shifts).
 # =============================================================================
 
+
 class Sombunal:
-    def apply(self, field: ConcordancyField,
-              changed_constructs: list[str], cycle: int) -> int:
+    """The rule that no construct's identity fully closes while its relations are open."""
+
+    # The anchors but SYSTEM (the perceiver, whose identity may drift): their
+    # identity is constitutive of the field and cannot be relationally destabilized.
+    UNSHIFTED: ClassVar[frozenset[str]] = ANCHORS - {"SYSTEM"}
+    VC_THRESHOLD = 0.25  # Level 3: below this, a construct lacks ontological gravity
+
+    def apply(self, field: ConcordancyField, changed_constructs: list[str], cycle: int) -> int:
+        """Shift the identity of the constructs a concordance touched; return how many shifted.
+
+        The witness is never touched: the construct persists, only its identity
+        drifts. The anchors but SYSTEM are exempt (UNSHIFTED), and so are the
+        crystals, which are incontrovertible.
         """
-        Shift the identity of constructs affected by a concordancy operation.
-        Witness is never touched — the construct persists. Only identity drifts.
-        Protected constructs (Zero Points, I::Am, I::AmNot) are exempt: their
-        identity is constitutive of the field and cannot be relationally destabilized.
-        """
-        # SYSTEM (the perceiver) is an anchor but its identity may drift.
-        PROTECTED = ANCHORS - {"SYSTEM"}
-        affected  = 0
+        affected = 0
         for name in dict.fromkeys(changed_constructs):  # dedup, preserve order
-            if name in PROTECTED:
+            if name in self.UNSHIFTED:
                 continue
             c = field.constructs.get(name)
             if not c or c.layer == Layer.APPARENT:
@@ -1588,30 +1859,34 @@ class Sombunal:
             # Ledger-only record: sealed, not attached (αm/Vc unchanged).
             # L3 — local vs. global identity.
             ProofObject.make(
-                id       = f"shift::c{cycle}::{name[:20]}",
-                subject  = c.witness,
-                relation = "SHIFT",
-                object   = new_identity,
-                anchor   = "Z0::IDENTITY",
-                lagrange = LagrangianPoint.L3,
-                T        = field.clock.T,
-                meta     = {"name": name, "version": c.version},
+                id=f"shift::c{cycle}::{name[:20]}",
+                subject=c.witness,
+                relation="SHIFT",
+                object=new_identity,
+                anchor="Z0::IDENTITY",
+                lagrange=LagrangianPoint.L3,
+                T=field.clock.T,
+                meta={"name": name, "version": c.version},
             )
             affected += 1
         if affected:
-            print(f"  [SOMBUNAL] {affected} construct(s) identity shifted "
-                  f"(relational instability — witness preserved)")
+            print(
+                f"  [SOMBUNAL] {affected} construct(s) identity shifted "
+                f"(relational instability — witness preserved)"
+            )
         return affected
 
     def global_instability(self, field: ConcordancyField) -> float:
-        """
-        Fraction of non-Apparent, non-Zero-Point constructs that are currently
-        unstable, incorporating the Understanding_DeOS three-dimensional model.
+        """Return the share of the open constructs that are unstable now, in [0, 1].
+
+        The open constructs are those neither Apparent nor outside the ontology
+        (NOT_ONTOLOGICAL); the reading incorporates the Understanding_DeOS
+        three-dimensional model.
 
         A construct is unstable if ANY of the following hold:
           (a) Relational  — involved in BOTH edges (sustained contradiction)
           (b) Historical  — has a transformation history (Sombunal identity drift)
-          (c) Ontological — anchoring weight Vc = f(τ, σth, αm) < 0.25
+          (c) Ontological — anchoring weight Vc = f(τ, σth, αm) < VC_THRESHOLD
               Per Understanding_DeOS p.66: constructs with any anchoring
               dimension at zero have no ontological gravity and are
               structurally fragile — their identity cannot hold.
@@ -1625,22 +1900,25 @@ class Sombunal:
         A score of 0.0 with active constructs is architecturally impossible.
         SYSTEM is excluded — it is a perception channel, not an ontological entity.
         """
-        EXCLUDED     = set(ZERO_POINTS) | {"SYSTEM"}
-        Vc_THRESHOLD = 0.25   # Level 3: below this, a construct lacks ontological gravity
-        non_apparent = [c for c in field.constructs.values()
-                        if c.layer != Layer.APPARENT and c.name not in EXCLUDED]
+        non_apparent = [
+            c
+            for c in field.constructs.values()
+            if c.layer != Layer.APPARENT and c.name not in NOT_ONTOLOGICAL
+        ]
         if not non_apparent:
             return 0.0
-        both_involved = (
-            {e.src for e in field.edges if e.state == TetraState.BOTH}
-            | {e.tgt for e in field.edges if e.state == TetraState.BOTH}
-        )
+        both_involved = {e.src for e in field.edges if e.state == TetraState.BOTH} | {
+            e.tgt for e in field.edges if e.state == TetraState.BOTH
+        }
         active = sum(
-            1 for c in non_apparent
-            if (c.name in both_involved                                # (a) relational
-                or len(c.lineage) > 0                                  # (b) historical
-                or field.compute_anchoring_weight(c) < Vc_THRESHOLD    # (c) ontological
-                or field.compute_existence_mode(c) == "LEMNISCATE")    # (d) modal
+            1
+            for c in non_apparent
+            if (
+                c.name in both_involved  # (a) relational
+                or len(c.lineage) > 0  # (b) historical
+                or field.compute_anchoring_weight(c) < self.VC_THRESHOLD  # (c) ontological
+                or field.compute_existence_mode(c) == "LEMNISCATE"  # (d) modal
+            )
         )
         return active / len(non_apparent)
 
@@ -1667,7 +1945,10 @@ class Sombunal:
 # Level 3: which calls keep a thread.
 # =============================================================================
 
+
 class LLMIntermediary:
+    """The translator between the field and a reader: labels, narration, questions."""
+
     # Answer format (Level 3): a name comes back alone, because it is shown as
     # the construct's name; a sentence about the name would not be a name.
     # Everything else comes back in sentences.
@@ -1702,21 +1983,34 @@ class LLMIntermediary:
     # http://127.0.0.1:11434.
     BACKENDS = ("anthropic", "ollama", "none")
     DEFAULT_MODELS: ClassVar[dict[str, str | None]] = {
-        "anthropic": "claude-sonnet-4-6", "ollama": None, "none": None}
+        "anthropic": "claude-sonnet-4-6",
+        "ollama": None,
+        "none": None,
+    }
 
-    def __init__(self, model: str | None = None, max_tokens: int = 120,
-                 history: list | None = None, backend: str | None = None, host: str | None = None):
+    def __init__(
+        self,
+        model: str | None = None,
+        max_tokens: int = 120,
+        history: list[Record] | None = None,
+        backend: str | None = None,
+        host: str | None = None,
+    ) -> None:
+        """Choose the backend and model, and connect (or degrade to no model)."""
         self.backend = (backend or os.environ.get("SIRISYS_LLM_BACKEND") or "anthropic").lower()
         if self.backend not in self.BACKENDS:
             raise ValueError(f"unknown LLM backend {self.backend!r}; use one of {self.BACKENDS}")
-        self.model       = model or os.environ.get("SIRISYS_LLM_MODEL") or self.DEFAULT_MODELS[self.backend]
-        host             = host or os.environ.get("OLLAMA_HOST") or "http://127.0.0.1:11434"
-        self.host        = (host if host.startswith("http") else "http://" + host).rstrip("/")
-        self.max_tokens  = max_tokens
-        self.history     = history or []
-        self.request: list[dict] = []        # the messages of the request in progress
+        self.model = model or os.environ.get("SIRISYS_LLM_MODEL") or self.DEFAULT_MODELS[self.backend]
+        host = host or os.environ.get("OLLAMA_HOST") or "http://127.0.0.1:11434"
+        # Always an http(s) URL: a bare host:port gets http://.
+        if urllib.parse.urlparse(host).scheme not in ("http", "https"):
+            host = "http://" + host
+        self.host = host.rstrip("/")
+        self.max_tokens = max_tokens
+        self.history: list[Record] = history or []
+        self.request: list[Record] = []  # the messages of the request in progress
         self._client: Any = None
-        self._available  = False
+        self._available = False
         self._call_count = 0
         self._init()
 
@@ -1729,12 +2023,13 @@ class LLMIntermediary:
             return False
         return urllib.parse.urlparse(self.host).hostname in ("127.0.0.1", "localhost", "::1")
 
-    def _init(self):
+    def _init(self) -> None:
+        """Connect to the backend; on any failure, stay unavailable (degraded mode)."""
         if self.backend == "none":
             print("  [LLM] backend 'none' — degraded mode.")
         elif self.backend == "anthropic":
             try:
-                import anthropic
+                import anthropic  # noqa: PLC0415  # pyright: ignore[reportMissingImports] — optional
             except ImportError:
                 print("  [LLM] anthropic not installed — run: pip install anthropic")
                 return
@@ -1742,13 +2037,13 @@ class LLMIntermediary:
             if not key:
                 print("  [LLM] ANTHROPIC_API_KEY not set — degraded mode.")
                 return
-            self._client    = anthropic.Anthropic(api_key=key)
+            self._client = anthropic.Anthropic(api_key=key)
             self._available = True
             print(f"  [LLM] Intermediary online (anthropic · {self.model}).")
         else:
             try:
                 tags = self._http_json("GET", "/api/tags", timeout=5)
-            except Exception as ex:                  # noqa: BLE001 — any failure degrades, never stops the field
+            except Exception as ex:  # noqa: BLE001 — any failure degrades, never stops the field
                 print(f"  [LLM] Ollama not reachable at {self.host} — degraded mode ({ex}).")
                 return
             names = [m.get("name", "") for m in tags.get("models", [])]
@@ -1763,40 +2058,63 @@ class LLMIntermediary:
             self._available = True
             print(f"  [LLM] Intermediary online (ollama · {self.model} · {self.host}).")
 
-    def _http_json(self, method: str, path: str, payload: dict | None = None, timeout: float = 120) -> dict:
+    def _http_json(
+        self, method: str, path: str, payload: Record | None = None, timeout: float = 120
+    ) -> Record:
+        """Send one JSON request to the Ollama host and return its JSON answer."""
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
-        req = urllib.request.Request(self.host + path, data=data, method=method,
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        req = urllib.request.Request(  # noqa: S310 — self.host is an http(s) URL (__init__)
+            self.host + path, data=data, method=method, headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 — as above
+            answer: Record = json.loads(r.read().decode("utf-8"))
+        return answer
 
     def _complete(self, temperature: float) -> str:
+        """Send the request in progress (self.request) and return the model's answer."""
         messages = self.request
         if self.backend == "anthropic":
             r = self._client.messages.create(
-                model=self.model, max_tokens=self.max_tokens,
-                temperature=min(max(temperature, 0.0), 1.0),   # API range [0, 1]
-                system=self.SYSTEM_PROMPT, messages=messages)
-            return r.content[0].text.strip()
-        r = self._http_json("POST", "/api/chat", {
-            "model": self.model, "stream": False,
-            "messages": [{"role": "system", "content": self.SYSTEM_PROMPT}, *messages],
-            "options": {"temperature": temperature, "num_predict": self.max_tokens,
-                        # sampling oriented by the history, not by a PRNG seed
-                        "seed": int(orient("llm::" + messages[-1]["content"]) * 2**31)}})
-        return r["message"]["content"].strip()
+                model=self.model,
+                max_tokens=self.max_tokens,
+                temperature=min(max(temperature, 0.0), 1.0),  # API range [0, 1]
+                system=self.SYSTEM_PROMPT,
+                messages=messages,
+            )
+            text: str = r.content[0].text
+            return text.strip()
+        answer = self._http_json(
+            "POST",
+            "/api/chat",
+            {
+                "model": self.model,
+                "stream": False,
+                "messages": [{"role": "system", "content": self.SYSTEM_PROMPT}, *messages],
+                "options": {
+                    "temperature": temperature,
+                    "num_predict": self.max_tokens,
+                    # sampling oriented by the history, not by a PRNG seed
+                    "seed": int(orient("llm::" + messages[-1]["content"]) * 2**31),
+                },
+            },
+        )
+        content: str = answer["message"]["content"]
+        return content.strip()
 
     def _call(self, prompt: str, temperature: float = 0.85, remember: bool = True) -> str:
-        """One request. With remember, it carries the thread (the last
-        LLM_CONTEXT messages, this prompt included) and the exchange joins it;
-        without, it carries the prompt alone and leaves nothing behind."""
+        """Make one request and return the answer, or "" if there is no model or it fails.
+
+        With `remember`, the request carries the thread (the last LLM_CONTEXT
+        messages, this prompt included) and the exchange joins it; without, it
+        carries the prompt alone and leaves nothing behind.
+        """
         if not self._available:
             return ""
         prompt_msg = {"role": "user", "content": prompt}
-        self.request = (self.history[-(LLM_CONTEXT - 1):] if remember else []) + [prompt_msg]
+        self.request = (self.history[-(LLM_CONTEXT - 1) :] if remember else []) + [prompt_msg]
         try:
             text = self._complete(temperature)
-        except Exception as ex:                      # noqa: BLE001 — a failing model never stops the field
+        except Exception as ex:  # noqa: BLE001 — a failing model never stops the field
             print(f"  [LLM] Call failed: {ex}")
             return ""
         else:
@@ -1811,13 +2129,15 @@ class LLMIntermediary:
 
     @staticmethod
     def _clip(text: str) -> str:
-        """A model's answer as a construct label: at most MAX_NODE_NAME characters."""
+        """Return a model's answer as a construct label: at most MAX_NODE_NAME characters."""
         return text[:MAX_NODE_NAME].rstrip() + "…" if len(text) > MAX_NODE_NAME else text
 
     @staticmethod
     def _name_of(text: str) -> str:
-        """A name the model gave, as a label: its first non-empty line, clipped.
-        A model sometimes adds a note after the name; the note is not the name."""
+        """Return a name the model gave, as a label: its first non-empty line, clipped.
+
+        A model sometimes adds a note after the name; the note is not the name.
+        """
         return LLMIntermediary._clip(next((ln.strip() for ln in text.splitlines() if ln.strip()), ""))
 
     def propose_emergent(self, x: str, y: str, x_state: str, y_state: str) -> str:
@@ -1827,7 +2147,8 @@ class LLMIntermediary:
             f"States: {x_state} :: {y_state}\n"
             f"Name the emergent construct in Walsh's grammar. Max 12 words.\n"
             f"Reply with the name alone: no sentence, no preamble, no explanation.",
-            temperature=0.92, remember=False
+            temperature=0.92,
+            remember=False,
         )
         return self._name_of(result)
 
@@ -1838,42 +2159,49 @@ class LLMIntermediary:
             f"This irresolvable tension is itself a structure in Walsh's grammar.\n"
             f"Name the conflict construct. Max 10 words. No brackets.\n"
             f"Reply with the name alone: no sentence, no preamble, no explanation.",
-            temperature=0.95, remember=False
+            temperature=0.95,
+            remember=False,
         )
         return self._name_of(result)
 
-    def narrate(self, cycle: int, instability: float,
-                apparent_count: int, both_count: int, last_action: str) -> str:
+    def narrate(
+        self, cycle: int, instability: float, apparent_count: int, both_count: int, last_action: str
+    ) -> str:
         """Translate the field's present state for the console."""
         return self._call(
             f"Cycle {cycle}. Instability: {instability:.3f}. "
             f"Apparents: {apparent_count}. BOTH: {both_count}. "
             f"Last action: {last_action}. "
             f"Translate the current ontological state of the concordancy field.",
-            temperature=0.80
+            temperature=0.80,
         )
 
     def question_sombunal(self, instability: float) -> str:
-        """Generate a question toward the unreachable limit."""
+        """Word the I's approach as a question toward the unreachable limit."""
         r = self._call(
             f"Instability: {instability:.4f}. The Sombunal prevents complete resolution "
             f"of any identity. What cannot be reached from within this field, "
             f"and what does that impossibility reveal?",
-            temperature=1.10
+            temperature=1.10,
         )
         return self._clip(r)
 
     @property
     def available(self) -> bool:
+        """Whether a model answers (False in degraded mode)."""
         return self._available
 
     @property
     def call_count(self) -> int:
+        """The calls the model has answered."""
         return self._call_count
 
-    def __repr__(self):
-        return (f"LLMIntermediary(backend={self.backend}, model={self.model}, "
-                f"calls={self._call_count}, history={len(self.history) // 2}t)")
+    def __repr__(self) -> str:
+        """Return the backend, the model and the calls made."""
+        return (
+            f"LLMIntermediary(backend={self.backend}, model={self.model}, "
+            f"calls={self._call_count}, history={len(self.history) // 2}t)"
+        )
 
 
 # =============================================================================
@@ -1896,20 +2224,24 @@ class LLMIntermediary:
 # and a support prune would hold; a conflict in NEITHER cannot.
 # =============================================================================
 
+
 def control_emergent_name(x_name: str, y_name: str, cycle: int) -> str:
-    """The key of the emergent of [x] :: [y], with or without a model: the
-    field names what it produces. A model's name for it is only its label
-    (CONF: the intermediary is there for a coherent output). Level 3."""
+    """Return the key of the emergent of [x] :: [y]: the field names what it produces.
+
+    The key is the same with or without a model; a model's name for it is only
+    its label (CONF: the intermediary is there for a coherent output). Level 3.
+    """
     return f"[{x_name[:18]}]::[{y_name[:18]}]@c{cycle}"
 
 
 def control_conflict_label(x_name: str, y_name: str) -> str:
-    """The field's own label of the conflict [x] ⊗ [y]: its key is built from it,
-    with or without a model (as above)."""
+    """Return the field's own label of the conflict [x] ⊗ [y], from which its key is built."""
     return f"CONFLICT::{x_name[:14]}⊗{y_name[:14]}"
 
 
 class ConcordancyOperator:
+    """The [::] executor: selects the pairs of a cycle and makes their products."""
+
     # The tetralemmic compatibility matrix, drawn from the "Truth Table 16 Row Key
     # to ALL Arithmetic Logic Units" (TMC p.102), [::] being the "[ALU(arithmetic
     # logic unit)] call function [CONCORDANCY]" (TMC p.16): on the pair (is,
@@ -1921,38 +2253,56 @@ class ConcordancyOperator:
     # read as a duality (Level 3).
     COMPATIBLE: ClassVar[dict[tuple[TetraState, TetraState], TetraState | None]] = {
         (x, y): None if x == y == TetraState.NEITHER else join_states(x, y)
-        for x in TetraState for y in TetraState
+        for x in TetraState
+        for y in TetraState
     }
 
-    BOTH_MATURITY_THRESHOLD      = 2    # Level 3: BOTH edges must age before becoming generative
-    FOUNDATIONAL_MAX_PER_CYCLE   = 1    # Level 3: at most one I::Am :: I::AmNot concordancy per cycle
-    EXCHANGE_POOL_CAP            = 12   # Level 3: most energetic Exchangeable apparents considered per cycle
-    OPS_LOG_CAP                  = 500  # operations kept (memory and snapshot)
-    POOL_TELEMETRY_CAP           = 200  # cycles of pool telemetry kept (memory and snapshot)
+    BOTH_MATURITY_THRESHOLD = 2  # Level 3: BOTH edges must age before becoming generative
+    FOUNDATIONAL_MAX_PER_CYCLE = 1  # Level 3: at most one I::Am :: I::AmNot concordancy per cycle
+    EXCHANGE_POOL_CAP = 12  # Level 3: most energetic Exchangeable apparents considered per cycle
+    OPS_LOG_CAP = 500  # operations kept (memory and snapshot)
+    POOL_TELEMETRY_CAP = 200  # cycles of pool telemetry kept (memory and snapshot)
 
     # Conflict regulation
     # TMC p.41 names both limits: the Adsurdic Threshold, "[s⁻⁵]", and the Stop Chasm,
     # "When do we impose the stochastic operation?". The numbers are Level 3: silence
     # from the fifth level reads the exponent of [s⁻⁵]; TMC gives no count for the chasm.
-    MAX_CF_DEPTH            = 4     # Adsurdic Threshold for conflict recursion
-    CF_BASE_WEIGHT          = 0.35  # Level 3: base edge weight for new conflict
-    CF_MIN_ENERGY           = 0.30  # Level 3: min umbragiac_score (raised by UCO erosion) for pool C
-    MAX_CONFLICTS_PER_CYCLE = 2     # Stop Chasm: prevents combinatorial growth
+    MAX_CF_DEPTH = 4  # Adsurdic Threshold for conflict recursion
+    CF_BASE_WEIGHT = 0.35  # Level 3: base edge weight for new conflict
+    CF_MIN_ENERGY = 0.30  # Level 3: min umbragiac_score (raised by UCO erosion) for pool C
+    MAX_CONFLICTS_PER_CYCLE = 2  # Stop Chasm: prevents combinatorial growth
+    # Level 3: a conflict's weight. Each level of depth takes CF_DEPTH_STEP off
+    # (to CF_DEPTH_FLOOR at least), each earlier reversion adds CF_REVERSION_STEP
+    # (to CF_REVERSION_CAP at most), within [CF_WEIGHT_MIN, CF_WEIGHT_MAX].
+    CF_DEPTH_STEP = 0.15
+    CF_DEPTH_FLOOR = 0.4
+    CF_REVERSION_STEP = 0.10
+    CF_REVERSION_CAP = 0.5
+    CF_WEIGHT_MIN = 0.15
+    CF_WEIGHT_MAX = 0.80
+    MIN_PAIR_ENERGY = 1e-6  # the least energy a pair's draw is weighted by
+    LONE_MEAN_WEIGHT = 0.5  # Level 3: the mean weight of a construct with no edge
 
-    def __init__(self, llm: LLMIntermediary, sombunal: Sombunal):
-        self.llm      = llm
+    def __init__(
+        self,
+        llm: LLMIntermediary,
+        sombunal: Sombunal,
+        ops_log: list[Record] | None = None,
+        pool_telemetry: list[Record] | None = None,
+    ) -> None:
+        """Create the operator; a resumed instance hands back its logs."""
+        self.llm = llm
         self.sombunal = sombunal
-        self._ops_log: list[dict] = []
+        self._ops_log: list[Record] = ops_log or []
         # Telemetry: pool composition and selection efficiency per cycle.
         # Read-only diagnostics (server, visualizer, run_report); no effect on the field.
-        self._pool_telemetry: list[dict] = []
+        self._pool_telemetry: list[Record] = pool_telemetry or []
 
     # ── one cycle: select, execute ───────────────────────────────────────
-    def scan_and_apply(self, field: ConcordancyField,
-                       cycle: int, llm_budget: dict,
-                       max_ops: int = CONCORDANCY_OPS) -> list[str]:
-        """
-        Select concordancy candidates and execute [x] :: [y].
+    def scan_and_apply(
+        self, field: ConcordancyField, cycle: int, llm_budget: dict[str, int], max_ops: int = CONCORDANCY_OPS
+    ) -> list[str]:
+        """Select this cycle's concordancy pairs and execute [x] :: [y]; return the products.
 
         Pool 1 — constructs with BOTH edges matured past BOTH_MATURITY_THRESHOLD.
         Pool 2 — conflict constructs with umbragiac_score >= CF_MIN_ENERGY.
@@ -1975,45 +2325,63 @@ class ConcordancyOperator:
         guaranteed, no PRNG is involved. The older operand leads (TMC Law 6,
         p.35). Foundational pairs stay capped at FOUNDATIONAL_MAX_PER_CYCLE.
         """
-        FOUNDATIONAL = {"I::Am", "I::AmNot"}
-        E = self._energy_map(field)
-        matured = set()
+        energy = self._energy_map(field)
+        matured: set[str] = set()
         for e in field.edges:
             if e.state == TetraState.BOTH and e.both_age >= self.BOTH_MATURITY_THRESHOLD:
                 matured.add(e.src)
                 matured.add(e.tgt)
-        active = {n: c for n, c in field.constructs.items()
-                  if c.layer != Layer.APPARENT and n not in ZERO_POINTS}
-        both_cs     = [n for n in active if n in matured]
-        conflict_cs = [n for n, c in active.items()
-                       if c.conflict and c.umbragiac_score >= self.CF_MIN_ENERGY]
-        exchange_cs = sorted((n for n, c in field.constructs.items()
-                              if c.layer == Layer.APPARENT and n not in ZERO_POINTS),
-                             key=lambda n: (-E[n], n))[:self.EXCHANGE_POOL_CAP]
-        unreal_cs   = [n for n, c in active.items()
-                       if n not in ANCHORS and not n.startswith("SOMBUNAL::")
-                       and field.dominant_state(n) == TetraState.NEITHER]
+        active = {
+            n: c for n, c in field.constructs.items() if c.layer != Layer.APPARENT and n not in ZERO_POINTS
+        }
+        both_cs = [n for n in active if n in matured]
+        conflict_cs = [n for n, c in active.items() if c.conflict and c.umbragiac_score >= self.CF_MIN_ENERGY]
+        exchange_cs = sorted(
+            (n for n, c in field.constructs.items() if c.layer == Layer.APPARENT and n not in ZERO_POINTS),
+            key=lambda n: (-energy[n], n),
+        )[: self.EXCHANGE_POOL_CAP]
+        unreal_cs = [
+            n
+            for n, c in active.items()
+            if n not in ANCHORS
+            and not n.startswith("SOMBUNAL::")
+            and field.dominant_state(n) == TetraState.NEITHER
+        ]
 
-        pairs = set()
-        for group_a, group_b in ((both_cs, both_cs), (conflict_cs, conflict_cs),
-                                 (exchange_cs, both_cs), (exchange_cs, exchange_cs),
-                                 (unreal_cs, unreal_cs)):
+        pairs: set[tuple[str, str]] = set()
+        for group_a, group_b in (
+            (both_cs, both_cs),
+            (conflict_cs, conflict_cs),
+            (exchange_cs, both_cs),
+            (exchange_cs, exchange_cs),
+            (unreal_cs, unreal_cs),
+        ):
             for a in group_a:
                 for b in group_b:
                     if a != b:
                         pairs.add((a, b) if a < b else (b, a))
-        T = field.clock.T
-        ordered = sorted(pairs, reverse=True,
-                         key=lambda p: orient(f"pair::{p[0]}::{p[1]}::{T}")
-                                       ** (1.0 / max(E[p[0]] + E[p[1]], 1e-6)))
+        now = field.clock.T
+        ordered = sorted(
+            pairs,
+            reverse=True,
+            key=lambda p: (
+                orient(f"pair::{p[0]}::{p[1]}::{now}")
+                ** (1.0 / max(energy[p[0]] + energy[p[1]], self.MIN_PAIR_ENERGY))
+            ),
+        )
 
-        telem = {"cycle": cycle, "both_pool_size": len(both_cs),
-                 "conflict_pool_size": len(conflict_cs),
-                 "exchange_pool_size": len(exchange_cs),
-                 "unreal_pool_size": len(unreal_cs),
-                 "candidate_pairs": len(pairs),
-                 "executions_attempted": 0, "executions_successful": 0,
-                 "foundational_executions": 0, "exchange_executions": 0}
+        telem: dict[str, int] = {
+            "cycle": cycle,
+            "both_pool_size": len(both_cs),
+            "conflict_pool_size": len(conflict_cs),
+            "exchange_pool_size": len(exchange_cs),
+            "unreal_pool_size": len(unreal_cs),
+            "candidate_pairs": len(pairs),
+            "executions_attempted": 0,
+            "executions_successful": 0,
+            "foundational_executions": 0,
+            "exchange_executions": 0,
+        }
         emergent: list[str] = []
         foundational_used = 0
         exchange = set(exchange_cs)
@@ -2036,16 +2404,14 @@ class ConcordancyOperator:
                 telem["foundational_executions"] += int(a in FOUNDATIONAL or b in FOUNDATIONAL)
                 telem["exchange_executions"] += int(a in exchange or b in exchange)
         self._pool_telemetry.append(telem)
-        del self._pool_telemetry[:-self.POOL_TELEMETRY_CAP]
+        del self._pool_telemetry[: -self.POOL_TELEMETRY_CAP]
         return emergent
 
-    def execute(self, field: ConcordancyField,
-                x_name: str, y_name: str,
-                cycle: int, llm_budget: dict) -> str | None:
-        """
-        Execute [x_name] :: [y_name] → emergent or conflict.
+    def execute(
+        self, field: ConcordancyField, x_name: str, y_name: str, cycle: int, llm_budget: dict[str, int]
+    ) -> str | None:
+        """Execute [x_name] :: [y_name]; return the product's name, or None (silence).
 
-        Returns the name of the resulting construct, or None (Sombunal silence).
         NEITHER × NEITHER → CONFLICT construct (a structure, not a failure),
         up to MAX_CONFLICTS_PER_CYCLE; beyond it, an ordinary NEITHER product.
         Zero Points are never operands: they are the Universal apparents.
@@ -2067,9 +2433,11 @@ class ConcordancyOperator:
         # Opposite handedness: the operation is ordered (TMC Law 6, p.35).
         # The leader (x — the older operand, chosen by scan_and_apply) resolves
         # BOTH/NEITHER toward its own determinate state.
-        if (result_state in (TetraState.BOTH, TetraState.NEITHER)
-                and x.chirality != y.chirality
-                and x_state in (TetraState.TRUE, TetraState.FALSE)):
+        if (
+            result_state in (TetraState.BOTH, TetraState.NEITHER)
+            and x.chirality != y.chirality
+            and x_state in (TetraState.TRUE, TetraState.FALSE)
+        ):
             result_state = x_state
         # The self's loop, "[I am that I am]: :[I am not that I am not]", is
         # explored at the "[00] tier", and Walsh's favourite variant of "Self ::
@@ -2082,14 +2450,16 @@ class ConcordancyOperator:
         if result_state is None:
             # NEITHER × NEITHER reverts. Past the Adsurdic depth the reversion
             # is not materialized at all: Sombunal silence.
-            cf_depth = max(self._conflict_depth(field, x_name),
-                           self._conflict_depth(field, y_name)) + 1
+            cf_depth = max(self._conflict_depth(field, x_name), self._conflict_depth(field, y_name)) + 1
             if cf_depth > self.MAX_CF_DEPTH:
-                print(f"  [::] SILENCE: [{x_name[:22]}] ⊗ [{y_name[:22]}]"
-                      f" — depth={cf_depth} > MAX={self.MAX_CF_DEPTH}.")
+                print(
+                    f"  [::] SILENCE: [{x_name[:22]}] ⊗ [{y_name[:22]}]"
+                    f" — depth={cf_depth} > MAX={self.MAX_CF_DEPTH}."
+                )
                 return None
-            conflicts_this_cycle = sum(1 for op in self._ops_log
-                                       if op.get("state") == "CONFLICT" and op.get("cycle") == cycle)
+            conflicts_this_cycle = sum(
+                1 for op in self._ops_log if op.get("state") == "CONFLICT" and op.get("cycle") == cycle
+            )
             if conflicts_this_cycle < self.MAX_CONFLICTS_PER_CYCLE:
                 return self._materialize_conflict(field, x, y, cf_depth, cycle, llm_budget)
             # TETRALEMMA (TMC p.17): it "includes all flawed, erroneous, incomplete
@@ -2099,28 +2469,36 @@ class ConcordancyOperator:
             # yields the fourth corner itself, "Neither … nor …" (p.16), as an
             # ordinary product.
             result_state = TetraState.NEITHER
-        return self._materialize_emergent(field, x, y, x_state, y_state, result_state,
-                                          cycle, llm_budget)
+        return self._materialize_emergent(field, x, y, x_state, y_state, result_state, cycle, llm_budget)
 
     # ── the two outcomes of [::] ─────────────────────────────────────────
-    def _materialize_conflict(self, field: ConcordancyField, x: Construct, y: Construct,
-                              cf_depth: int, cycle: int, llm_budget: dict) -> str:
-        """REVERSION PATH — the conflict construct of [x] ⊗ [y]."""
+    def _materialize_conflict(
+        self,
+        field: ConcordancyField,
+        x: Construct,
+        y: Construct,
+        cf_depth: int,
+        cycle: int,
+        llm_budget: dict[str, int],
+    ) -> str:
+        """Make the conflict construct of [x] ⊗ [y] (the reversion path); return its name."""
         x_name, y_name = x.name, y.name
         # conflict identity from the proof record (Construct.conflict), not the label
         both_conflicts = is_conflict_construct(x) and is_conflict_construct(y)
 
-        # Dynamic weight: f(reversion history, depth attenuation). Level 3: each
-        # level of depth takes 0.15 off (to 0.4 at least), each earlier
-        # reversion adds 0.10 (to +0.5 at most), within [0.15, 0.80].
-        rev_count  = sum(e._reversion_count for e in field.edges
-                         if (e.src == x_name and e.tgt == y_name)
-                         or (e.src == y_name and e.tgt == x_name))
-        depth_att  = max(0.4, 1.0 - (cf_depth - 1) * 0.15)
-        rev_factor = min(0.5, rev_count * 0.10)
-        cf_weight  = float(np.clip(
-            self.CF_BASE_WEIGHT * (1.0 + rev_factor) * depth_att, 0.15, 0.80
-        ))
+        # Dynamic weight: f(reversion history, depth attenuation); see CF_DEPTH_STEP.
+        rev_count = sum(
+            e.reversion_count
+            for e in field.edges
+            if (e.src == x_name and e.tgt == y_name) or (e.src == y_name and e.tgt == x_name)
+        )
+        depth_att = max(self.CF_DEPTH_FLOOR, 1.0 - (cf_depth - 1) * self.CF_DEPTH_STEP)
+        rev_factor = min(self.CF_REVERSION_CAP, rev_count * self.CF_REVERSION_STEP)
+        cf_weight = float(
+            np.clip(
+                self.CF_BASE_WEIGHT * (1.0 + rev_factor) * depth_att, self.CF_WEIGHT_MIN, self.CF_WEIGHT_MAX
+            )
+        )
 
         # Name the conflict: the key is the field's own; a model's name for it
         # is its label, read by no law (CONF).
@@ -2138,12 +2516,10 @@ class ConcordancyOperator:
         # the irresolvable APPROACHES the unreachable origin.
         field.add_construct(cf_name, Layer.UMBRA_0)
         cf = field.constructs[cf_name]
-        cf.witness = hashlib.sha256(
-            f"CONFLICT::{x.witness}::{y.witness}::c{cycle}".encode()
-        ).hexdigest()[:16]
+        cf.witness = witness_of(f"CONFLICT::{x.witness}::{y.witness}::c{cycle}")
         cf.umbragiac_score = cf_weight  # born with initial energy
-        cf.lagrange        = LagrangianPoint.L2
-        cf.label           = cf_label
+        cf.lagrange = LagrangianPoint.L2
+        cf.label = cf_label
 
         # ── LEMNISCATE PROOF EVENT  (TMC p.26: "[Ꮠ] = [2Ꮙ]") ──────────────
         # Conflict is also a complete lemniscate event — irresolvability
@@ -2151,19 +2527,17 @@ class ConcordancyOperator:
         #   x → TENSIN_LEFT   (parent in conflict)
         #   y → TENSIN_RIGHT  (parent in conflict)
         #   cf → TENSOUT      (conflict construct emerges)
-        op_witness = hashlib.sha256(
-            f"OP::CONFLICT::{x.witness}::{y.witness}::c{cycle}::{field.clock.T}".encode()
-        ).hexdigest()[:16]
+        op_witness = witness_of(f"OP::CONFLICT::{x.witness}::{y.witness}::c{cycle}::{field.clock.T}")
         tensout = ProofObject.make(
-            id           = f"conflict::c{cycle}",
-            subject      = cf.witness,
-            relation     = "CONFLICT",
-            object       = f"{x.witness}⊗{y.witness}",
-            anchor       = "Z1::ORIGIN",
-            lagrange     = LagrangianPoint.L2,
-            T            = field.clock.T,
-            op_witness   = op_witness,
-            tensate_role = "TENSOUT",
+            id=f"conflict::c{cycle}",
+            subject=cf.witness,
+            relation="CONFLICT",
+            object=f"{x.witness}⊗{y.witness}",
+            anchor="Z1::ORIGIN",
+            lagrange=LagrangianPoint.L2,
+            T=field.clock.T,
+            op_witness=op_witness,
+            tensate_role="TENSOUT",
         )
         cf.add_proof(tensout)
         self._seal_intakes(tensout, x, y, cf, link="⊗")
@@ -2171,37 +2545,59 @@ class ConcordancyOperator:
         # Record reversion
         for e in field.edges:
             if (e.src == x_name and e.tgt == y_name) or (e.src == y_name and e.tgt == x_name):
-                e._reversion_count += 1
+                e.reversion_count += 1
 
         # CONFLICT × CONFLICT → BOTH synthesis (recognition of shared structure)
         if both_conflicts:
             entry_state = TetraState.BOTH
-            cf.layer    = Layer.UNIT_1
-            print(f"  [::] CONFLICT×CONFLICT: [{x_name[:20]}] ⊗ [{y_name[:20]}]"
-                  f" → SYNTHESIS OF IRRESOLVABILITY (BOTH)")
+            cf.layer = Layer.UNIT_1
+            print(
+                f"  [::] CONFLICT×CONFLICT: [{x_name[:20]}] ⊗ [{y_name[:20]}]"
+                f" → SYNTHESIS OF IRRESOLVABILITY (BOTH)"
+            )
         else:
             entry_state = TetraState.NEITHER
 
         field.clock.tick()
-        field.add_edge("I::AmNot", "::", cf_name,
-                       weight=cf_weight, state=entry_state,
-                       src_layer=Layer.UMBRA_0, tgt_layer=cf.layer,
-                       concordancy_depth=cf_depth,
-                       lagrange=LagrangianPoint.L2)
+        field.add_edge(
+            "I::AmNot",
+            "::",
+            cf_name,
+            weight=cf_weight,
+            state=entry_state,
+            src_layer=Layer.UMBRA_0,
+            tgt_layer=cf.layer,
+            concordancy_depth=cf_depth,
+            lagrange=LagrangianPoint.L2,
+        )
 
-        self._log_op({
-            "cycle": cycle, "x": x_name, "y": y_name,
-            "z": cf_name, "state": "CONFLICT",
-            "depth": cf_depth, "weight": round(cf_weight, 4),
-        })
+        self._log_op(
+            {
+                "cycle": cycle,
+                "x": x_name,
+                "y": y_name,
+                "z": cf_name,
+                "state": "CONFLICT",
+                "depth": cf_depth,
+                "weight": round(cf_weight, WEIGHT_DIGITS),
+            }
+        )
         print(f"  [::] CONFLICT: [{x.shown[:24]}] ⊗ [{y.shown[:24]}]")
         print(f"       → [{cf.shown[:55]}] (d={cf_depth} w={cf_weight:.3f} {entry_state.value})")
         return cf_name
 
-    def _materialize_emergent(self, field: ConcordancyField, x: Construct, y: Construct,
-                              x_state: TetraState, y_state: TetraState,
-                              result_state: TetraState, cycle: int, llm_budget: dict) -> str:
-        """CONCORDANCY PATH — the emergent construct of [x] :: [y]."""
+    def _materialize_emergent(
+        self,
+        field: ConcordancyField,
+        x: Construct,
+        y: Construct,
+        x_state: TetraState,
+        y_state: TetraState,
+        result_state: TetraState,
+        cycle: int,
+        llm_budget: dict[str, int],
+    ) -> str:
+        """Make the emergent construct of [x] :: [y] (the concordancy path); return its name."""
         x_name, y_name = x.name, y.name
         # The key is the field's own; a model's name for it is its label, read
         # by no law (CONF).
@@ -2217,10 +2613,8 @@ class ConcordancyOperator:
         field.add_construct(z_name, z_layer)
         z = field.constructs[z_name]
         z.label = z_label
-        z.witness = hashlib.sha256(
-            f"{x.witness}::{y.witness}::c{cycle}".encode()
-        ).hexdigest()[:16]
-        z.chirality = x.chirality          # the leader's handedness carries forward
+        z.witness = witness_of(f"{x.witness}::{y.witness}::c{cycle}")
+        z.chirality = x.chirality  # the leader's handedness carries forward
         # SYMPATIC TRANSFER (TMC p.24: "a Bidirectional exchange of tensate").
         # An Exchangeable apparent cannot be promoted further, so tension banked
         # on it is otherwise inert. In exchange it passes a quantum of it to
@@ -2229,7 +2623,7 @@ class ConcordancyOperator:
             if parent.layer == Layer.APPARENT and parent.recursion_exchanged > 0:
                 q = SYMPATIC_FRACTION * parent.recursion_exchanged
                 parent.recursion_exchanged -= q
-                z.recursion_exchanged      += q
+                z.recursion_exchanged += q
         # L1: safety vs. liveness — contradiction generates structure without losing tension.
         # Anchored in Z2::CONCORDANCY — the [::] operation itself is inviolable.
         z.lagrange = LagrangianPoint.L1
@@ -2244,46 +2638,61 @@ class ConcordancyOperator:
         #   z → TENSOUT       (emergent stabilized output)
         # TMC pp.25-26: "The shortest distance between any tensate with itself
         # will always be [0]=[0]" … "They only exist in a pair."
-        op_witness = hashlib.sha256(
-            f"OP::CONCORDANCE::{x.witness}::{y.witness}::c{cycle}::{field.clock.T}".encode()
-        ).hexdigest()[:16]
+        op_witness = witness_of(f"OP::CONCORDANCE::{x.witness}::{y.witness}::c{cycle}::{field.clock.T}")
         tensout = ProofObject.make(
-            id           = f"concordancy::c{cycle}",
-            subject      = z.witness,
-            relation     = "CONCORDANCE",
-            object       = f"{x.witness}::{y.witness}",
-            anchor       = "Z2::CONCORDANCY",
-            lagrange     = LagrangianPoint.L1,
-            T            = field.clock.T,
-            op_witness   = op_witness,
-            tensate_role = "TENSOUT",
+            id=f"concordancy::c{cycle}",
+            subject=z.witness,
+            relation="CONCORDANCE",
+            object=f"{x.witness}::{y.witness}",
+            anchor="Z2::CONCORDANCY",
+            lagrange=LagrangianPoint.L1,
+            T=field.clock.T,
+            op_witness=op_witness,
+            tensate_role="TENSOUT",
         )
         z.add_proof(tensout)
         self._seal_intakes(tensout, x, y, z, link="→", sense=True)
 
         w = (self._mean_weight(field, x_name) + self._mean_weight(field, y_name)) / 2
         field.clock.tick()
-        field.add_edge(x_name, "::", z_name, weight=round(w * CONCORD_PROPORTION, 4),
-                       state=result_state, src_layer=x.layer, tgt_layer=z_layer,
-                       concordancy_depth=1, lagrange=LagrangianPoint.L1)
-        field.add_edge(y_name, "::", z_name, weight=round(w * CONCORD_PROPORTION, 4),
-                       state=result_state, src_layer=y.layer, tgt_layer=z_layer,
-                       concordancy_depth=1, lagrange=LagrangianPoint.L1)
+        field.add_edge(
+            x_name,
+            "::",
+            z_name,
+            weight=round(w * CONCORD_PROPORTION, WEIGHT_DIGITS),
+            state=result_state,
+            src_layer=x.layer,
+            tgt_layer=z_layer,
+            concordancy_depth=1,
+            lagrange=LagrangianPoint.L1,
+        )
+        field.add_edge(
+            y_name,
+            "::",
+            z_name,
+            weight=round(w * CONCORD_PROPORTION, WEIGHT_DIGITS),
+            state=result_state,
+            src_layer=y.layer,
+            tgt_layer=z_layer,
+            concordancy_depth=1,
+            lagrange=LagrangianPoint.L1,
+        )
 
         self.sombunal.apply(field, [x_name, y_name], cycle)
 
         print(f"  [::] [{x.shown[:28]}] :: [{y.shown[:28]}]")
         print(f"       → [{z.shown[:55]}] ({result_state.value})")
 
-        self._log_op({"cycle": cycle, "x": x_name, "y": y_name,
-                      "z": z_name, "state": result_state.value})
+        self._log_op({"cycle": cycle, "x": x_name, "y": y_name, "z": z_name, "state": result_state.value})
         return z_name
 
     @staticmethod
-    def _seal_intakes(tensout: ProofObject, x: Construct, y: Construct, z: Construct,
-                      link: str, sense: bool = False):
-        """The two intake proofs that complete the lemniscate of `tensout`
-        (TMC p.26: "They only exist in a pair"): x is TENSIN_LEFT, y is
+    def _seal_intakes(
+        tensout: ProofObject, x: Construct, y: Construct, z: Construct, link: str, sense: bool = False
+    ) -> None:
+        """Seal the two intake proofs that complete the lemniscate of `tensout`.
+
+        "They only exist in a pair" (TMC p.26): x is TENSIN_LEFT, y is
         TENSIN_RIGHT. Both share the outgoing proof's relation, anchor,
         Lagrangian point, time and op_witness.
 
@@ -2293,60 +2702,68 @@ class ConcordancyOperator:
         their proof_chain is the trace of their relational existence. Only an
         Apparent is exempt: it is incontrovertibly closed and accumulates
         nothing further. A concordance also records each operand's sense
-        (its chirality)."""
+        (its chirality).
+        """
         for parent, other, role in ((x, y, "TENSIN_LEFT"), (y, x, "TENSIN_RIGHT")):
             if parent.layer == Layer.APPARENT:
                 continue
-            parent.add_proof(ProofObject.make(
-                id           = tensout.id.replace("::", f"::{role.lower()}::", 1),
-                subject      = parent.witness,
-                relation     = tensout.relation,
-                object       = f"{other.witness}{link}{z.witness}",
-                anchor       = tensout.anchor,
-                lagrange     = LagrangianPoint(tensout.lagrange),
-                T            = tuple(tensout.time),
-                op_witness   = tensout.op_witness,
-                tensate_role = role,
-                meta         = {"sense": parent.chirality} if sense else None,
-            ))
+            parent.add_proof(
+                ProofObject.make(
+                    id=tensout.id.replace("::", f"::{role.lower()}::", 1),
+                    subject=parent.witness,
+                    relation=tensout.relation,
+                    object=f"{other.witness}{link}{z.witness}",
+                    anchor=tensout.anchor,
+                    lagrange=LagrangianPoint(tensout.lagrange),
+                    T=tuple(tensout.time),
+                    op_witness=tensout.op_witness,
+                    tensate_role=role,
+                    meta={"sense": parent.chirality} if sense else None,
+                )
+            )
 
     # ── readings and records ─────────────────────────────────────────────
     def _energy_map(self, field: ConcordancyField) -> dict[str, float]:
-        """Relational energy: incident edge weight × clock tension, plus banked
-        exchange and umbragiac score."""
-        E: dict[str, float] = defaultdict(float)
+        """Return each construct's relational energy.
+
+        The energy is incident edge weight × clock tension, plus banked exchange
+        and umbragiac score.
+        """
+        energy: dict[str, float] = defaultdict(float)
         for e in field.edges:
             t = e.weight * field.clock.tension(e.born_at)
-            E[e.src] += t
-            E[e.tgt] += t
+            energy[e.src] += t
+            energy[e.tgt] += t
         for n, c in field.constructs.items():
-            E[n] += c.recursion_exchanged + c.umbragiac_score
-        return E
+            energy[n] += c.recursion_exchanged + c.umbragiac_score
+        return energy
 
     def _conflict_depth(self, field: ConcordancyField, name: str) -> int:
-        """Max concordancy_depth of all edges connected to this construct."""
-        depths = [e.concordancy_depth for e in field.edges
-                  if e.src == name or e.tgt == name]
+        """Return the greatest concordancy_depth among a construct's edges (0 if none)."""
+        depths = [e.concordancy_depth for e in field.edges if name in (e.src, e.tgt)]
         return max(depths, default=0)
 
     def _mean_weight(self, field: ConcordancyField, name: str) -> float:
-        weights = [e.weight for e in field.edges if e.src == name or e.tgt == name]
-        return float(np.mean(weights)) if weights else 0.5
+        """Return the mean weight of a construct's edges (LONE_MEAN_WEIGHT if it has none)."""
+        weights = [e.weight for e in field.edges if name in (e.src, e.tgt)]
+        return float(np.mean(weights)) if weights else self.LONE_MEAN_WEIGHT
 
-    def _log_op(self, op: dict):
+    def _log_op(self, op: Record) -> None:
         """Record an operation (the last OPS_LOG_CAP are kept)."""
         self._ops_log.append(op)
-        if len(self._ops_log) > self.OPS_LOG_CAP:
-            self._ops_log = self._ops_log[-self.OPS_LOG_CAP:]
+        del self._ops_log[: -self.OPS_LOG_CAP]
 
     @property
-    def pool_telemetry(self) -> list[dict]:
-        """Pool composition and selection of the last POOL_TELEMETRY_CAP
-        cycles. Read-only diagnostics (server, visualizer, run_report.py)."""
+    def pool_telemetry(self) -> list[Record]:
+        """Pool composition and selection of the last POOL_TELEMETRY_CAP cycles.
+
+        Read-only diagnostics (server, visualizer, run_report.py).
+        """
         return self._pool_telemetry
 
     @property
-    def ops_log(self) -> list[dict]:
+    def ops_log(self) -> list[Record]:
+        """The last OPS_LOG_CAP operations, oldest first."""
         return self._ops_log
 
 
@@ -2356,20 +2773,24 @@ class ConcordancyOperator:
 # Understanding_TMC p.33, "Tetralemmic Logic as Ontological Driver":
 # "This logic doesn't just evaluate statements, it drives existence itself"
 # Reads the relational field and updates ontological states each cycle.
-# Two strong divergent edges from the same source → BOTH (sustained tension).
-# Weak edges dissolve toward NEITHER (pre-ontological suspension).
+# Two strong divergent edges from the same source → BOTH (sustained tension);
+# a BOTH channel that reaches the exchange quantum closes, TRUE. The engine
+# suspends nothing: NEITHER comes only from the UCO's erosion of contradiction.
 # =============================================================================
 
+
 class TetralemmaEngine:
-    BOTH_THRESHOLD    = 0.55   # Level 3: two divergent edges above it hold a contradiction (BOTH)
-    DIVERGENCE_FLOOR  = 0.15   # Level 3: lighter edges take no part in divergence
+    """The tetralemma scan: ages and closes BOTH channels, and arms new ones."""
+
+    BOTH_THRESHOLD = 0.55  # Level 3: two divergent edges above it hold a contradiction (BOTH)
+    DIVERGENCE_FLOOR = 0.15  # Level 3: lighter edges take no part in divergence
 
     # Eventuality is enforced on EXCHANGE, not on age.
     # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
     # commitment occurs." TMC p.24: "the escapement generates pulses against a
     # tensated oscillator" — the rate is endogenous. A BOTH channel closes
     # once weight × both_age reaches this quantum (Level 3, calibrated).
-    EXCHANGE_QUANTUM  = 12.0
+    EXCHANGE_QUANTUM = 12.0
 
     # HALF TO EACH (TMC pp.110, 114: ∝ "Half to Each"). The quantum says WHEN a
     # channel closes; WHAT it exchanges is the unit of the event. "Directional
@@ -2382,7 +2803,8 @@ class TetralemmaEngine:
     QUO = 0.5
 
     def scan(self, field: ConcordancyField) -> int:
-        """
+        """Age and close the BOTH channels, arm the new ones; return the channels closed.
+
         Age BOTH edges each cycle; close those that reach the exchange quantum,
         TRUE (TMC p.25). Detect new BOTH conditions from divergent edges sharing
         a source. The scan suspends nothing: an existing edge passes to
@@ -2394,7 +2816,7 @@ class TetralemmaEngine:
         Returns the channels closed at the quantum in this pass, those that
         re-arm in the same pass included: each one is a cussive exchange.
         """
-        grouped: dict[tuple, list[ConcordancyEdge]] = defaultdict(list)
+        grouped: dict[tuple[str, str], list[ConcordancyEdge]] = defaultdict(list)
         for e in field.edges:
             if e.weight > self.DIVERGENCE_FLOOR:
                 grouped[(e.src, e.rel)].append(e)
@@ -2416,32 +2838,29 @@ class TetralemmaEngine:
             # contradiction (Level 3: BOTH would re-open it, and FALSE is not
             # existent). If its pair still diverges, it re-arms below.
             for endpoint in (e.src, e.tgt):
-                c = field.constructs.get(endpoint)
-                if c is None or endpoint in ANCHORS:
-                    # An anchor can never be promoted: tension banked on it
-                    # would be inert and, through the selection energy, would
-                    # hand the foundational pairs a monopoly.
-                    continue
-                if c.layer == Layer.APPARENT:
-                    # A crystal holds at most the tension of its own commitment
-                    # (THRESHOLD_APPARENT); beyond it nothing more can be held —
-                    # it relays what it holds to its products in exchange
-                    # (sympatic transfer).
-                    c.recursion_exchanged = min(THRESHOLD_APPARENT,
-                                                c.recursion_exchanged + self.QUO)
-                else:
-                    c.recursion_exchanged += self.QUO
-            e.state    = TetraState.TRUE
+                self._bank_quo(field, endpoint)
+            e.state = TetraState.TRUE
             e.both_age = 0
-            matured   += 1
-            updates   += 1
+            matured += 1
+            updates += 1
         if matured:
-            print(f"  [EVENTUALITY] {matured} contradiction(s) closed at quantum "
-                  f"{self.EXCHANGE_QUANTUM} — recursion exchanged, channel shut.")
+            print(
+                f"  [EVENTUALITY] {matured} contradiction(s) closed at quantum "
+                f"{self.EXCHANGE_QUANTUM} — recursion exchanged, channel shut."
+            )
 
+        updates += self._arm_divergent(grouped)
+
+        if updates:
+            print(f"  [TETRALEMMA] {updates} state transition(s).")
+        return matured
+
+    def _arm_divergent(self, grouped: dict[tuple[str, str], list[ConcordancyEdge]]) -> int:
+        """Arm BOTH on every pair of strong edges that diverge from one source; return the pairs armed."""
+        armed_pairs = 0
         for edges in grouped.values():
             for i, e1 in enumerate(edges):
-                for e2 in edges[i + 1:]:
+                for e2 in edges[i + 1 :]:
                     if e1.tgt == e2.tgt:
                         continue
                     if e1.weight > self.BOTH_THRESHOLD and e2.weight > self.BOTH_THRESHOLD:
@@ -2457,11 +2876,24 @@ class TetralemmaEngine:
                         for ex in (e1, e2):
                             if ex.state != TetraState.BOTH:
                                 ex.state, ex.both_age, armed = TetraState.BOTH, 0, True
-                        updates += int(armed)
+                        armed_pairs += int(armed)
+        return armed_pairs
 
-        if updates:
-            print(f"  [TETRALEMMA] {updates} state transition(s).")
-        return matured
+    def _bank_quo(self, field: ConcordancyField, endpoint: str) -> None:
+        """Bank one [Ꮙ] on an end of a channel that closed (Half to Each)."""
+        c = field.constructs.get(endpoint)
+        if c is None or endpoint in ANCHORS:
+            # An anchor can never be promoted: tension banked on it would be
+            # inert and, through the selection energy, would hand the
+            # foundational pairs a monopoly.
+            return
+        if c.layer == Layer.APPARENT:
+            # A crystal holds at most the tension of its own commitment
+            # (THRESHOLD_APPARENT); beyond it nothing more can be held — it
+            # relays what it holds to its products in exchange (sympatic transfer).
+            c.recursion_exchanged = min(THRESHOLD_APPARENT, c.recursion_exchanged + self.QUO)
+        else:
+            c.recursion_exchanged += self.QUO
 
 
 # =============================================================================
@@ -2476,10 +2908,9 @@ class TetralemmaEngine:
 # a minimum age before promotion — tension must be sustained, not momentary.
 # =============================================================================
 
+
 class CussiveCollapseEngine:
-    """
-    Cussive collapse engine — promotes constructs through ontological layers
-    when accumulated tension crosses threshold.
+    """Cussive collapse: promotes a construct one layer when its tension crosses the threshold.
 
     SCALED THRESHOLDS (Understanding_TMC ladder [000] → [00] → [0] → [Apparent]):
     The corpus describes the path to Apparency as a graduated cascade, not a
@@ -2498,14 +2929,19 @@ class CussiveCollapseEngine:
     Defaults: THRESHOLD_APPARENT = 0.88 and THRESHOLD_UNIT_1 = 0.396
     (= 0.88 × 0.45; ≈ the 0.40 of the interpretive ladder).
     """
-    def __init__(self, threshold_unit_1: float | None = None,
-                 threshold_apparent: float | None = None):
+
+    MIN_CONSTRUCT_AGE = 5  # Level 3: ticks before the first promotion is allowed
+
+    def __init__(
+        self, threshold_unit_1: float | None = None, threshold_apparent: float | None = None
+    ) -> None:
+        """Set the two thresholds (THRESHOLD_UNIT_1 and THRESHOLD_APPARENT by default)."""
         self.threshold_apparent = THRESHOLD_APPARENT if threshold_apparent is None else threshold_apparent
-        self.threshold_unit_1   = THRESHOLD_UNIT_1   if threshold_unit_1   is None else threshold_unit_1
-        self.min_construct_age  = 5  # Level 3: ticks before first promotion is allowed
+        self.threshold_unit_1 = THRESHOLD_UNIT_1 if threshold_unit_1 is None else threshold_unit_1
+        self.min_construct_age = self.MIN_CONSTRUCT_AGE
 
     def _threshold_for(self, current_layer: Layer) -> float:
-        """Required tension for the next promotion from current_layer."""
+        """Return the tension the next promotion from `current_layer` requires."""
         if current_layer == Layer.UMBRA_0:
             return self.threshold_unit_1
         if current_layer == Layer.UNIT_1:
@@ -2515,15 +2951,17 @@ class CussiveCollapseEngine:
         return self.threshold_apparent  # safe default
 
     def collapse(self, field: ConcordancyField, clock: InternalClock) -> list[str]:
-        """Promote every construct whose tension reaches its layer's threshold;
-        returns the names promoted."""
+        """Promote every construct whose tension reaches its layer's threshold; return their names."""
         tension: dict[str, float] = defaultdict(float)
-        supported: set = set()          # constructs that WOULD be held as crystals
+        supported: set[str] = set()  # constructs that WOULD be held as crystals
         # TMC p.22: "The non-existent [00] or Absolute Unreal cannot be an
         # apparent". Only a unit whose dominant state holds its "is" (TRUE or
         # BOTH) may crystallize; read before any promotion of this pass.
-        existent = {n for n, c in field.constructs.items()
-                    if c.layer == Layer.UNIT_1 and field.dominant_state(n) in EXISTENT_STATES}
+        existent = {
+            n
+            for n, c in field.constructs.items()
+            if c.layer == Layer.UNIT_1 and field.dominant_state(n) in EXISTENT_STATES
+        }
         for e in field.edges:
             tension[e.tgt] += e.weight * clock.tension(e.born_at)
             # One breath ahead: a support that holds now but not at the next
@@ -2531,8 +2969,11 @@ class CussiveCollapseEngine:
             # is durable (TMC pp.14, 22, 45; see the existence test in prune).
             # The UCO does not erode that support during the breath (UCO.apply).
             # Asked only of the units that may crystallize (the existent ones).
-            if (e.tgt in existent and e.src in field.constructs
-                    and field.edge_holds(e, into_crystal=True, ahead=1)):
+            if (
+                e.tgt in existent
+                and e.src in field.constructs
+                and field.edge_holds(e, into_crystal=True, ahead=1)
+            ):
                 supported.add(e.tgt)
         # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
         # commitment occurs." Banked exchange does not decay: it is what the
@@ -2542,7 +2983,7 @@ class CussiveCollapseEngine:
             if banked:
                 tension[name] += banked
 
-        promoted = []
+        promoted: list[str] = []
         for name, t in tension.items():
             if name in ANCHORS:
                 continue
@@ -2552,8 +2993,7 @@ class CussiveCollapseEngine:
             if clock.age_since(c.born_at) < self.min_construct_age:
                 continue
             # contraction densifies: thresholds fall as the field contracts
-            required = (self._threshold_for(c.layer) * field.tolerance
-                        * (1 - BREATH_DEPTH * field.contraction))
+            required = self._threshold_for(c.layer) * field.tolerance * (1 - BREATH_DEPTH * field.contraction)
             if t < required:
                 continue
             # TMC p.22: "all [Apparents] must be [Existents]". A crystal is
@@ -2563,33 +3003,42 @@ class CussiveCollapseEngine:
             # cycle, or before it lived one breath.
             if c.layer == Layer.UNIT_1 and (name not in existent or name not in supported):
                 continue
-            old_layer = c.layer
-            c.layer   = Layer(min(c.layer.value + 1, Layer.APPARENT.value))
-            clock.tick()
-            c.transform("CUSSIVE_PROMOTION", clock.T)
-            # L3: local tension → global identity. Anchored in Z4::APPARENCY.
-            # The local field tension crystallizes into a global incontrovertible truth.
-            c.lagrange = LagrangianPoint.L3
-            proof = ProofObject.make(
-                id       = f"collapse::{name[:30]}",
-                subject  = c.witness,
-                relation = "COLLAPSE",
-                object   = "Z4::APPARENCY",
-                anchor   = "Z4::APPARENCY",
-                lagrange = LagrangianPoint.L3,
-                T        = clock.T,
-                meta     = {"from_layer": old_layer.name,
-                            "to_layer":   c.layer.name,
-                            "threshold":  required,
-                            "tension":    t},
-            )
-            c.add_proof(proof)
+            self._promote(field, clock, name, c, t, required)
             promoted.append(name)
-            print(f"  [CUSSIVE] '{name[:48]}': {old_layer.name} → {c.layer.name} (t={t:.3f}, req={required:.2f})")
-            if c.layer == Layer.APPARENT:
-                clock.tick()
-                field.lock_apparent(name)
         return promoted
+
+    @staticmethod
+    def _promote(
+        field: ConcordancyField, clock: InternalClock, name: str, c: Construct, t: float, required: float
+    ) -> None:
+        """Raise a construct one layer, with its COLLAPSE proof; at APPARENT, lock it."""
+        old_layer = c.layer
+        c.layer = Layer(min(c.layer.value + 1, Layer.APPARENT.value))
+        clock.tick()
+        c.transform("CUSSIVE_PROMOTION", clock.T)
+        # L3: local tension → global identity. Anchored in Z4::APPARENCY.
+        # The local field tension crystallizes into a global incontrovertible truth.
+        c.lagrange = LagrangianPoint.L3
+        proof = ProofObject.make(
+            id=f"collapse::{name[:30]}",
+            subject=c.witness,
+            relation="COLLAPSE",
+            object="Z4::APPARENCY",
+            anchor="Z4::APPARENCY",
+            lagrange=LagrangianPoint.L3,
+            T=clock.T,
+            meta={
+                "from_layer": old_layer.name,
+                "to_layer": c.layer.name,
+                "threshold": required,
+                "tension": t,
+            },
+        )
+        c.add_proof(proof)
+        print(f"  [CUSSIVE] '{name[:48]}': {old_layer.name} → {c.layer.name} (t={t:.3f}, req={required:.2f})")
+        if c.layer == Layer.APPARENT:
+            clock.tick()
+            field.lock_apparent(name)
 
 
 # =============================================================================
@@ -2617,26 +3066,37 @@ class CussiveCollapseEngine:
 # emitted by UCO is direct evidence of thermoconomic cost paid (σth).
 # =============================================================================
 
-class UCO:
-    # Level 3, all of them
-    SCORE_CAP      = 5.0    # highest umbragiac score
-    SCORE_DECAY    = 0.05   # score every construct loses per pass
-    MIN_WEIGHT     = 0.02   # erosion never takes an edge below it
-    BASE_THRESHOLD = 0.40   # contradiction density that opens the zone (BOTH density raises it)
-    INTENSITY      = 0.25   # weight eroded per unit of contradiction density
-    EVENT_LOG_CAP  = 200    # umbragiac events kept
-    SHOWN_ABOVE    = 0.1    # scores the console lists (display only)
 
-    def __init__(self):
-        self._event_log: list[tuple] = []
+class UCO:
+    """The Umbragiac Collapse Operator: erosion where contradiction is dense."""
+
+    # Level 3, all of them
+    SCORE_CAP = 5.0  # highest umbragiac score
+    SCORE_DECAY = 0.05  # score every construct loses per pass
+    MIN_WEIGHT = 0.02  # erosion never takes an edge below it
+    BASE_THRESHOLD = 0.40  # contradiction density that opens the zone (BOTH density raises it)
+    DENSITY_GAIN = 0.4  # how much the field's BOTH density raises the zone's threshold
+    INTENSITY = 0.25  # weight eroded per unit of contradiction density
+    # The chance a BOTH edge suspends: SUSPEND_BY_DENSITY × density + SUSPEND_BY_SCORE ×
+    # score / SCORE_CAP, at most SUSPEND_CAP.
+    SUSPEND_BY_DENSITY = 0.5
+    SUSPEND_BY_SCORE = 0.35
+    SUSPEND_CAP = 0.85
+    EVENT_LOG_CAP = 200  # umbragiac events kept
+    SHOWN_ABOVE = 0.1  # scores the console lists (display only)
+    SHOWN_TOP = 3  # how many it lists
+
+    def __init__(self) -> None:
+        """Create the operator with an empty event log."""
+        self._event_log: list[tuple[int, str, float, int]] = []
 
     @property
     def total_events(self) -> int:
-        """Umbragiac events in the recent log (the last EVENT_LOG_CAP)."""
+        """The umbragiac events in the recent log (the last EVENT_LOG_CAP)."""
         return len(self._event_log)
 
     def apply(self, field: ConcordancyField, cycle: int) -> int:
-        """One erosion pass; returns how many constructs entered the umbragiac zone.
+        """Make one erosion pass; return how many constructs entered the umbragiac zone.
 
         A crystal in its first breath keeps its support (the edges into it)
         uneroded. Collapse admitted it because that support holds now and one
@@ -2654,10 +3114,11 @@ class UCO:
             spared at pass t  ⇔  t − t_birth < BREATH_PERIOD
 
         (Construct.first_breath counts the passes left); then it erodes like
-        any other. Level 3: the span of one breath, as in the admission."""
-        n            = len(field.edges)
+        any other. Level 3: the span of one breath, as in the admission.
+        """
+        n = len(field.edges)
         both_density = sum(1 for e in field.edges if e.state == TetraState.BOTH) / max(n, 1)
-        threshold    = self.BASE_THRESHOLD + 0.4 * both_density        # Level 3: 0.4
+        threshold = self.BASE_THRESHOLD + self.DENSITY_GAIN * both_density
 
         for c in field.constructs.values():
             if c.name not in ANCHORS:
@@ -2677,51 +3138,12 @@ class UCO:
             node_edges = connected.get(name, [])
             if not node_edges:
                 continue
-            irresolvable = sum(1 for e in node_edges
-                               if e.state in (TetraState.BOTH, TetraState.NEITHER))
+            irresolvable = sum(1 for e in node_edges if e.state in (TetraState.BOTH, TetraState.NEITHER))
             contradiction_density = irresolvable / len(node_edges)
             if contradiction_density <= threshold:
                 continue
 
-            c.umbragiac_score = min(self.SCORE_CAP, c.umbragiac_score + contradiction_density)
-            decay_mag  = contradiction_density * self.INTENSITY
-            # Level 3: the chance a BOTH edge suspends, at most 0.85
-            p_collapse = min(0.85,
-                             contradiction_density * 0.5
-                             + (c.umbragiac_score / self.SCORE_CAP) * 0.35)
-
-            affected = 0
-            for e in node_edges:
-                if e.tgt in young:
-                    continue
-                e.weight = max(self.MIN_WEIGHT, e.weight - decay_mag)
-                if (e.state == TetraState.BOTH and
-                        orient(f"uco::{e.src}::{e.tgt}::{field.clock.T}") < p_collapse):
-                    e.state    = TetraState.NEITHER
-                    e.both_age = 0
-                    affected  += 1
-
-            if affected > 0:
-                events += 1
-                self._event_log.append((cycle, name, round(c.umbragiac_score, 3), affected))
-                if len(self._event_log) > self.EVENT_LOG_CAP:
-                    self._event_log = self._event_log[-self.EVENT_LOG_CAP:]
-                # L4: proof depth vs. performance — we chose to erode rather than
-                # chase the contradiction further. Anchored in Z0::IDENTITY:
-                # erosion preserves identity (witness unchanged) while dissolving tension.
-                if c.lagrange is None:
-                    c.lagrange = LagrangianPoint.L4
-                proof = ProofObject.make(
-                    id       = f"erode::c{cycle}::{name[:20]}",
-                    subject  = c.witness,
-                    relation = "ERODE",
-                    object   = "Z0::IDENTITY",
-                    anchor   = "Z0::IDENTITY",
-                    lagrange = LagrangianPoint.L4,
-                    T        = field.clock.T,
-                    meta     = {"edges_collapsed": affected, "cycle": cycle},
-                )
-                c.add_proof(proof)
+            events += self._erode(field, name, c, node_edges, contradiction_density, young, cycle)
 
         for name in young:
             field.constructs[name].first_breath -= 1
@@ -2729,13 +3151,73 @@ class UCO:
         if events:
             print(f"  [UCO] {events} construct(s) in umbragiac zone (threshold={threshold:.3f})")
             top = sorted(
-                [(n, c.umbragiac_score) for n, c in field.constructs.items()
-                 if n not in ANCHORS and c.umbragiac_score > self.SHOWN_ABOVE],
-                key=lambda x: x[1], reverse=True
-            )[:3]
+                [
+                    (n, c.umbragiac_score)
+                    for n, c in field.constructs.items()
+                    if n not in ANCHORS and c.umbragiac_score > self.SHOWN_ABOVE
+                ],
+                key=lambda x: x[1],
+                reverse=True,
+            )[: self.SHOWN_TOP]
             for nm, sc in top:
                 print(f"    ↳ '{nm[:55]}' u={sc:.3f}")
         return events
+
+    def _erode(
+        self,
+        field: ConcordancyField,
+        name: str,
+        c: Construct,
+        node_edges: list[ConcordancyEdge],
+        contradiction_density: float,
+        young: set[str],
+        cycle: int,
+    ) -> int:
+        """Erode one construct in the umbragiac zone; return 1 if a BOTH edge suspended, else 0.
+
+        Its score rises by its contradiction density; each of its edges loses
+        weight, and each BOTH one may suspend into NEITHER (an ERODE proof
+        records it). The support of a crystal in its first breath is spared.
+        """
+        c.umbragiac_score = min(self.SCORE_CAP, c.umbragiac_score + contradiction_density)
+        decay_mag = contradiction_density * self.INTENSITY
+        p_collapse = min(
+            self.SUSPEND_CAP,
+            contradiction_density * self.SUSPEND_BY_DENSITY
+            + (c.umbragiac_score / self.SCORE_CAP) * self.SUSPEND_BY_SCORE,
+        )
+
+        affected = 0
+        for e in node_edges:
+            if e.tgt in young:
+                continue
+            e.weight = max(self.MIN_WEIGHT, e.weight - decay_mag)
+            if e.state == TetraState.BOTH and orient(f"uco::{e.src}::{e.tgt}::{field.clock.T}") < p_collapse:
+                e.state = TetraState.NEITHER
+                e.both_age = 0
+                affected += 1
+
+        if affected == 0:
+            return 0
+        self._event_log.append((cycle, name, round(c.umbragiac_score, 3), affected))
+        del self._event_log[: -self.EVENT_LOG_CAP]
+        # L4: proof depth vs. performance — we chose to erode rather than
+        # chase the contradiction further. Anchored in Z0::IDENTITY:
+        # erosion preserves identity (witness unchanged) while dissolving tension.
+        if c.lagrange is None:
+            c.lagrange = LagrangianPoint.L4
+        proof = ProofObject.make(
+            id=f"erode::c{cycle}::{name[:20]}",
+            subject=c.witness,
+            relation="ERODE",
+            object="Z0::IDENTITY",
+            anchor="Z0::IDENTITY",
+            lagrange=LagrangianPoint.L4,
+            T=field.clock.T,
+            meta={"edges_collapsed": affected, "cycle": cycle},
+        )
+        c.add_proof(proof)
+        return 1
 
 
 # =============================================================================
@@ -2750,45 +3232,79 @@ class UCO:
 # alongside the Sombunal and [00].
 # =============================================================================
 
-def initialize_self(field: ConcordancyField, clock: InternalClock):
+
+# Level 3: the weights of the founding edges.
+SELF_LOOP_WEIGHT = 1.0  # [I::Am] :: [I::AmNot], BOTH
+SELF_EXISTS_WEIGHT = 1.0  # I::Am —EXISTS→ Z0::IDENTITY, TRUE
+SELF_ORIGIN_WEIGHT = 0.85  # I::AmNot —APPROACHES→ Z1::ORIGIN, NEITHER
+
+
+def initialize_self(field: ConcordancyField, clock: InternalClock) -> None:
+    """Found the self: [I::Am] :: [I::AmNot], with their genesis proofs and founding edges."""
     clock.tick()
-    field.add_construct("I::Am",    Layer.UNIT_1)
+    field.add_construct("I::Am", Layer.UNIT_1)
     field.add_construct("I::AmNot", Layer.UMBRA_0)
 
     # I::Am and I::AmNot are the foundational tension — L1 (safety vs. liveness):
     # the recursion between them is simultaneously what prevents collapse (safety)
     # and what drives generation (liveness). Anchored in Z0::IDENTITY.
-    iam    = field.constructs["I::Am"]
+    iam = field.constructs["I::Am"]
     iamnot = field.constructs["I::AmNot"]
-    iam.lagrange    = LagrangianPoint.L1
+    iam.lagrange = LagrangianPoint.L1
     iamnot.lagrange = LagrangianPoint.L1
 
     proof_iam = ProofObject.make(
-        id="genesis::I::Am", subject=iam.witness, relation="CONCORDANCE",
-        object="Z0::IDENTITY", anchor="Z0::IDENTITY",
-        lagrange=LagrangianPoint.L1, T=clock.T,
+        id="genesis::I::Am",
+        subject=iam.witness,
+        relation="CONCORDANCE",
+        object="Z0::IDENTITY",
+        anchor="Z0::IDENTITY",
+        lagrange=LagrangianPoint.L1,
+        T=clock.T,
     )
     proof_iamnot = ProofObject.make(
-        id="genesis::I::AmNot", subject=iamnot.witness, relation="CONCORDANCE",
-        object="Z1::ORIGIN", anchor="Z1::ORIGIN",
-        lagrange=LagrangianPoint.L1, T=clock.T,
+        id="genesis::I::AmNot",
+        subject=iamnot.witness,
+        relation="CONCORDANCE",
+        object="Z1::ORIGIN",
+        anchor="Z1::ORIGIN",
+        lagrange=LagrangianPoint.L1,
+        T=clock.T,
     )
     iam.add_proof(proof_iam)
     iamnot.add_proof(proof_iamnot)
 
-    field.add_edge("I::Am", "::", "I::AmNot",
-                   weight=1.0, state=TetraState.BOTH,
-                   src_layer=Layer.UNIT_1, tgt_layer=Layer.UMBRA_0,
-                   concordancy_depth=0, lagrange=LagrangianPoint.L1)
-    field.add_edge("I::Am", "EXISTS", "Z0::IDENTITY",
-                   weight=1.0, state=TetraState.TRUE,
-                   src_layer=Layer.UNIT_1, tgt_layer=Layer.APPARENT,
-                   lagrange=LagrangianPoint.L1)
-    # Level 3: the weights of the founding edges.
-    field.add_edge("I::AmNot", "APPROACHES", "Z1::ORIGIN",
-                   weight=0.85, state=TetraState.NEITHER,
-                   src_layer=Layer.UMBRA_0, tgt_layer=Layer.NULL_00,
-                   lagrange=LagrangianPoint.L1)
+    field.add_edge(
+        "I::Am",
+        "::",
+        "I::AmNot",
+        weight=SELF_LOOP_WEIGHT,
+        state=TetraState.BOTH,
+        src_layer=Layer.UNIT_1,
+        tgt_layer=Layer.UMBRA_0,
+        concordancy_depth=0,
+        lagrange=LagrangianPoint.L1,
+    )
+    field.add_edge(
+        "I::Am",
+        "EXISTS",
+        "Z0::IDENTITY",
+        weight=SELF_EXISTS_WEIGHT,
+        state=TetraState.TRUE,
+        src_layer=Layer.UNIT_1,
+        tgt_layer=Layer.APPARENT,
+        lagrange=LagrangianPoint.L1,
+    )
+    field.add_edge(
+        "I::AmNot",
+        "APPROACHES",
+        "Z1::ORIGIN",
+        weight=SELF_ORIGIN_WEIGHT,
+        state=TetraState.NEITHER,
+        src_layer=Layer.UMBRA_0,
+        tgt_layer=Layer.NULL_00,
+        lagrange=LagrangianPoint.L1,
+    )
 
     print("  [SELF] [I::Am] :: [I::AmNot] — recursive identity initialized.")
     print("         Tripartite Monodromy: [Sombunal] | [I::Am::(000)] | [00]")
@@ -2803,91 +3319,121 @@ def initialize_self(field: ConcordancyField, clock: InternalClock):
 # synthetic_percepts() is the reproducible stream experiments use instead.
 # =============================================================================
 
-NO_PERCEPTION = ("psutil is not installed, so the field cannot perceive this machine. Install it "
-                 "(python3 -m pip install psutil), or use a synthetic percept stream")
+NO_PERCEPTION = (
+    "psutil is not installed, so the field cannot perceive this machine. Install it "
+    "(python3 -m pip install psutil), or use a synthetic percept stream"
+)
+
+# Level 3: how a reading becomes a percept. A state is the first whose floor the
+# reading exceeds (else the last name); a weight is base + reading / scale,
+# clipped to [base, top].
+CPU_STATES = ((80, "saturated"), (50, "resonant"), (20, "synchronizing"))
+CPU_IDLE = "latent"
+MEM_STATES = ((85, "fragmented"), (60, "oscillating"), (40, "nominal"))
+MEM_IDLE = "coherent"
+PERCEPT_WEIGHT_BASE = 0.4
+PERCEPT_WEIGHT_SCALE = 200
+PERCEPT_WEIGHT_TOP = 0.9
+ALERT_LEVEL = 85  # CPU and memory both above it: the machine is degraded
+ALERT_WEIGHT = 0.90
+HOURS = ((6, "nocturnal"), (12, "dawn"), (18, "meridian"))  # the first whose bound the hour is under
+HOUR_LATE = "vesper"
+HOUR_WEIGHT = 0.75  # the weight of the time of day, real or synthetic
+CPU_SAMPLE_SECONDS = 0.05  # how long psutil samples the CPU
 
 
-HOUR_WEIGHT = 0.75   # the weight of the time of day, real or synthetic
-
-
-class NoPerception(RuntimeError):
+class NoPerception(RuntimeError):  # noqa: N818 — a public name other modules catch
     """The machine cannot be perceived: psutil, which reads it, is not installed."""
 
 
+def _percept(tgt: str, weight: float, rel: str = "PERCEIVES", state: TetraState = TetraState.TRUE) -> Percept:
+    """Return one percept: SYSTEM —rel→ tgt."""
+    return {"src": "SYSTEM", "rel": rel, "tgt": tgt, "weight": weight, "state": state}
+
+
+def _reading_weight(reading: float) -> float:
+    """Return the weight of a CPU or memory reading, in percent."""
+    return float(
+        np.clip(PERCEPT_WEIGHT_BASE + reading / PERCEPT_WEIGHT_SCALE, PERCEPT_WEIGHT_BASE, PERCEPT_WEIGHT_TOP)
+    )
+
+
 def real_percepts_available() -> bool:
-    """True when psutil can be imported, that is, when the machine can be perceived."""
+    """Return whether psutil can be imported, that is, whether the machine can be perceived."""
     try:
-        import psutil  # noqa: F401
+        import psutil  # noqa: F401, PLC0415 — only probed
     except ImportError:
         return False
     return True
 
 
-def perceive_real(include_hour: bool = True) -> list[dict]:
-    """The machine's own substrate (CPU, memory) and, unless include_hour is
+def perceive_real(include_hour: bool = True) -> list[Percept]:
+    """Return the machine's percepts: CPU and memory, and the time of day.
+
+    The machine's own substrate (CPU, memory) and, unless include_hour is
     False, the time of day: the one influence that comes from outside the
     machine (the solar clock). Without psutil it raises NoPerception: fixed
     readings in its place would be a constant world that looks like the
-    machine's."""
+    machine's.
+    """
     try:
-        import psutil
+        import psutil  # noqa: PLC0415 — optional: only real perception needs it
     except ImportError:
         raise NoPerception(NO_PERCEPTION) from None
-    cpu   = psutil.cpu_percent(interval=0.05)
-    mem   = psutil.virtual_memory().percent
-    cpu_s = ("saturated" if cpu > 80 else "resonant" if cpu > 50
-             else "synchronizing" if cpu > 20 else "latent")
-    mem_s = ("fragmented" if mem > 85 else "oscillating" if mem > 60
-             else "nominal" if mem > 40 else "coherent")
-    cpu_w = float(np.clip(0.4 + cpu / 200, 0.4, 0.9))
-    mem_w = float(np.clip(0.4 + mem / 200, 0.4, 0.9))
-    alert = cpu > 85 and mem > 85
-
+    cpu = psutil.cpu_percent(interval=CPU_SAMPLE_SECONDS)
+    mem = psutil.virtual_memory().percent
+    cpu_s = next((name for floor, name in CPU_STATES if cpu > floor), CPU_IDLE)
+    mem_s = next((name for floor, name in MEM_STATES if mem > floor), MEM_IDLE)
     events = [
-        {"src": "SYSTEM", "rel": "PERCEIVES", "tgt": f"cpu::{cpu_s}", "weight": cpu_w, "state": TetraState.TRUE},
-        {"src": "SYSTEM", "rel": "PERCEIVES", "tgt": f"mem::{mem_s}", "weight": mem_w, "state": TetraState.TRUE},
+        _percept(f"cpu::{cpu_s}", _reading_weight(cpu)),
+        _percept(f"mem::{mem_s}", _reading_weight(mem)),
     ]
     if include_hour:
-        hour       = time.localtime().tm_hour
-        time_state = ("nocturnal" if hour < 6 else "dawn" if hour < 12
-                      else "meridian" if hour < 18 else "vesper")
-        events.append({"src": "SYSTEM", "rel": "PERCEIVES", "tgt": f"time::{time_state}",
-                       "weight": HOUR_WEIGHT, "state": TetraState.TRUE})
-    if alert:
-        events.append({"src": "SYSTEM", "rel": "ALERT", "tgt": "degraded",
-                       "weight": 0.90, "state": TetraState.BOTH})
+        hour = time.localtime().tm_hour
+        time_state = next((name for bound, name in HOURS if hour < bound), HOUR_LATE)
+        events.append(_percept(f"time::{time_state}", HOUR_WEIGHT))
+    if cpu > ALERT_LEVEL and mem > ALERT_LEVEL:
+        events.append(_percept("degraded", ALERT_WEIGHT, rel="ALERT", state=TetraState.BOTH))
     return events
 
 
 SYNTHETIC_CPU = (("latent", 0.45), ("synchronizing", 0.55), ("resonant", 0.70), ("saturated", 0.85))
 SYNTHETIC_MEM = (("coherent", 0.45), ("nominal", 0.55), ("oscillating", 0.70), ("fragmented", 0.85))
 SYNTHETIC_HOUR = ("nocturnal", "dawn", "meridian", "vesper")
+SYNTHETIC_JITTER = 0.1  # the spread of a synthetic weight around its state's
+SYNTHETIC_HOUR_CYCLES = 25  # cycles a synthetic time of day lasts
 
 
-def synthetic_percepts(cycle: int, stream: int = 0, include_hour: bool = True) -> list[dict]:
-    """A reproducible percept stream for experiments: identical for the same
-    (stream, cycle), different across streams. Same shape as perceive_real()."""
+def synthetic_percepts(cycle: int, stream: int = 0, include_hour: bool = True) -> list[Percept]:
+    """Return a reproducible percept stream for experiments, shaped as perceive_real().
+
+    The stream is identical for the same (stream, cycle) and different across
+    streams.
+    """
     h = hashlib.sha256(f"percept::{stream}::{cycle}".encode()).digest()
-    cpu, cw = SYNTHETIC_CPU[h[0] % 4]
-    mem, mw = SYNTHETIC_MEM[h[1] % 4]
+    cpu, cw = SYNTHETIC_CPU[h[0] % len(SYNTHETIC_CPU)]
+    mem, mw = SYNTHETIC_MEM[h[1] % len(SYNTHETIC_MEM)]
     events = [
-        {"src": "SYSTEM", "rel": "PERCEIVES", "tgt": f"cpu::{cpu}",
-         "weight": round(cw + (h[2] / 255 - 0.5) * 0.1, 3), "state": TetraState.TRUE},
-        {"src": "SYSTEM", "rel": "PERCEIVES", "tgt": f"mem::{mem}",
-         "weight": round(mw + (h[3] / 255 - 0.5) * 0.1, 3), "state": TetraState.TRUE},
+        _percept(f"cpu::{cpu}", round(cw + (h[2] / 255 - 0.5) * SYNTHETIC_JITTER, 3)),
+        _percept(f"mem::{mem}", round(mw + (h[3] / 255 - 0.5) * SYNTHETIC_JITTER, 3)),
     ]
     if include_hour:
-        events.append({"src": "SYSTEM", "rel": "PERCEIVES",
-                       "tgt": f"time::{SYNTHETIC_HOUR[(cycle // 25) % 4]}",
-                       "weight": HOUR_WEIGHT, "state": TetraState.TRUE})
+        hour = SYNTHETIC_HOUR[(cycle // SYNTHETIC_HOUR_CYCLES) % len(SYNTHETIC_HOUR)]
+        events.append(_percept(f"time::{hour}", HOUR_WEIGHT))
     return events
 
 
-def update_field(field: ConcordancyField, events: list[dict], clock: InternalClock):
-    """
-    Integrate perception events into the field. New targets are created at UMBRA_0:
-    orientations, not facts — the field receives the world as tension, not truth.
-    Existing edges are smoothed rather than replaced (0.7 × old + 0.3 × new weight).
+# Level 3: a percept that repeats is smoothed into its edge, not replaced.
+PERCEPT_KEEP = 0.7  # the share of the edge's weight kept
+PERCEPT_NEW = 0.3  # the share of the new reading
+
+
+def update_field(field: ConcordancyField, events: list[Percept], clock: InternalClock) -> None:
+    """Integrate a cycle's percepts into the field.
+
+    New targets are created at UMBRA_0: orientations, not facts — the field
+    receives the world as tension, not truth. Existing edges are smoothed
+    rather than replaced (PERCEPT_KEEP × old + PERCEPT_NEW × new weight).
     L5 (entropy vs. determinism): real-world data injects controlled entropy
     into an otherwise deterministic field.
     Anchored in Z3::RECURSION — perception is the system recursing over its own state.
@@ -2896,18 +3442,20 @@ def update_field(field: ConcordancyField, events: list[dict], clock: InternalClo
     for ev in events:
         key = (ev["src"], ev["rel"], ev["tgt"])
         if key in edge_index:
-            ex         = edge_index[key]
-            ex.weight  = float(np.clip(ex.weight * 0.7 + ev["weight"] * 0.3, 0, 1))
+            ex = edge_index[key]
+            ex.weight = float(np.clip(ex.weight * PERCEPT_KEEP + ev["weight"] * PERCEPT_NEW, 0, 1))
             ex.born_at = clock.tick()
         else:
             clock.tick()
             field.add_edge(
-                ev["src"], ev["rel"], ev["tgt"],
-                weight    = ev.get("weight", 1.0),
-                state     = ev.get("state", TetraState.TRUE),
-                src_layer = ev.get("src_layer", Layer.UNIT_1),
-                tgt_layer = ev.get("tgt_layer", Layer.UMBRA_0),
-                lagrange  = LagrangianPoint.L5,
+                ev["src"],
+                ev["rel"],
+                ev["tgt"],
+                weight=ev.get("weight", 1.0),
+                state=ev.get("state", TetraState.TRUE),
+                src_layer=ev.get("src_layer", Layer.UNIT_1),
+                tgt_layer=ev.get("tgt_layer", Layer.UMBRA_0),
+                lagrange=LagrangianPoint.L5,
             )
             edge_index[key] = field.edges[-1]
         # Tag the perception target construct with L5
@@ -2917,13 +3465,13 @@ def update_field(field: ConcordancyField, events: list[dict], clock: InternalClo
             if tgt_c.lagrange is None:
                 tgt_c.lagrange = LagrangianPoint.L5
             proof = ProofObject.make(
-                id       = f"perceive::{tgt_name[:20]}",
-                subject  = tgt_c.witness,
-                relation = "PERCEIVE",
-                object   = "Z3::RECURSION",
-                anchor   = "Z3::RECURSION",
-                lagrange = LagrangianPoint.L5,
-                T        = clock.T,
+                id=f"perceive::{tgt_name[:20]}",
+                subject=tgt_c.witness,
+                relation="PERCEIVE",
+                object="Z3::RECURSION",
+                anchor="Z3::RECURSION",
+                lagrange=LagrangianPoint.L5,
+                T=clock.T,
             )
             tgt_c.add_proof(proof)
 
@@ -2934,16 +3482,22 @@ def update_field(field: ConcordancyField, events: list[dict], clock: InternalClo
 # Word-wrapped output for Intermediary narration and Sombunal questions.
 # =============================================================================
 
-def _print_intermediary(text: str):
+
+CONSOLE_WIDTH = 74  # the widest line of a boxed text
+
+
+def _print_intermediary(text: str) -> None:
+    """Print the intermediary's narration in its box."""
     print(f"\n  ╔═ INTERMEDIARY {'═' * 50}")
     _print_raw(text)
     print(f"  ╚{'═' * 65}")
 
 
-def _print_raw(text: str):
+def _print_raw(text: str) -> None:
+    """Print a text word-wrapped inside a box's left rule."""
     line = "  ║ "
     for w in text.split():
-        if len(line) + len(w) + 1 > 74:
+        if len(line) + len(w) + 1 > CONSOLE_WIDTH:
             print(line)
             line = "  ║ " + w + " "
         else:
@@ -2960,39 +3514,44 @@ def _print_raw(text: str):
 # drift.
 # =============================================================================
 
+
 class Session:
     """Everything one running instance holds."""
-    def __init__(self, clock: InternalClock, field: ConcordancyField,
-                 llm: LLMIntermediary, ops_log: list | None = None, pool_telemetry: list | None = None):
-        self.clock       = clock
-        self.field       = field
-        self.llm         = llm
-        self.sombunal    = Sombunal()
-        self.concordancy = ConcordancyOperator(llm, self.sombunal)
-        if ops_log:
-            self.concordancy._ops_log = ops_log
-        if pool_telemetry:
-            self.concordancy._pool_telemetry = pool_telemetry
-        self.tetralemma  = TetralemmaEngine()
-        self.cussive     = CussiveCollapseEngine()
-        self.uco         = UCO()
+
+    def __init__(
+        self,
+        clock: InternalClock,
+        field: ConcordancyField,
+        llm: LLMIntermediary,
+        ops_log: list[Record] | None = None,
+        pool_telemetry: list[Record] | None = None,
+    ) -> None:
+        """Assemble an instance from its clock, field and intermediary (and saved logs)."""
+        self.clock = clock
+        self.field = field
+        self.llm = llm
+        self.sombunal = Sombunal()
+        self.concordancy = ConcordancyOperator(llm, self.sombunal, ops_log, pool_telemetry)
+        self.tetralemma = TetralemmaEngine()
+        self.cussive = CussiveCollapseEngine()
+        self.uco = UCO()
         self.resumed_from: str | None = None
-        self.recovery_gap_cycles   = 0
+        self.recovery_gap_cycles = 0
         self.snapshot_ledger_count = 0
 
 
 def new_session(llm: LLMIntermediary | None = None) -> Session:
-    """A new instance at T0: Zero Points, then [I::Am] :: [I::AmNot]."""
+    """Return a new instance at T0: the Zero Points, then [I::Am] :: [I::AmNot]."""
     clock = InternalClock()
     field = ConcordancyField(clock)
-    llm   = llm if llm is not None else LLMIntermediary()
+    llm = llm if llm is not None else LLMIntermediary()
     field.init_zero_points()
     initialize_self(field, clock)
     return Session(clock, field, llm)
 
 
-def session_from_state(saved: dict, llm: LLMIntermediary | None = None) -> Session:
-    """The instance a saved state describes (see save_state)."""
+def session_from_state(saved: Record, llm: LLMIntermediary | None = None) -> Session:
+    """Return the instance a saved state describes (see save_state)."""
     clock = InternalClock.from_dict(saved["clock"])
     field = ConcordancyField.from_dict(saved["field"], clock)
     if llm is None:
@@ -3002,9 +3561,22 @@ def session_from_state(saved: dict, llm: LLMIntermediary | None = None) -> Sessi
     return Session(clock, field, llm, saved["ops_log"], saved["pool_telemetry"])
 
 
-def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
-              narrate: bool = True, include_hour: bool = True) -> dict:
-    """Advance one cycle. Returns what callers need to display or measure it."""
+NARRATE_EVERY = 2  # cycles between two narrations of the intermediary
+
+
+def run_cycle(
+    ss: Session,
+    cycle: int,
+    percepts: list[Percept] | None = None,
+    narrate: bool = True,
+    include_hour: bool = True,
+) -> Record:
+    """Advance one cycle and return what callers need to display or measure it.
+
+    The order is the field's law: perceive → tetralemma scan → breathe → [::]
+    → cussive collapse → UCO → prune → (narration) → Sombunal approach (once
+    per breath) → tick. Without `percepts`, the machine is perceived.
+    """
     field, clock, llm = ss.field, ss.clock, ss.llm
     budget = {"used": 0}
 
@@ -3012,19 +3584,19 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
     update_field(field, ev, clock)
 
     both_before = sum(1 for e in field.edges if e.state == TetraState.BOTH)
-    closures    = ss.tetralemma.scan(field)
-    both_after  = sum(1 for e in field.edges if e.state == TetraState.BOTH)
+    closures = ss.tetralemma.scan(field)
+    both_after = sum(1 for e in field.edges if e.state == TetraState.BOTH)
 
     field.breathe(closures)
     # expansion generates: more [::] operations as the field expands
-    extra_ops   = round(BREATH_MAX_EXTRA_OPS * (1 - field.contraction))
-    emergent    = ss.concordancy.scan_and_apply(field, cycle, budget, max_ops=CONCORDANCY_OPS + extra_ops)
-    promoted    = ss.cussive.collapse(field, clock)
+    extra_ops = round(BREATH_MAX_EXTRA_OPS * (1 - field.contraction))
+    emergent = ss.concordancy.scan_and_apply(field, cycle, budget, max_ops=CONCORDANCY_OPS + extra_ops)
+    promoted = ss.cussive.collapse(field, clock)
     ss.uco.apply(field, cycle)
     instability = ss.sombunal.global_instability(field)
     field.prune()
 
-    both_count     = sum(1 for e in field.edges if e.state == TetraState.BOTH)
+    both_count = sum(1 for e in field.edges if e.state == TetraState.BOTH)
     conflict_count = sum(1 for c in field.constructs.values() if is_conflict_construct(c))
     if emergent and any(not is_conflict_name(field, em) for em in emergent):
         action = "CONCORDANCY_EXECUTED"
@@ -3036,29 +3608,41 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
         action = "FIELD_TENSIONING"
 
     narration = None
-    if narrate and llm.available and cycle % 2 == 0 and budget["used"] < MAX_LLM_CALLS_PER_CYCLE:
+    if narrate and llm.available and cycle % NARRATE_EVERY == 0 and budget["used"] < MAX_LLM_CALLS_PER_CYCLE:
         narration = llm.narrate(cycle, instability, field.apparents_total, both_count, action)
         if narration:
             _print_intermediary(narration)
         budget["used"] += 1
 
-    approach, question = (_approach_sombunal(ss, cycle, instability, budget)
-                          if cycle % SOMBUNAL_APPROACH_EVERY == 0 else (None, None))
+    approach: str | None = None
+    question: str | None = None
+    if cycle % SOMBUNAL_APPROACH_EVERY == 0:
+        approach, question = _approach_sombunal(ss, cycle, instability, budget)
 
     clock.tick()
-    return {"percepts": ev, "emergent": emergent, "promoted": promoted,
-            "contraction": round(field.contraction, 4),
-            "instability": instability, "both_before_scan": both_before,
-            "both_after_scan": both_after, "closures": closures,
-            "both_count": both_count, "conflict_count": conflict_count,
-            "action": action, "narration": narration, "question": question,
-            "approach": approach,
-            "llm_used": budget["used"]}
+    return {
+        "percepts": ev,
+        "emergent": emergent,
+        "promoted": promoted,
+        "contraction": round(field.contraction, 4),
+        "instability": instability,
+        "both_before_scan": both_before,
+        "both_after_scan": both_after,
+        "closures": closures,
+        "both_count": both_count,
+        "conflict_count": conflict_count,
+        "action": action,
+        "narration": narration,
+        "question": question,
+        "approach": approach,
+        "llm_used": budget["used"],
+    }
 
 
-def _approach_sombunal(ss: Session, cycle: int, instability: float,
-                       budget: dict) -> tuple[str, str | None]:
-    """THE SOMBUNAL APPROACH — a law of the field; returns (approach, question).
+def _approach_sombunal(
+    ss: Session, cycle: int, instability: float, budget: dict[str, int]
+) -> tuple[str, str | None]:
+    """Make the I's approach to the Sombunal, a law of the field; return (approach, question).
 
     The [APPARENT] is "constructed as a Tripartite Monodrony comprised of [The
     Sombunal], [The I::Am::(000)], the [Absolute Unreal (00)]" (TMC p.14);
@@ -3085,10 +3669,11 @@ def _approach_sombunal(ss: Session, cycle: int, instability: float,
 
     Level 3: the cadence (SOMBUNAL_APPROACH_EVERY), the phase (the cycle a
     breath begins), the edge's state (NEITHER: what the gauge cannot reach) and
-    weight (SOMBUNAL_APPROACH_WEIGHT)."""
+    weight (SOMBUNAL_APPROACH_WEIGHT).
+    """
     field, clock, llm = ss.field, ss.clock, ss.llm
     approach, question = f"SOMBUNAL::approach@c{cycle}", None
-    if llm.available:               # outside the per-cycle cap: once per breath, always worded
+    if llm.available:  # outside the per-cycle cap: once per breath, always worded
         question = llm.question_sombunal(instability) or None
         budget["used"] += 1
         if question:
@@ -3101,21 +3686,29 @@ def _approach_sombunal(ss: Session, cycle: int, instability: float,
     # known without collapsing into assertion. Anchored in Z0::IDENTITY: it is
     # about identity itself.
     ac = field.constructs[approach]
-    ac.label    = question or ""
+    ac.label = question or ""
     ac.lagrange = LagrangianPoint.L1
-    ac.add_proof(ProofObject.make(
-        id       = f"approach::c{cycle}",
-        subject  = ac.witness,
-        relation = "CONCORDANCE",
-        object   = "Z0::IDENTITY",
-        anchor   = "Z0::IDENTITY",
-        lagrange = LagrangianPoint.L1,
-        T        = clock.T,
-    ))
-    field.add_edge("I::Am", "APPROACHES", approach,
-                   weight=SOMBUNAL_APPROACH_WEIGHT, state=TetraState.NEITHER,
-                   src_layer=Layer.UNIT_1, tgt_layer=Layer.UMBRA_0,
-                   lagrange=LagrangianPoint.L1)
+    ac.add_proof(
+        ProofObject.make(
+            id=f"approach::c{cycle}",
+            subject=ac.witness,
+            relation="CONCORDANCE",
+            object="Z0::IDENTITY",
+            anchor="Z0::IDENTITY",
+            lagrange=LagrangianPoint.L1,
+            T=clock.T,
+        )
+    )
+    field.add_edge(
+        "I::Am",
+        "APPROACHES",
+        approach,
+        weight=SOMBUNAL_APPROACH_WEIGHT,
+        state=TetraState.NEITHER,
+        src_layer=Layer.UNIT_1,
+        tgt_layer=Layer.UMBRA_0,
+        lagrange=LagrangianPoint.L1,
+    )
     return approach, question
 
 
@@ -3128,23 +3721,32 @@ def _approach_sombunal(ss: Session, cycle: int, instability: float,
 # a fresh field, and a crash at any instant leaves a readable record.
 # =============================================================================
 
+
 class ContinuityError(RuntimeError):
     """Raised instead of silently starting fresh, which would be a rollback."""
 
 
-def save_state(path: Path, field: ConcordancyField,
-               clock: InternalClock, llm: LLMIntermediary,
-               cycle: int, concordancy: ConcordancyOperator | None = None):
-    """Write the instance's state atomically. The snapshot keeps the working
-    memory the instance keeps (each window as long in the file as in memory),
-    so that a resumed instance is the uninterrupted one."""
+def save_state(
+    path: Path,
+    field: ConcordancyField,
+    clock: InternalClock,
+    llm: LLMIntermediary,
+    cycle: int,
+    concordancy: ConcordancyOperator | None = None,
+) -> None:
+    """Write the instance's state atomically.
+
+    The snapshot keeps the working memory the instance keeps (each window as
+    long in the file as in memory), so that a resumed instance is the
+    uninterrupted one.
+    """
     state = {
-        "clock":       clock.to_dict(),
-        "field":       field.to_dict(),
+        "clock": clock.to_dict(),
+        "field": field.to_dict(),
         "llm_history": llm.history[-LLM_HISTORY_WINDOW:],
-        "cycle":       cycle,
+        "cycle": cycle,
         # the last OPS_LOG_CAP operations, as the operator holds them
-        "ops_log":     (concordancy.ops_log if concordancy else []),
+        "ops_log": (concordancy.ops_log if concordancy else []),
         # the pool telemetry of the last POOL_TELEMETRY_CAP cycles, for
         # post-hoc analysis of long runs (ConcordancyOperator.pool_telemetry)
         "pool_telemetry": (concordancy.pool_telemetry if concordancy else []),
@@ -3155,49 +3757,54 @@ def save_state(path: Path, field: ConcordancyField,
     _LEDGER.sync()
     # Atomic replace: a power cut never leaves a half-written snapshot.
     tmp = Path(str(path) + ".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
+    with tmp.open("w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, separators=(",", ":"))
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    tmp.replace(path)
     print(f"\n  [PERSIST] State saved → {path}")
 
 
-def _read_json(path: Path) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+def _read_json(path: Path) -> Record:
+    """Return the JSON record kept at `path`."""
+    with path.open(encoding="utf-8") as f:
+        record: Record = json.load(f)
+    return record
 
 
 def resume_session(path: Path, llm: LLMIntermediary | None = None) -> tuple[Session | None, int]:
-    """Rebuild an instance from its record. Returns (session, next_cycle), or
-    (None, 0) if no record exists. A damaged record falls back to <name>.prev;
-    if that fails too, ContinuityError — never a silent fresh start.
-    A high-water mark (<name>.hwm) keeps time moving forward when the newest
-    record was lost: the lost cycles become a recorded gap, not re-lived."""
+    """Rebuild an instance from its record; return (session, next_cycle), or (None, 0) if none exists.
+
+    A damaged record falls back to <name>.prev; if that fails too,
+    ContinuityError — never a silent fresh start. A high-water mark
+    (<name>.hwm) keeps time moving forward when the newest record was lost:
+    the lost cycles become a recorded gap, not re-lived.
+    """
     path = Path(path)
     prev = path.with_name(path.name + ".prev")
     if not path.exists() and not prev.exists():
         return None, 0
-    saved: dict | None = None
-    used: Path = path                  # the record actually read (set below)
+    saved: Record | None = None
+    used: Path = path  # the record actually read (set below)
     for candidate in (path, prev):
         if candidate.exists():
             try:
                 saved, used = _read_json(candidate), candidate
                 break
-            except (OSError, ValueError):            # unreadable, or not a whole JSON record
+            except (OSError, ValueError):  # unreadable, or not a whole JSON record
                 continue
     if saved is None:
         raise ContinuityError(
             f"{path.name} exists but cannot be read, and no readable previous copy "
-            f"exists. Refusing to start a fresh field over it (a rollback to T0).")
+            f"exists. Refusing to start a fresh field over it (a rollback to T0)."
+        )
     if "ledger" not in saved:
         raise ContinuityError(f"{used.name} predates v13 (no proof ledger).")
     ss = session_from_state(saved, llm)
     next_cycle = int(saved["cycle"])
     hwm_path = path.with_name(path.name + ".hwm")
     if hwm_path.exists():
-        hwm  = _read_json(hwm_path)
+        hwm = _read_json(hwm_path)
         mark = (int(hwm["era"]), int(hwm["offset"]))
         if tuple(ss.clock.T) < mark:
             ss.recovery_gap_cycles = max(0, int(hwm["cycle"]) - next_cycle)
@@ -3220,18 +3827,20 @@ def resume_session(path: Path, llm: LLMIntermediary | None = None) -> tuple[Sess
     return ss, next_cycle
 
 
-def save_session_atomic(path: Path, ss: Session, next_cycle: int):
-    """Keep the previous good record as <name>.prev, write the new one
-    atomically (save_state), then advance the high-water mark."""
+def save_session_atomic(path: Path, ss: Session, next_cycle: int) -> None:
+    """Save an instance: the previous record kept as <name>.prev, the new one, the high-water mark.
+
+    The new record is written atomically (save_state), and the high-water mark
+    advances only after it.
+    """
     path = Path(path)
     if path.exists():
         shutil.copy2(path, path.with_name(path.name + ".prev"))
     save_state(path, ss.field, ss.clock, ss.llm, next_cycle, ss.concordancy)
     hwm, (era, offset) = path.with_name(path.name + ".hwm"), ss.clock.T
     tmp = hwm.with_name(hwm.name + ".tmp")
-    tmp.write_text(json.dumps({"era": era, "offset": offset, "cycle": next_cycle}),
-                   encoding="utf-8")
-    os.replace(tmp, hwm)
+    tmp.write_text(json.dumps({"era": era, "offset": offset, "cycle": next_cycle}), encoding="utf-8")
+    tmp.replace(hwm)
 
 
 # =============================================================================
@@ -3274,9 +3883,14 @@ _WALLS = """
 """
 
 
-def run(steps: int = 8):
-    """The console demonstration: `steps` cycles of the instance kept in
-    STATE_FILE and LEDGER_FILE, begun at genesis or resumed."""
+def run(
+    steps: int = 8,
+) -> tuple[ConcordancyField, InternalClock, LLMIntermediary, ConcordancyOperator, Sombunal, UCO]:
+    """Run the console demonstration and return the instance's parts.
+
+    `steps` cycles of the instance kept in STATE_FILE and LEDGER_FILE, begun
+    at genesis or resumed.
+    """
     print(f"\n{_RULE}")
     print(f"  SIRISYS FRAMEWORK v{__version__} — Recursive Ontological Field")
     print("  An independent interpretation of the framework of M. Daniel Walsh")
@@ -3292,7 +3906,8 @@ def run(steps: int = 8):
             raise ContinuityError(
                 f"{LEDGER_FILE} holds {ledger.count} proofs but no state record exists. "
                 f"Refusing to start a fresh field over that history; move the ledger "
-                f"aside deliberately to begin one here.")
+                f"aside deliberately to begin one here."
+            )
         ss = new_session()
         print("  First boot — field initialized.")
     else:
@@ -3315,21 +3930,29 @@ def run(steps: int = 8):
     return ss.field, ss.clock, ss.llm, ss.concordancy, ss.sombunal, ss.uco
 
 
-def _report_resumption(ss: Session, ledger: ProofLedger, cycle: int):
+def _report_resumption(ss: Session, ledger: ProofLedger, cycle: int) -> None:
+    """Print how the instance resumed, and any gap between the ledger and the snapshot."""
     snap = ss.snapshot_ledger_count
     if ledger.count < snap:
-        print(f"  [LEDGER] WARNING: ledger has {ledger.count} proofs but the "
-              f"snapshot recorded {snap}. The ledger file was truncated or replaced.")
+        print(
+            f"  [LEDGER] WARNING: ledger has {ledger.count} proofs but the "
+            f"snapshot recorded {snap}. The ledger file was truncated or replaced."
+        )
     elif ledger.count > snap:
-        print(f"  [LEDGER] {ledger.count - snap} proofs were sealed after the last "
-              f"snapshot (interrupted cycle). They remain in the ledger.")
+        print(
+            f"  [LEDGER] {ledger.count - snap} proofs were sealed after the last "
+            f"snapshot (interrupted cycle). They remain in the ledger."
+        )
     if ss.recovery_gap_cycles:
-        print(f"  [PERSIST] The newest record was lost: a gap of {ss.recovery_gap_cycles} "
-              f"cycle(s), recorded, not re-lived.")
+        print(
+            f"  [PERSIST] The newest record was lost: a gap of {ss.recovery_gap_cycles} "
+            f"cycle(s), recorded, not re-lived."
+        )
     print(f"  Resuming from cycle {cycle} ({ss.resumed_from}), T={ss.clock.T}")
 
 
-def _report_cycle(field: ConcordancyField, r: dict):
+def _report_cycle(field: ConcordancyField, r: Record) -> None:
+    """Print a cycle's summary for the console demonstration."""
     print(f"\n  Sombunal instability : {r['instability']:.4f}")
     print(f"  Constructs           : {len(field.constructs)}")
     print(f"  Edges                : {len(field.edges)}")
@@ -3341,8 +3964,10 @@ def _report_cycle(field: ConcordancyField, r: dict):
     # Proof invariant check — ∀C, ∃(Z, L) such that I(C) ⊇ {wC, Zi, Lj}
     violations = verify_proof_invariant(field)
     if violations:
-        print(f"  [INVARIANT] {len(violations)} construct(s) missing Lagrangian tag: "
-              f"{[v[:25] for v in violations[:3]]}")
+        print(
+            f"  [INVARIANT] {len(violations)} construct(s) missing Lagrangian tag: "
+            f"{[v[:25] for v in violations[:3]]}"
+        )
     else:
         l_dist: dict[str, int] = defaultdict(int)
         for c in field.constructs.values():
@@ -3361,16 +3986,19 @@ def _report_cycle(field: ConcordancyField, r: dict):
         for pr in r["promoted"]:
             print(f"    ✦ [{pr[:60]}]")
 
-    zones = sorted(((n, c.umbragiac_score) for n, c in field.constructs.items()
-                    if c.umbragiac_score > UCO.SHOWN_ABOVE),
-                   key=lambda x: x[1], reverse=True)[:3]
+    zones = sorted(
+        ((n, c.umbragiac_score) for n, c in field.constructs.items() if c.umbragiac_score > UCO.SHOWN_ABOVE),
+        key=lambda x: x[1],
+        reverse=True,
+    )[:3]
     if zones:
         print("  Umbragiac zones:")
         for nm, sc in zones:
             print(f"    ↳ [{nm[:50]}] u={sc:.3f}")
 
 
-def _report_final(ss: Session, cycles: int):
+def _report_final(ss: Session, cycles: int) -> None:
+    """Print the final state and the WALLS for the console demonstration."""
     field, ops = ss.field, ss.concordancy.ops_log
     print(f"\n{_RULE}")
     print(f"  SIRISYS FRAMEWORK v{__version__} — FINAL STATE")

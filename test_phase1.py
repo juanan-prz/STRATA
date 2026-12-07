@@ -1003,7 +1003,7 @@ HISTORICAL = {"INTENSIFY"}                          # carried by the proofs of i
 constants = {
     "ERA_CAPACITY": S.InternalClock.ERA_CAPACITY,
     "DECAY": S.InternalClock.DECAY,
-    "VC_UNSTABLE": float(re.search(r"Vc_THRESHOLD\s*=\s*([\d.]+)", inspect.getsource(S.Sombunal.global_instability)).group(1)),
+    "VC_UNSTABLE": S.Sombunal.VC_THRESHOLD,
     "EXCHANGE_QUANTUM": S.TetralemmaEngine.EXCHANGE_QUANTUM,
     "APPARENT_FLOOR": S.APPARENT_FLOOR,
     "BOTH_FLOOR": S.BOTH_FLOOR,

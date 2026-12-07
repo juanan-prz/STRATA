@@ -37,6 +37,7 @@ Keep every file in one folder, with no subfolders: each program finds the others
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | The test suites |
 | `sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
 | `requirements.txt` | Python dependencies |
+| `pyproject.toml` | The code-quality tools' settings: the framework is formatted with `ruff format`, passes `ruff check` and is strictly typed (`mypy`) |
 | `README.md`, `ES_README.md` | The front page (English, Spanish) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
@@ -368,7 +369,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 | `test_sirisys.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back, a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
 | `test_phase1.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` and `live_c2.py`, and the names and constants the views share with the framework |
 | `test_phase2_guarantee.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
-| `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation, disk use |
+| `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
 | `test_ontology.py` | What the field must be, cycle by cycle (below) |
 
 `test_ontology.py` checks, each with its source in TMC where it has one, that:
