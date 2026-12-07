@@ -174,6 +174,9 @@ def integrity_checks():
                                      and '"first_breath":' in src),
         # total_closures counts every channel closed at the quantum, re-armed ones included
         "every closure counted": "return matured" in scan,
+        # the inward half of the breath goes at the pace of the closures, across a resume (TMC pp.44-45)
+        "the breath at the field's pace": ("field.breathe(closures)" in src and "k / m" in src
+                                           and '"closure_mean":' in src),
     }
     return checks, hashlib.sha256(src.encode()).hexdigest()[:16]
 
