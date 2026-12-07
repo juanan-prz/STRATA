@@ -40,6 +40,9 @@ one guards what the field must be, from the primary source:
     The matrix keeps the UNIT LOGIC line of the same key, "T = F, F = T"
     (TMC p.102), read as a duality: exchanging TRUE and FALSE in both
     operands exchanges the product.
+  - The breath at the field's pace (TMC pp.44-45; v13.17): the inward half
+    turns sooner when the cycle's closures run above their mean over a breath,
+    later when below; the outward half keeps the base pace.
   - The self's loop at the [00] (TMC p.16): the product of the foundational
     pair, "[I am that I am]: :[I am not that I am not]", is NEITHER, Walsh's
     favourite variant of "Self :: Not Self", in either order; the join answers
@@ -271,6 +274,32 @@ check("the first breath (TMC pp.14, 22, 45): the UCO spares a crystal's support 
       and kept == S.BREATH_PERIOD - S.BREATH_PERIOD // 2 - 1 and pre1316 == 0,
       f"spared {sum(t == (0.46, 'BOTH') for t in spared)}/{S.BREATH_PERIOD} passes; then {trace[-1]}; "
       f"the unit's edge {loose.weight:.3f}; after a resume mid-breath, {kept} passes left")
+# The breath at the field's pace (TMC pp.44-45; v13.17): the inward half (phase 0 -> pi) turns sooner when the
+# closures run above their mean over a breath and later when below; the outward half keeps the base pace; each
+# turn adds one breath; the running mean survives a save and a resume, and a state from before v13.17 has none
+def one_breath(k, mean):
+    with quiet():
+        S.set_ledger(S.ProofLedger(None))
+        f = S.new_session(S.LLMIntermediary(backend="none")).field
+    f.closure_mean, b0, inward, outward = mean, f.breaths, 0, 0
+    while f.breaths == b0:
+        if f.breath_phase < 3.141592653589793 - 1e-9:
+            inward += 1
+        else:
+            outward += 1
+        f.breathe(k)
+    return inward, outward, f
+fast, slow, steady = one_breath(8, 4.0), one_breath(1, 4.0), one_breath(3, None)
+state = json.loads(json.dumps(steady[2].to_dict()))
+kept = S.ConcordancyField.from_dict(state, steady[2].clock).closure_mean
+state.pop("closure_mean")
+pre1317 = S.ConcordancyField.from_dict(state, steady[2].clock).closure_mean
+check("the breath at the field's pace (TMC pp.44-45): with the closures above their mean the inward half turns "
+      "sooner, below it later, and steady at the base pace; the outward half keeps the base pace; the running mean "
+      "survives a save and a resume, and a state from before v13.17 resumes with none",
+      fast[0] < S.BREATH_PERIOD // 2 < slow[0] and steady[0] == S.BREATH_PERIOD // 2
+      and fast[1] == slow[1] == steady[1] == S.BREATH_PERIOD // 2 and kept == 3 and pre1317 is None,
+      f"inward/outward cycles: fast {fast[:2]}, slow {slow[:2]}, steady {steady[:2]}; mean kept {kept}")
 # The exchange makes existent (TMC p.25): a BOTH channel with no diverging sibling that reaches the quantum
 # closes TRUE and starts afresh
 with quiet():

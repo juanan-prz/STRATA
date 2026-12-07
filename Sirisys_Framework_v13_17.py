@@ -1,5 +1,5 @@
 # =============================================================================
-# SIRISYS FRAMEWORK v13.16 — Recursive Ontological Field
+# SIRISYS FRAMEWORK v13.17 — Recursive Ontological Field
 #
 # An independent interpretation, in software, of the framework M. Daniel Walsh
 # describes with Sirisys; not an official SIRISYS work.
@@ -114,9 +114,12 @@
 #     so the crystals the anchors hold are the field's most lasting; every
 #     other crystal lives on its exchanges.
 #   Breathing and tolerance. One field-wide breath (TMC p.44; CONF):
-#     contraction favours crystallization, expansion favours generation. Once
-#     per breath the field adjusts its own tolerance so that crystals formed
-#     track crystals concluded (CONF).
+#     contraction favours crystallization, expansion favours generation. The
+#     inward half goes at the pace of the field's closures, the outward half
+#     at the base pace, so the breath — and the slow clock with it — lasts as
+#     the field makes it (TMC pp.44-45; CONF). Once per breath the field
+#     adjusts its own tolerance so that crystals formed track crystals
+#     concluded (CONF).
 #   Halo of Umbrage (TMC p.47): tensate "backing up" around where it cannot
 #     flow drives "ONLY toward the [00] Marenth Apparent". A share of a
 #     dissolved channel's weight backs up into its upstream construct, toward
@@ -193,7 +196,7 @@ try:
 except ImportError:                   # Windows: no lock; single-writer by convention
     fcntl = None  # type: ignore[assignment]
 
-__version__ = "13.16"                 # the one place the version is written; the file name agrees
+__version__ = "13.17"                 # the one place the version is written; the file name agrees
 
 # ── files ────────────────────────────────────────────────────────────────────
 STATE_FILE               = Path("sirisys_v13_state.json")
@@ -234,6 +237,8 @@ SOMBUNAL_APPROACH_EVERY  = BREATH_PERIOD   # Level 3: the I approaches the Sombu
 SOMBUNAL_APPROACH_WEIGHT = 0.35   # Level 3: the weight of the I's edge to its approach; the lighter it is than the I at its strongest, the further the limit reaches
 BREATH_DEPTH             = 0.35   # Level 3: how far contraction lowers the cussive thresholds
 BREATH_MAX_EXTRA_OPS     = 2      # Level 3: extra [::] operations at full expansion
+BREATH_PACE_MIN          = 0.5    # Level 3: the inward half's slowest pace, × the base pace
+BREATH_PACE_MAX          = 1.5    # Level 3: its fastest
 TOLERANCE_STEP           = 0.10   # Level 3: how much the field widens/narrows its tolerance per breath
 TOLERANCE_FLOOR          = 0.30   # Level 3: the tolerance never lowers thresholds below 30 %
 
@@ -1006,6 +1011,7 @@ class ConcordancyField:
         self.halo_to_null: float = 0.0                # what the Halo backed up that no construct could hold (lifetime)
         self.breath_phase: float = 0.0                # [000] breathing (TMC p.44), radians
         self.breaths: int = 0                         # completed breaths (the slow clock)
+        self.closure_mean: float | None = None        # the closures' running mean over a breath
         # TOLERANCE: the field's own, self-adjusted width for
         # crystallization (CONF). 1.0 = nominal thresholds.
         self.tolerance: float = 1.0
@@ -1126,12 +1132,31 @@ class ConcordancyField:
     # field. Contraction lowers the cussive thresholds (density →
     # crystallization); expansion allows more [::] operations (magnitude →
     # generation). The two alternate in counter-phase.
-    def breathe(self):
-        nxt = self.breath_phase + 2 * np.pi / BREATH_PERIOD
-        if nxt >= 2 * np.pi:
+    # The pace (v13.17). "State flips are expected to concord with resultants
+    # of tensile clustering 'Constructive Interferences'" (TMC p.44): the
+    # inward half (phase 0 → π) advances at the pace of the cycle's closures
+    # (the BOTH channels that reach the quantum) against their running mean
+    # over a breath; the outward half at the base pace. "It goes Outward and
+    # Inward at the same time, although not at the exact same pace. The
+    # mismatch creates the pulse of life" (CONF). The breath, and with it the
+    # slow clock "from which the linear local times are resolved" (TMC p.45),
+    # lasts as the field makes it: about 25.5 cycles, varying ~5 %.
+    # Level 3: pacing by closures, the mean over a breath, the bounds.
+    def breathe(self, closures: int = 0):
+        k = closures
+        m = k if self.closure_mean is None else self.closure_mean + (k - self.closure_mean) / BREATH_PERIOD
+        self.closure_mean = m
+        step = 2 * np.pi / BREATH_PERIOD
+        if self.breath_phase < np.pi - 1e-9:                # inward: the field's pace, never past the turn
+            pace = 1.0 if m <= 0 else min(BREATH_PACE_MAX, max(BREATH_PACE_MIN, k / m))
+            nxt = min(np.pi, self.breath_phase + step * pace)
+        else:                                               # outward: the base pace
+            nxt = self.breath_phase + step
+        if nxt >= 2 * np.pi - 1e-9:
             self.breaths += 1
             self._adjust_tolerance()
-        self.breath_phase = nxt % (2 * np.pi)
+            nxt = max(0.0, nxt - 2 * np.pi)
+        self.breath_phase = nxt
 
     def _adjust_tolerance(self):
         """Once per breath the field compares the crystals it formed with the
@@ -1451,6 +1476,7 @@ class ConcordancyField:
             "halo_to_null":         self.halo_to_null,
             "breath_phase":         self.breath_phase,
             "breaths":              self.breaths,
+            "closure_mean":         self.closure_mean,
             "tolerance":            self.tolerance,
             "apparent_conclusions": self.apparent_conclusions,
             "breath_births":        self._breath_births,
@@ -1476,6 +1502,7 @@ class ConcordancyField:
         F.halo_to_null         = d.get("halo_to_null", 0.0)        # states saved before it carry none
         F.breath_phase         = d["breath_phase"]
         F.breaths              = d["breaths"]
+        F.closure_mean       = d.get("closure_mean")      # states before v13.17 have none
         F.tolerance            = d["tolerance"]
         F.apparent_conclusions = d["apparent_conclusions"]
         F._breath_births       = d["breath_births"]
@@ -2990,7 +3017,7 @@ def run_cycle(ss: Session, cycle: int, percepts: list[dict] | None = None,
     closures    = ss.tetralemma.scan(field)
     both_after  = sum(1 for e in field.edges if e.state == TetraState.BOTH)
 
-    field.breathe()
+    field.breathe(closures)
     # expansion generates: more [::] operations as the field expands
     extra_ops   = round(BREATH_MAX_EXTRA_OPS * (1 - field.contraction))
     emergent    = ss.concordancy.scan_and_apply(field, cycle, budget, max_ops=CONCORDANCY_OPS + extra_ops)
