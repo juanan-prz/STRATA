@@ -2361,7 +2361,6 @@ class ConcordancyOperator:
 
 class TetralemmaEngine:
     BOTH_THRESHOLD    = 0.55   # Level 3: two divergent edges above it hold a contradiction (BOTH)
-    NEITHER_THRESHOLD = 0.20   # Level 3: an edge below it suspends (NEITHER)
     DIVERGENCE_FLOOR  = 0.15   # Level 3: lighter edges take no part in divergence
 
     # Eventuality is enforced on EXCHANGE, not on age.
@@ -2385,7 +2384,10 @@ class TetralemmaEngine:
         """
         Age BOTH edges each cycle; close those that reach the exchange quantum,
         TRUE (TMC p.25). Detect new BOTH conditions from divergent edges sharing
-        a source. Dissolve weak edges toward NEITHER.
+        a source. The scan suspends nothing: an existing edge passes to
+        NEITHER only by the erosion of contradiction (the UCO), and a weak
+        edge dissolves by pruning (v13.17 retired a suspension by weight,
+        Level 3 with no anchor in the corpus).
         both_age resets to 0 on any state transition — maturity must be earned
         fresh — and only then: an edge that stays in BOTH keeps its age.
         Returns the channels closed at the quantum in this pass, those that
@@ -2455,11 +2457,6 @@ class TetralemmaEngine:
                             if ex.state != TetraState.BOTH:
                                 ex.state, ex.both_age, armed = TetraState.BOTH, 0, True
                         updates += int(armed)
-                    elif e1.weight < self.NEITHER_THRESHOLD and e1.state not in (
-                            TetraState.NEITHER, TetraState.FALSE):
-                        e1.state    = TetraState.NEITHER
-                        e1.both_age = 0
-                        updates    += 1
 
         if updates:
             print(f"  [TETRALEMMA] {updates} state transition(s).")

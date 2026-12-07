@@ -177,6 +177,8 @@ def integrity_checks():
         # the inward half of the breath goes at the pace of the closures, across a resume (TMC pp.44-45)
         "the breath at the field's pace": ("field.breathe(closures)" in src and "k / m" in src
                                            and '"closure_mean":' in src),
+        # an existing edge is suspended only by the erosion of contradiction, not by the scan (v13.17)
+        "the scan suspends nothing": "TetraState.NEITHER" not in scan,
     }
     return checks, hashlib.sha256(src.encode()).hexdigest()[:16]
 
