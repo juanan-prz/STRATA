@@ -1,7 +1,8 @@
 """Core: the proof ledger and the life of one instance.
 
-Determinism without a PRNG, the cost of a cycle, time that never goes back, a
-complete and tamper-evident record, resume, torn writes, a single writer,
+Determinism without a PRNG, the cost of a cycle, time that never goes back
+(across an era, and past a record older than its ledger), a complete and
+tamper-evident record, resume, torn writes, a single writer,
 conflict identity across reloads, bounded memory, flat cost, a resumed
 instance that equals an uninterrupted one, and a console that resumes as every
 program does.
@@ -122,6 +123,40 @@ back = next((i for i in range(1, len(times)) if times[i] < times[i - 1]), None)
 check("ledger times non-decreasing (era, offset)", back is None,
       f"{len(records)} proofs" if back is None else
       f"first violation at {back}: {times[back - 1]}→{times[back]} ({records[back]['relation']})")
+era = m.InternalClock(0, m.InternalClock.ERA_CAPACITY - 1)
+born = era.T
+check("the clock crosses an era: the last offset ticks to (era + 1, 0), and ages count across it",
+      era.tick() == (1, 0) and era.age_since(born) == 1 and era.age_since((1, 5)) == 0)
+
+
+def resumed_past_its_record():
+    """A life saved at cycle 30 that seals proofs up to cycle 40 before a power cut, so that its
+    record is older than its ledger, then resumed. Returns (the last time sealed before the cut,
+    the resumed clock, every time in the ledger, whether the chain verifies)."""
+    folder, mc = scratch(), framework()
+    mc.set_ledger(mc.ProofLedger(folder / "ledger.jsonl"))
+    with quiet():
+        ss = mc.new_session(mc.LLMIntermediary(backend="none"))
+        for c in range(40):
+            mc.run_cycle(ss, c, percepts=mc.synthetic_percepts(c, 0))
+            if c == 29:
+                mc.save_session_atomic(folder / "state.json", ss, 30)
+    last = mc.get_ledger().last_time
+    mc.get_ledger().close()
+    mc = framework()
+    mc.set_ledger(mc.ProofLedger(folder / "ledger.jsonl"))
+    with quiet():
+        ss, next_cycle = mc.resume_session(folder / "state.json", mc.LLMIntermediary(backend="none"))
+        resumed_at = ss.clock.T
+        mc.run_cycle(ss, next_cycle, percepts=mc.synthetic_percepts(next_cycle, 0))
+    mc.get_ledger().close()
+    stamped = [tuple(r["time"]) for r in read_jsonl(folder / "ledger.jsonl")]
+    return last, resumed_at, stamped, mc.verify_ledger(folder / "ledger.jsonl")["ok"]
+
+
+last, resumed_at, stamped, chain_ok = resumed_past_its_record()
+check("a record older than its ledger (a power cut before the save) resumes past the last sealed proof",
+      resumed_at > last and stamped == sorted(stamped) and chain_ok, f"last sealed {last}, resumed at {resumed_at}")
 
 check.section("4 · Nothing trimmed is lost")
 state = json.loads((home / m.STATE_FILE).read_text(encoding="utf-8"))
@@ -165,6 +200,7 @@ tampered("deletion", lines[:k] + lines[k + 1:], k, "sequence gap")
 tampered("reorder", lines[:k] + [lines[k + 1], lines[k]] + lines[k + 2:], k, "sequence gap")
 # The forger rehashes the edited line: that line verifies, the next link breaks
 tampered("edit with rehash", lines[:k] + [edited(rehash=True)] + lines[k + 1:], k + 1, "broken link")
+tampered("garbled line", lines[:k] + ["{ not a proof\n"] + lines[k + 1:], k, "unparseable")
 
 check.section("6 · Resume continues the same chain")
 m.get_ledger().close()                                   # release the single-writer lock
@@ -280,6 +316,14 @@ m12.get_ledger().close()
 check("a damaged record resumes from the previous one, never from a fresh field",
       f"({state12.name}.prev)" in printed and "First boot" not in printed
       and m12.verify_ledger(home12 / m12.LEDGER_FILE)["ok"])
+unreadable, old = scratch(), scratch()
+(unreadable / "state.json").write_text("{ damaged", encoding="utf-8")
+(unreadable / "state.json.prev").write_text("[1, 2", encoding="utf-8")
+(old / "state.json").write_text(json.dumps({"cycle": 3}), encoding="utf-8")
+check("a record unreadable with no readable previous copy, or older than the proof ledger, stops the start "
+      "(ContinuityError), never a fresh field",
+      raises(lambda: m12.resume_session(unreadable / "state.json"), m12.ContinuityError, "cannot be read")
+      and raises(lambda: m12.resume_session(old / "state.json"), m12.ContinuityError, "no proof ledger"))
 for record in home12.glob(state12.name + "*"):
     record.unlink()
 m12 = framework()

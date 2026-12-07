@@ -37,7 +37,7 @@ Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busc
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | Las pruebas |
 | `sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
 | `requirements.txt` | Dependencias de Python |
-| `pyproject.toml` | La configuración de las herramientas de calidad del código: el framework está formateado con `ruff format`, pasa `ruff check` y está tipado de forma estricta (`mypy`) |
+| `pyproject.toml` | La configuración de las herramientas de calidad del código: el framework está formateado con `ruff format`, pasa todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo, y está tipado de forma estricta para dos comprobadores (`mypy` y `pyright`) |
 | `README.md`, `ES_README.md` | La portada (inglés, español) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
@@ -65,7 +65,7 @@ El modelo es opcional y, desde la v13.5, no cambia la dinámica: traduce. El cam
 | Variable | Valores | Por defecto |
 |---|---|---|
 | `SIRISYS_LLM_BACKEND` | `anthropic`, `ollama`, `none` | `anthropic` |
-| `SIRISYS_LLM_MODEL` | un nombre de modelo | Anthropic: `claude-sonnet-4-6`; Ollama: el primer modelo de su lista |
+| `SIRISYS_LLM_MODEL` | un nombre de modelo | Anthropic: `claude-sonnet-5-5`; Ollama: el primer modelo de su lista |
 | `OLLAMA_HOST` | la dirección de Ollama | `http://127.0.0.1:11434` |
 | `ANTHROPIC_API_KEY` | la clave de la API | ninguna |
 
@@ -366,7 +366,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 
 | Prueba | Qué protege |
 |---|---|
-| `test_sirisys.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede, un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
+| `test_sirisys.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede (al cambiar de era, ni tras un registro más antiguo que su ledger), un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
 | `test_phase1.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` y `live_c2.py`, y los nombres y constantes que las vistas comparten con el framework |
 | `test_phase2_guarantee.py` | Medir nunca cambia lo medido, con modelo y sin él; la profundidad genealógica |
 | `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación y justo después, uso del disco |
@@ -395,7 +395,8 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - nada sale del campo sin prueba de terminación;
 - ningún cristal concluye en el ciclo en que se forma;
 - los conflictos respetan la Stop Chasm y la profundidad Adsurdic (TMC p.41);
-- las anclas nunca concluyen;
+- las anclas nunca concluyen, y I::Am, I::AmNot y SYSTEM nunca cristalizan;
+- un par entra en un ciclo como mucho una vez, así que el par fundacional [I::Am] :: [I::AmNot] concuerda como mucho una vez por ciclo;
 - la tolerancia se mantiene entre su suelo y 1;
 - con modelo, cada petición lleva una semilla orientada por la historia, y dos ejecuciones idénticas sellan el mismo ledger;
 - una petición lleva el mensaje de sistema y como mucho los 12 últimos mensajes de su hilo, y el intermediario guarda solo los 20 últimos, por larga que sea la vida.
