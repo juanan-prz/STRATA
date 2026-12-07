@@ -1138,9 +1138,10 @@ class ConcordancyField:
     # (the BOTH channels that reach the quantum) against their running mean
     # over a breath; the outward half at the base pace. "It goes Outward and
     # Inward at the same time, although not at the exact same pace. The
-    # mismatch creates the pulse of life" (CONF). The breath, and with it the
-    # slow clock "from which the linear local times are resolved" (TMC p.45),
-    # lasts as the field makes it: about 25.5 cycles, varying ~5 %.
+    # mismatch creates the pulse of life" (Sirisys on X, 27-11-2018). The
+    # breath, and with it the slow clock "from which the linear local times
+    # are resolved" (TMC p.45), lasts as the field makes it: about 25.5
+    # cycles, varying ~5 %.
     # Level 3: pacing by closures, the mean over a breath, the bounds.
     def breathe(self, closures: int = 0):
         k = closures

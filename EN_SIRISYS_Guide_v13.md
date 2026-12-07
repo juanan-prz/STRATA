@@ -1,4 +1,4 @@
-# STRATA · SIRISYS v13.16 — Technical guide
+# STRATA · SIRISYS v13.17 — Technical guide
 
 [Español](ES_SIRISYS_Guide_v13.md)
 
@@ -25,7 +25,7 @@ Keep every file in one folder, with no subfolders: each program finds the others
 
 | File | Purpose |
 |---|---|
-| `Sirisys_Framework_v13_16.py` | The field and its canonical cycle `run_cycle`, continuity and the proof ledger. Run on its own, a console demonstration (§8) |
+| `Sirisys_Framework_v13_17.py` | The field and its canonical cycle `run_cycle`, continuity and the proof ledger. Run on its own, a console demonstration (§8) |
 | `sirisys_loader.py` | Finds and loads the newest framework file in the folder |
 | `Sirisys_Server.py` | Experiment mode: runs the field and serves it to the live view; it also replays a recorded run (§3.7) |
 | `Sirisys_Live_Visualizer.html` | The live view, served by the server |
@@ -138,7 +138,7 @@ Space works right after a click on any button. A button reached with the keyboar
 **Field State panel** (left). Each section folds by its title (▾ open, ▸ folded), and the browser remembers which are folded.
 
 - *Counters*: cycle, T, constructs, edges, apparents (every crystallization in the instance; the Zero Points are crystals from the start), concluded, conflicts, BOTH edges, closures in the cycle, reincarnations, top-3 energy, instability (the share of uncrystallized constructs unstable in some way) and how many cycles ago the last crystal formed.
-- *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction) and the tolerance the field sets for itself once per breath.
+- *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction) and the tolerance the field sets for itself once per breath. Since v13.17 the contraction goes at the pace of the field's closures, so a breath lasts about 25.5 cycles and varies.
 - *Layers*, *Modes*, *Lagrangian*: the population by layer, by existence mode and by Lagrangian tag. The tags do not yet govern any decision.
 - *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, energetic conflicts, exchangeable crystals and unreal units, as *pools B·C·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
 - *Criteria*: see below.
@@ -227,8 +227,8 @@ Its left panel folds section by section, as in the live view.
 In experiment mode an instance writes one `state.json`, when it ends. For a timeline, copy the state as it grows; for example, with the console demonstration, which resumes the same instance on every run:
 
 ```bash
-python3 Sirisys_Framework_v13_16.py && cp sirisys_v13_state.json state_08.json
-python3 Sirisys_Framework_v13_16.py && cp sirisys_v13_state.json state_16.json
+python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_08.json
+python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_16.json
 ```
 
 **Keys.**
@@ -289,7 +289,7 @@ Without a model only the control runs, with a warning; when `--backend ollama` o
 - flat cost of the cycle itself, model time excluded: late ≤ 1.5 × early + 0.5 ms;
 - bounded top-3 energy: trend ≤ 1.2.
 
-In a life of $N$ cycles, with a breath of $B = 24$ cycles (`BREATH_PERIOD`):
+In a life of $N$ cycles, with a breath of $B = 24$ cycles (`BREATH_PERIOD`, the base breath; since v13.17 the field's own breath varies around 25.5 cycles, and these criteria keep measuring in cycles):
 
 $$
 \begin{aligned}
@@ -344,7 +344,7 @@ python3 live_c2.py 100000 none standard --replay sirisys_runs/<run>/percepts.jso
 
 The profile does not change a replay: the recorded percepts already carry the hour, when the life perceived it.
 
-**Topology.** `run_report.py` and `live_c2.py` write a `topology_trace`: twice per breath, at expansion and at contraction, the shape of the field. Zero Points are left out, and each sample carries its cycle, breath, contraction and tolerance.
+**Topology.** `run_report.py` and `live_c2.py` write a `topology_trace`: every half base breath (12 cycles), the shape of the field. Zero Points are left out, and each sample carries its cycle, breath, contraction and tolerance.
 
 - weak components and directed cycles;
 - reciprocity and clustering;
@@ -383,6 +383,8 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - a unit crystallizes only in an existent state, TRUE or BOTH, never NEITHER (TMC p.22);
 - every product of `[::]` is the join of its operands' pairs (is, is-not), drawn from the 16-row key, and NEITHER × NEITHER stays the reversion (TMC pp.16, 102);
 - the matrix keeps the key's UNIT LOGIC line, «T = F, F = T» (TMC p.102), read as a duality: exchanging TRUE and FALSE in both operands exchanges the product;
+- the inward half of the breath turns sooner when the closures run above their mean over a breath and later when below, the outward half keeps the base pace, and the mean survives a save and a resume (TMC pp.44–45; since v13.17);
+- the tetralemma scan suspends nothing: a light edge of a diverging group keeps its state (since v13.17);
 - the self's loop is at the [00]: [I::Am] :: [I::AmNot] gives NEITHER in either order (TMC p.16);
 - units in NEITHER are routed only against each other, and their encounter is the conflict or, past the Stop Chasm, the fourth corner (TMC pp.41, 44);
 - a conflict in NEITHER is unreal too: it meets an unreal unit and gives a deeper conflict, and is never paired with an existent unit (TMC pp.22, 41, 44);
@@ -420,10 +422,10 @@ It answers `ok` and the number of proofs or, for a damaged record, the position 
 **Versions.** Framework files follow `Sirisys_Framework_vX_Y.py`, and every program loads the highest version in the folder (v13_16 is above v13_9). Experiment mode and the reports say which one they loaded, and `python3 sirisys_loader.py` says which one would be loaded. A name that does not match exactly, such as `Sirisys_Framework_v13_7_backup.py`, is ignored. To reproduce a run with one file, or to keep a long-lived instance on the framework it was born with:
 
 ```bash
-export SIRISYS_FRAMEWORK="Sirisys_Framework_v13_16.py"
+export SIRISYS_FRAMEWORK="Sirisys_Framework_v13_17.py"
 ```
 
-**The framework on its own.** `python3 Sirisys_Framework_v13_16.py` runs a console demonstration: 8 cycles of one instance kept in `sirisys_v13_state.json` and `sirisys_v13_ledger.jsonl`, begun at genesis or resumed. It resumes as every program does: it keeps the previous record (`.prev`) and a high-water mark (`.hwm`) beside the state, falls back to the previous record when the newest is damaged, and refuses to start a fresh field over a ledger whose state is gone.
+**The framework on its own.** `python3 Sirisys_Framework_v13_17.py` runs a console demonstration: 8 cycles of one instance kept in `sirisys_v13_state.json` and `sirisys_v13_ledger.jsonl`, begun at genesis or resumed. It resumes as every program does: it keeps the previous record (`.prev`) and a high-water mark (`.hwm`) beside the state, falls back to the previous record when the newest is damaged, and refuses to start a fresh field over a ledger whose state is gone.
 
 **Files created while running.**
 
