@@ -156,8 +156,15 @@ def index_without_truncation(active):
         "sha256": hashlib.sha256(seg.read_bytes()).hexdigest()}]))
 
 
+def torn_first_line_after_rotation(active):
+    """Cut in the middle of the first proof written after a completed rotation."""
+    index_without_truncation(active)
+    active.write_text('{"anchor": "Z0::IDE', encoding="utf-8")
+
+
 power_cut("compressed copy written, index not yet", compressed_copy_only)
 power_cut("index written, active segment not yet truncated", index_without_truncation)
+power_cut("rotation done, the next proof's line torn", torn_first_line_after_rotation)
 
 check.section("4 · Disk")
 # Production segments are 32 MB and tiny test segments compress worse, so the yearly

@@ -37,6 +37,7 @@ Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busc
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | Las pruebas |
 | `sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
 | `requirements.txt` | Dependencias de Python |
+| `pyproject.toml` | La configuración de las herramientas de calidad del código: el framework está formateado con `ruff format`, pasa `ruff check` y está tipado de forma estricta (`mypy`) |
 | `README.md`, `ES_README.md` | La portada (inglés, español) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
@@ -368,7 +369,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 | `test_sirisys.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede, un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
 | `test_phase1.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` y `live_c2.py`, y los nombres y constantes que las vistas comparten con el framework |
 | `test_phase2_guarantee.py` | Medir nunca cambia lo medido, con modelo y sin él; la profundidad genealógica |
-| `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación, uso del disco |
+| `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación y justo después, uso del disco |
 | `test_ontology.py` | Lo que el campo debe ser, ciclo a ciclo (abajo) |
 
 `test_ontology.py` comprueba, cada cosa con su fuente en TMC cuando la tiene, que:
