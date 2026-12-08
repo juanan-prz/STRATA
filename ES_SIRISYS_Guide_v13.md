@@ -393,7 +393,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - las unidades en NEITHER solo se encaminan unas contra otras, y su encuentro es el conflicto o, pasada la Stop Chasm, la cuarta esquina (TMC pp.41, 44);
 - un conflicto en NEITHER también es irreal: se encuentra con una unidad irreal y da un conflicto más profundo, y nunca se empareja con una unidad existente (TMC pp.22, 41, 44);
 - un conflicto no madura: con sus padres aún en el campo y revirtiendo, no gana nada, y el ciclo es el mismo que sin ellos (desde la v13.14);
-- un cristal solo se admite si su soporte se sostendría todavía una respiración después (TMC pp.14, 22, 45), y la erosión de la contradicción respeta ese soporte durante la primera respiración del cristal, que sobrevive a un guardado y una reanudación;
+- un cristal solo se admite si su soporte se sostendría todavía una respiración después (TMC pp.14, 22, 45), y la erosión de la contradicción respeta ese soporte durante la primera respiración del cristal, hasta que la portadora del campo ha dado una vuelta desde su nacimiento, y eso sobrevive a un guardado y una reanudación;
 - lo que se disuelve de los intercambios de un cristal repara su soporte, nunca por encima de su fuerza al nacer, y un soporte BOTH no recibe nada (TMC pp.47, 55, 14); la reparación se conserva al guardar y reanudar;
 - nada sale del campo sin prueba de terminación;
 - ningún cristal concluye en el ciclo en que se forma;

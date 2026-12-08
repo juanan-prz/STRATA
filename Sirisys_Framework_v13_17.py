@@ -982,7 +982,9 @@ class Construct:
         self.chirality = 1 if int(self.witness[-1], 16) % 2 == 0 else -1
         self._identity_hash: str | None = None
         self.crystal_state: TetraState | None = None  # fixed at crystallization
-        self.first_breath: int = 0  # cycles left of its first breath as a crystal (UCO.apply)
+        # The field's clock (breaths, phase) when it crystallized, while its
+        # first breath lasts (UCO.apply); None otherwise.
+        self.first_breath_from: tuple[int, float] | None = None
         # What a model calls it, for the reader only (CONF: the intermediary
         # renders what the field produced). The name is the key; the label is
         # never read by the dynamics. Empty without a model.
@@ -1045,7 +1047,7 @@ class Construct:
             "chirality": self.chirality,
             "crystal_state": self.crystal_state.value if self.crystal_state else None,
             # the UCO spares a young crystal's support: it must survive a resume
-            "first_breath": self.first_breath,
+            "first_breath_from": list(self.first_breath_from) if self.first_breath_from else None,
             # banked Sympatic exchange (TMC p.24): it feeds cussive promotion,
             # so it must survive a resume
             "recursion_exchanged": self.recursion_exchanged,
@@ -1073,7 +1075,8 @@ class Construct:
         c.conflict = d["conflict"]
         c.chirality = d["chirality"]
         c.crystal_state = TetraState(d["crystal_state"]) if d["crystal_state"] else None
-        c.first_breath = d.get("first_breath", 0)  # states before v13.16 have none
+        mark = d.get("first_breath_from")  # older states count passes instead (ConcordancyField.from_dict)
+        c.first_breath_from = (int(mark[0]), float(mark[1])) if mark else None
         c.recursion_exchanged = d["recursion_exchanged"]
         c.label = d.get("label", "")  # v13.4 states have none
         return c
@@ -1338,9 +1341,10 @@ class ConcordancyField:
             # Apparent is incontrovertible (TMC p.14), so its own exchanges
             # cannot rewrite what it is.
             c.crystal_state = self.dominant_state(name)
-            # Its first breath starts: the cycles in which the UCO spares the
-            # support that admitted it (UCO.apply).
-            c.first_breath = BREATH_PERIOD
+            # Its first breath starts, on the field's clock: until the carrier
+            # has turned once, the UCO spares the support that admitted it
+            # (UCO.apply).
+            c.first_breath_from = (self.breaths, self.breath_phase)
             c.transform("APPARENT_LOCK", self.clock.T)
             self._log_apparent(name)
             self._breath_births += 1
@@ -1424,6 +1428,15 @@ class ConcordancyField:
         elif b > d + 1:
             self.tolerance = min(1.0, self.tolerance * (1 + TOLERANCE_STEP))
         self._breath_births = self._breath_deaths = 0
+
+    @property
+    def turns(self) -> float:
+        """How far the carrier has turned since genesis, in radians: 2π per breath, plus the phase."""
+        return float(2 * np.pi * self.breaths + self.breath_phase)
+
+    def turned_since(self, mark: tuple[int, float]) -> float:
+        """How far the carrier has turned since `mark`, the (breaths, phase) it was at, in radians."""
+        return float(2 * np.pi * (self.breaths - mark[0]) + self.breath_phase - mark[1])
 
     @property
     def breath_begins(self) -> bool:
@@ -1797,6 +1810,15 @@ class ConcordancyField:
         field.breath_phase = d["breath_phase"]
         field.breaths = d["breaths"]
         field.closure_mean = d.get("closure_mean")  # states before v13.17 have none
+        for cd in d["constructs"]:
+            # A state saved from v13.16 up to bd9113d counts the passes left of a
+            # base breath: the crystal is as far into its first breath as those
+            # passes at the base pace.
+            passes = cd.get("first_breath", 0)
+            if passes and cd.get("first_breath_from") is None:
+                back = field.turns - (BREATH_PERIOD - passes) * 2 * np.pi / BREATH_PERIOD
+                n = int(back // (2 * np.pi))
+                field.constructs[cd["name"]].first_breath_from = (n, back - 2 * np.pi * n)
         field.tolerance = d["tolerance"]
         field.apparent_conclusions = d["apparent_conclusions"]
         field._breath_births = d["breath_births"]
@@ -3210,14 +3232,16 @@ class UCO:
         age, and one erosion inside the breath can take it under the floor or
         suspend it into NEITHER: the admission would be undone, and the crystal
         would conclude before it was durable. So the UCO spares that support
-        for BREATH_PERIOD passes, a base breath, counted from its birth
+        while the crystal is younger than one breath of the field: until the
+        carrier has turned once since its birth, on the clock the breath keeps
         (collapse runs before the UCO in a cycle, so the birth pass is the
-        first):
+        first). With (n_b, φ_b) the field's breaths and phase at its birth
+        (Construct.first_breath_from) and (n, φ) now:
 
-            spared at pass t  ⇔  t − t_birth < BREATH_PERIOD
+            spared  ⇔  2π·(n − n_b) + (φ − φ_b) < 2π
 
-        (Construct.first_breath counts the passes left); then it erodes like
-        any other. Level 3: the span of a base breath, as in the admission.
+        then it erodes like any other. At the base pace that is BREATH_PERIOD
+        passes. Level 3: the span of one breath, as in the admission.
 
         Returns:
             How many constructs had a BOTH edge suspended into NEITHER.
@@ -3227,7 +3251,14 @@ class UCO:
             if c.name not in ANCHORS:
                 c.umbragiac_score = max(0.0, c.umbragiac_score - self.SCORE_DECAY)
 
-        young = {name for name, c in field.constructs.items() if c.first_breath > 0}
+        young: set[str] = set()
+        for name, c in field.constructs.items():
+            if c.first_breath_from is None:
+                continue
+            if field.turned_since(c.first_breath_from) < 2 * np.pi - PHASE_EPSILON:
+                young.add(name)
+            else:
+                c.first_breath_from = None  # its first breath is over
         connected = self._connected(field)
         events = 0
         for name, c in field.constructs.items():
@@ -3239,8 +3270,6 @@ class UCO:
             if contradiction_density > threshold:
                 events += self._erode(field, name, c, node_edges, contradiction_density, young, cycle)
 
-        for name in young:
-            field.constructs[name].first_breath -= 1
         if events:
             self._show_zone(field, events, threshold)
         return events

@@ -393,7 +393,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - units in NEITHER are routed only against each other, and their encounter is the conflict or, past the Stop Chasm, the fourth corner (TMC pp.41, 44);
 - a conflict in NEITHER is unreal too: it meets an unreal unit and gives a deeper conflict, and is never paired with an existent unit (TMC pp.22, 41, 44);
 - a conflict does not mature: with its parents still in the field and reverting, it gains nothing, and the cycle is the same as without them (since v13.14);
-- a crystal is admitted only if its support would still hold one breath later (TMC pp.14, 22, 45), and the erosion of contradiction spares that support during the crystal's first breath, which survives a save and a resume;
+- a crystal is admitted only if its support would still hold one breath later (TMC pp.14, 22, 45), and the erosion of contradiction spares that support during the crystal's first breath, until the field's carrier has turned once since its birth, which survives a save and a resume;
 - what dissolves of a crystal's exchanges repairs its support, never past its strength at birth, and a BOTH support takes nothing (TMC pp.47, 55, 14); the repair survives a save and a resume;
 - nothing leaves the field without a termination proof;
 - no crystal concludes in the cycle it forms;

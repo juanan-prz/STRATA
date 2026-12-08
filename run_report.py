@@ -204,9 +204,12 @@ def integrity_checks() -> tuple[dict[str, bool], str]:
             r'if \{x_name, y_name\} == \{"I::Am", "I::AmNot"\}:\s*result_state = TetraState\.NEITHER', src
         )
         is not None,
-        # the UCO spares a new crystal's support for one breath, across a resume (TMC pp.14, 22, 45)
+        # the UCO spares a new crystal's support for one field breath, across a resume (TMC pp.14, 22, 45)
         "a crystal's first breath": (
-            "c.first_breath = BREATH_PERIOD" in src and "e.tgt in young" in src and '"first_breath":' in src
+            "c.first_breath_from = (self.breaths, self.breath_phase)" in src
+            and "turned_since(c.first_breath_from)" in src
+            and "e.tgt in young" in src
+            and '"first_breath_from":' in src
         ),
         # total_closures counts every channel closed at the quantum, re-armed ones included
         "every closure counted": "return matured" in scan,
