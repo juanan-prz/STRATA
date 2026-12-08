@@ -1209,7 +1209,7 @@ canvas.addEventListener('wheel', e => {
 // ═══ The tooltip ════════════════════════════════════════════════════════════
 
 const tooltip = $('tooltip');
-const APPROACH = 'SOMBUNAL::approach@';   // the key of the I's approach to the Sombunal, every base breath
+const APPROACH = 'SOMBUNAL::approach@';   // the key of the I's approach to the Sombunal, once per breath
 
 // What a construct is, beyond its layer: a Zero Point, an anchor, a conflict, a
 // Sombunal approach, and for a crystal, Universal (the Zero Points) or Exchangeable (TMC p.22)
@@ -1785,7 +1785,7 @@ function logSnapshot(snap, crystallized) {
     log(snap.cycle, `TERMINATE ${c.name} · ${c.layer || '?'} · ${c.mode || '?'}${vc}`, 'terminate');
   }
   // With a model: the Intermediary's narration (every 2nd cycle) and the question
-  // in which it words the I's approach to the Sombunal (every base breath)
+  // in which it words the I's approach to the Sombunal (once per breath)
   if (snap.narration) log(snap.cycle, 'narration  ' + snap.narration, 'narration');
   if (snap.question) logQuestion(snap);
   const watch = snap.model_watch;

@@ -182,7 +182,12 @@ def integrity_checks() -> tuple[dict[str, bool], str]:
         "endogenous orientation (no PRNG)": hasattr(S, "orient") and "import random" not in src,
         "self-adjusting tolerance": "def _adjust_tolerance" in src,
         "names are labels (keys from the field)": "z.label" in src and "cf.label" in src,
-        "Sombunal approach as a field law": "SOMBUNAL_APPROACH_EVERY" in src,
+        # the I approaches the Sombunal once per breath, on the cycle it begins (TMC pp.14, 45)
+        "Sombunal approach once per breath": re.search(
+            r"if begins:\s*approach, question = _approach_sombunal", src
+        )
+        is not None
+        and "begins = field.breath_begins" in src,
         "admission over one breath": "edge_holds(e, into_crystal=True, ahead=1)" in src,
         "Halo toward the Apparent": "def _press_toward_center" in src,
         "each channel's own escapement": "ex.state, ex.both_age, armed = TetraState.BOTH, 0, True" in src,
@@ -794,9 +799,9 @@ def check_model(
     if intermediary.available:
         # at most MAX calls per cycle in the full arm (names, without memory; with the
         # standard profile one of them narrates, with a thread), plus the question
-        # that words the Sombunal approach every base breath, with a thread; that
-        # question alone in the questions arm
-        every = S.SOMBUNAL_APPROACH_EVERY
+        # that words the Sombunal approach once per breath (about a base breath),
+        # with a thread; that question alone in the questions arm
+        every = S.BREATH_PERIOD
         questions = 1 / every + (0 if args.determinism or args.skip_questions_arm else 1 / every)
         narrating = 1 if PROFILES[args.profile]["narrate"] else 0
         probe = ModelHealth.probe(

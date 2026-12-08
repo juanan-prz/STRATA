@@ -149,7 +149,7 @@ def check_model(args: Args, narrate: bool, out: "Record") -> None:
         probe_llm,
         cycles=args.cycles,
         calls_per_cycle=S.MAX_LLM_CALLS_PER_CYCLE - narrate,
-        thread_calls_per_cycle=1 / S.SOMBUNAL_APPROACH_EVERY + narrate,
+        thread_calls_per_cycle=1 / S.BREATH_PERIOD + narrate,  # the approach's question: once per breath
     )
     out["model_probe"] = probe
     if not probe["ok"]:

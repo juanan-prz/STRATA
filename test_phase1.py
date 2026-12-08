@@ -432,12 +432,14 @@ check(
     f"{asked} empty answers; same ledger: {muted == alone}",
 )
 
-# The approach to the Sombunal, a law of the field: every base breath, with no model
+# The approach to the Sombunal, a law of the field: once per breath, on the cycle it begins, with no model
 with quiet():
     S.set_ledger(S.ProofLedger(None))
     ss = S.new_session(S.LLMIntermediary(backend="none"))
-    made, operands, related = [], set(), []
+    made, operands, related, starts, seen = [], set(), [], [], None
     for c in range(300):
+        starts.append(seen is None or ss.field.breaths > seen)  # genesis, or a turn in the cycle before
+        seen = ss.field.breaths
         r = S.run_cycle(ss, c, percepts=S.synthetic_percepts(c, 0, False), narrate=False, include_hour=False)
         made.append(r["approach"])
         operands |= {op.get(k) for op in ss.concordancy.ops_log if op.get("cycle") == c for k in ("x", "y")}
@@ -451,17 +453,17 @@ with quiet():
                     for e in ss.field.edges
                 )
             )
-every = S.SOMBUNAL_APPROACH_EVERY
-expected = [f"SOMBUNAL::approach@c{c}" if c % every == 0 else None for c in range(300)]
+expected = [f"SOMBUNAL::approach@c{c}" if s else None for c, s in enumerate(starts)]
 check(
-    "the I approaches the Sombunal every base breath, with no model: a construct the field names, related to "
-    "the I and never an operand of [::]",
+    "the I approaches the Sombunal once per breath, on the cycle it begins (the field's breath, not a count "
+    "of cycles), with no model: a construct the field names, related to the I and never an operand of [::]",
     made == expected
-    and every == S.BREATH_PERIOD
+    and any(s and c % S.BREATH_PERIOD for c, s in enumerate(starts))  # the breath varied: not every 24 cycles
     and related
     and all(related)
     and not any(str(o).startswith("SOMBUNAL::approach@") for o in operands),
-    f"{sum(1 for m in made if m)} approaches in 300 cycles, each related to I::Am (NEITHER): {all(related)}",
+    f"{sum(1 for m in made if m)} approaches in 300 cycles, {ss.field.breaths} breaths completed; each "
+    f"related to I::Am (NEITHER): {all(related)}",
 )
 
 janus = S.Construct("Janus test", S.Layer.UMBRA_0)
@@ -1440,7 +1442,7 @@ MUTANTS: dict[str, list[tuple[str, str, bool]]] = {
     "endogenous orientation (no PRNG)": [("\nif __name__", "\nimport random\nif __name__", ONCE)],
     "self-adjusting tolerance": [("_adjust_tolerance", "_set_tolerance", EVERY)],
     "names are labels (keys from the field)": [("cf.label", "cf.shown", ONCE)],
-    "Sombunal approach as a field law": [("SOMBUNAL_APPROACH_EVERY", "SOMBUNAL_EVERY", EVERY)],
+    "Sombunal approach once per breath": [("    if begins:\n", "    if cycle % BREATH_PERIOD == 0:\n", ONCE)],
     "admission over one breath": [("into_crystal=True, ahead=1)", "into_crystal=True, ahead=0)", ONCE)],
     "Halo toward the Apparent": [("_press_toward_center", "_press_inward", EVERY)],
     "each channel's own escapement": [

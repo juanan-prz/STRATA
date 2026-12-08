@@ -70,6 +70,7 @@ Usage: python3 test_ontology.py [cycles per stream]        (default 400)
 # pyright: reportPrivateUsage=false
 # (the suite reads the framework's internals on purpose)
 
+import itertools
 import json
 import math
 import sys
@@ -394,6 +395,34 @@ check(
     and kept == 3
     and pre1317 is None,
     f"inward/outward cycles: fast {fast[:2]}, slow {slow[:2]}, steady {steady[:2]}; mean kept {kept}",
+)
+# The approach keeps the field's breath (TMC pp.14, 45; v13.17): the I approaches the Sombunal on the cycle a
+# breath begins, at full expansion, whatever the breath lasts. Here the closures run above their mean in the
+# inward half and below it in the outward half, so after the first the breaths are shorter than the base one
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    ab = S.new_session(S.LLMIntermediary(backend="none"))
+ab.tetralemma.scan = lambda field: 8 if field.breath_phase < math.pi else 1  # the cycle's closures
+at, open_at, off, seen = [], [], 0, None
+for c in range(120):
+    begins = seen is None or ab.field.breaths > seen  # genesis, or a turn in the cycle before
+    seen, phase = ab.field.breaths, ab.field.breath_phase
+    with quiet():
+        r = S.run_cycle(ab, c, percepts=S.synthetic_percepts(c, 0, False), narrate=False, include_hour=False)
+    if r["approach"]:
+        at.append(c)
+        open_at.append((1 - math.cos(phase)) / 2)
+    off += begins != bool(r["approach"])  # a breath begun without its approach, or an approach mid-breath
+gaps = [b - a for a, b in itertools.pairwise(at)]
+check(
+    "the approach keeps the field's breath (TMC pp.14, 45): with the breaths shorter than the base one, the "
+    "I approaches on the cycle each breath begins, at full expansion, and not every BREATH_PERIOD cycles",
+    at[0] == 0
+    and off == 0
+    and len(gaps) >= 4
+    and all(g < S.BREATH_PERIOD for g in gaps[1:])  # the first breath starts at the base pace
+    and max(open_at) < 1e-9,
+    f"approaches at cycles {at}; contraction at the start of their cycles at most {max(open_at):.1e}",
 )
 # The scan suspends nothing (v13.17): a light edge (0.17) whose sibling has another target keeps its
 # state; only the erosion of contradiction suspends an existing edge

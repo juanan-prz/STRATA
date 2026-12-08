@@ -894,7 +894,7 @@ function deriveView(state, file) {
   return view;
 }
 
-const APPROACH = 'SOMBUNAL::approach@';   // the key of the I's approach to the Sombunal, every base breath
+const APPROACH = 'SOMBUNAL::approach@';   // the key of the I's approach to the Sombunal, once per breath
 
 // A construct as a reader sees it: by its label if a model gave one, otherwise by its key,
 // which is the field's own (the framework's Construct.shown, v13.5)
@@ -1621,7 +1621,7 @@ function renderInspector() {
   } else {
     parts.push(el('p', 'note', ANCHORS.has(name) ? 'An anchor: present from the start.'
       : name.startsWith(APPROACH)
-        ? "The I's approach to the Sombunal, every base breath of 24 cycles (TMC p.14); a model, if present, words it as a question (its label)."
+        ? "The I's approach to the Sombunal, once per breath, on the cycle it begins (TMC pp.14, 45); a model, if present, words it as a question (its label)."
       : view.approached.has(name) ? 'A question the intermediary put to the Sombunal: it entered the field as a construct (up to v13.4).'
       : view.percepts.has(name) ? 'A percept: it entered the field from SYSTEM.'
       : 'Not among the last 50 operations this file keeps.'));
