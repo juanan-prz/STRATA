@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIRISYS — Live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='none' stroke='%234af0c4' stroke-width='2'/%3E%3C/svg%3E">
 <!--
   The live view of one experiment instance, served by Sirisys_Server.py
   (http://127.0.0.1:8000). It receives one snapshot per cycle, over the
@@ -988,8 +989,9 @@ const weightAlpha = e => Math.min(0.85, 0.25 + (e.weight || 0.5) * 0.6);
 function drawRelation(a, b, e, { dim = 1, emphasis = false, support = false, arrowGap = null } = {}) {
   const style = EDGE_STYLE[e.state] || EDGE_STYLE.NEITHER;
   const color = (support ? COLOR.support : COLOR.state)[e.state] || COLOR.dim;
-  const strength = support || style.solid ? 1 : Math.min(1, weightAlpha(e) * style.alpha);
-  line(a, b, color, strength * dim, style.width + (support ? SUPPORT.extra : 0), style.dash);
+  const strength = support || style.solid ? 1 : emphasis ? 0.95 : Math.min(1, weightAlpha(e) * style.alpha);
+  const width = style.width + (support ? SUPPORT.extra : 0) + (emphasis ? 0.5 : 0);
+  line(a, b, color, strength * dim, width, style.dash);
   if (arrowGap != null && a !== b) arrowhead(a, b, { gap: arrowGap, len: 5 }, color, Math.min(1, strength * dim * 1.15));
 }
 
@@ -1682,7 +1684,7 @@ function renderCriteria(c) {
     $('criteria-list').replaceChildren();
     return;
   }
-  const r = c.result, failed = CRITERIA.filter(([key]) => c.checks[key] === false).map(([, name]) => name);
+  const r = c.result, failed = CRITERIA.filter(([k]) => c.checks[k] === false).map(([, name]) => name);
   const said = c.verdict === true ? 'holds' : c.verdict === false ? `fails: ${failed.join(', ')}`
     : `not yet: the verdict needs 1000 cycles`;
   verdict.textContent = `${said} · at cycle ${c.cycles}`;
@@ -1751,10 +1753,10 @@ function logCycle(snap, crystallized) {
   const labels = new Map(snap.field.constructs.filter(c => c.label).map(c => [c.name, c.label]));
   const entry = el('details', 'log-entry event'), head = el('summary'), list = el('div', 'names');
   for (const n of names) {
-    const line = el('div');
-    if (labels.has(n)) line.append(el('span', 'label', labels.get(n)), ' · ');
-    line.append(n);
-    list.append(line);
+    const row = el('div');
+    if (labels.has(n)) row.append(el('span', 'label', labels.get(n)), ' · ');
+    row.append(n);
+    list.append(row);
   }
   entry.append(head, list);
   addEntry(entry, snap.cycle, summary, 'event', head);
@@ -1772,9 +1774,9 @@ function logQuestion(snap) {
 function logSnapshot(snap, crystallized) {
   if (snap.events > 0 || snap.promoted > 0) logCycle(snap, crystallized);
   // From the framework's console: each cussive collapse, and what went wrong with the model
-  for (const line of snap.log) {
-    if (line.includes('[CUSSIVE]')) log(snap.cycle, line.trim(), 'cussive', line.includes('→ APPARENT') ? 'crystal' : '');
-    else if (line.includes('[LLM]')) log(snap.cycle, line.trim(), 'model');
+  for (const said of snap.log) {
+    if (said.includes('[CUSSIVE]')) log(snap.cycle, said.trim(), 'cussive', said.includes('→ APPARENT') ? 'crystal' : '');
+    else if (said.includes('[LLM]')) log(snap.cycle, said.trim(), 'model');
   }
   // Every construct that concluded, from its TERMINATE proof (Compiler Guide
   // pp.203-204: an identity never vanishes silently)
@@ -1834,8 +1836,8 @@ const replayNoted = new Set();    // what the log has said of this play of a rep
 // count as the `closures` of run_cycle.
 function closedAtQuantum(lines) {
   let closed = 0;
-  for (const line of lines) {
-    const m = /\[EVENTUALITY\] (\d+)/.exec(line);
+  for (const said of lines) {
+    const m = /\[EVENTUALITY\] (\d+)/.exec(said);
     if (m) closed += Number(m[1]);
   }
   return closed;
@@ -1972,7 +1974,7 @@ function connectWS() {
   setConnStatus('connecting');
   try {
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-  } catch (err) {
+  } catch {
     wsFailed = true; startPolling(); return;
   }
   ws.onopen = () => {
@@ -2042,7 +2044,7 @@ async function poll(run) {
     }
     await drainSnapshots();
     if (run !== pollRun) return;
-  } catch (err) {
+  } catch {
     if (run !== pollRun) return;
     setConnStatus('offline');
   }
@@ -2140,8 +2142,8 @@ window.addEventListener('resize', () => { resizeCanvas(); chartStale = metabStal
 // Each section of the left panel folds by its title. Which ones are folded is remembered in
 // this browser, as a convenience: without storage every section simply opens unfolded
 function foldableSections(key, onUnfold) {
-  let folded = [];
-  try { folded = JSON.parse(localStorage.getItem(key) || '[]'); } catch (err) { folded = []; }
+  const folded = new Set();          // the titles of the folded sections, in the order they were folded
+  try { JSON.parse(localStorage.getItem(key) || '[]').forEach(name => folded.add(name)); } catch { folded.clear(); }
   for (const section of document.querySelectorAll('.panel.left .panel-section')) {
     const title = section.firstElementChild;
     if (!title || title.tagName !== 'H3') continue;
@@ -2149,16 +2151,16 @@ function foldableSections(key, onUnfold) {
     button.type = 'button';
     button.append(...title.childNodes);
     title.append(button);
-    const show = open => {
+    const unfolded = open => {
       section.classList.toggle('folded', !open);
       button.setAttribute('aria-expanded', String(open));
     };
-    show(!folded.includes(name));
+    unfolded(!folded.has(name));
     button.onclick = () => {
       const open = section.classList.contains('folded');
-      show(open);
-      folded = open ? folded.filter(n => n !== name) : [...folded, name];
-      try { localStorage.setItem(key, JSON.stringify(folded)); } catch (err) { /* private mode */ }
+      unfolded(open);
+      if (open) folded.delete(name); else folded.add(name);
+      try { localStorage.setItem(key, JSON.stringify([...folded])); } catch { /* private mode */ }
       if (open && onUnfold) onUnfold();
     };
   }
@@ -2167,14 +2169,14 @@ function foldableSections(key, onUnfold) {
 // The legend folds to its title in the corner; this browser remembers it (a convenience)
 function foldableLegend(key) {
   const box = $('legend'), button = $('legend-toggle');
-  const show = open => { box.classList.toggle('folded', !open); button.setAttribute('aria-expanded', String(open)); };
+  const unfolded = open => { box.classList.toggle('folded', !open); button.setAttribute('aria-expanded', String(open)); };
   let open = true;
-  try { open = localStorage.getItem(key) !== 'folded'; } catch (err) { open = true; }
-  show(open);
+  try { open = localStorage.getItem(key) !== 'folded'; } catch { open = true; }
+  unfolded(open);
   button.onclick = () => {
     const unfold = box.classList.contains('folded');
-    show(unfold);
-    try { localStorage.setItem(key, unfold ? 'open' : 'folded'); } catch (err) { /* private mode */ }
+    unfolded(unfold);
+    try { localStorage.setItem(key, unfold ? 'open' : 'folded'); } catch { /* private mode */ }
     requestDraw();                // a view that follows the field refits to the space left free
   };
 }

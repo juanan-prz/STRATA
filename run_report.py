@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 Juan A. Pérez-Gómez
 """SIRISYS — instrumented runs and their report.
 
 USAGE
@@ -42,8 +44,9 @@ WHAT THE REPORT COMPARES
 
 MODEL HEALTH
   A model that fails or answers empty would leave the field's output without
-  labels, without notice. With a model, two real calls are made before anything runs
-  (a construct name and a conflict name: the report prints both answers);
+  labels, without notice. With a model, three real calls are made before anything
+  runs (a construct name and a conflict name, whose answers the report prints,
+  and a question timed with a run's thread, for the estimate of the model's time);
   during the run, it stops when 3 calls in a row fail or more than 10 % of the
   last 50 fail or come back empty. The report is still written, marked
   "aborted", with the reason.
@@ -59,10 +62,12 @@ DETERMINISM
 EXIT CODES
   0  the report is written
   1  the framework lacks a mechanism this report measures
-  2  live percepts were asked for and this machine cannot be perceived (no psutil)
+  2  the arguments are not understood, or live percepts were asked for and this
+     machine cannot be perceived (no psutil)
   3  a model was asked for and is missing or does not answer, or it stopped
      answering during the run (the report is then marked "aborted")
 """
+
 import argparse
 import hashlib
 import inspect
@@ -74,49 +79,69 @@ import sys
 import time
 import traceback
 from collections import Counter, defaultdict, deque
+from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, NoReturn
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))       # the loader, the measures and the framework live beside this file
+sys.path.insert(0, str(HERE))  # the loader, the measures and the framework live beside this file
 try:
     import field_topology  # read-only topology and depth
-    from sirisys_loader import load_framework, quiet
+    from sirisys_loader import framework_file, load_framework, quiet
     from sirisys_measures import (
         LifeCriteria,
         ModelHealth,
         Translations,
-        _kind,
         describe_machine,
         machine_record,
+        prompt_kind,
     )
 except ImportError as ex:
-    sys.exit(f"ERROR: {ex}. Keep run_report.py, sirisys_loader.py, sirisys_measures.py, "
-             "field_topology.py and the framework file in one folder.")
-try:
-    S = load_framework(HERE)        # the newest Sirisys_Framework_vX_Y.py in this folder
-except FileNotFoundError as ex:
-    sys.exit(f"ERROR: {ex}")
+    sys.exit(
+        f"ERROR: {ex}. Keep run_report.py, sirisys_loader.py, sirisys_measures.py, "
+        "field_topology.py and the framework file in one folder."
+    )
 
-FRAMEWORK = Path(S.__sirisys_path__)
+if TYPE_CHECKING:  # the static checkers read the current framework; at run time the loader finds it
+    import Sirisys_Framework_v13_17 as S
+    from Sirisys_Framework_v13_17 import ConcordancyField, Record, Session
+else:
+    try:
+        S = load_framework(HERE)  # the newest Sirisys_Framework_vX_Y.py in this folder
+    except FileNotFoundError as ex:
+        sys.exit(f"ERROR: {ex}")
+
+FRAMEWORK = framework_file(S)
 REPORT = HERE / "sirisys_report.json"
 DETERMINISM_REPORT = HERE / "sirisys_determinism.json"
 
-PROFILES = {"standard": {"narrate": True, "include_hour": True},
-            "minimal": {"narrate": False, "include_hour": False}}
+Log = Callable[..., None]  # a Console: called with a line, or with nothing for an empty one
+
+PROFILES = {
+    "standard": {"narrate": True, "include_hour": True},
+    "minimal": {"narrate": False, "include_hour": False},
+}
 # name: (title, model active, channels through which the model reaches the field)
-ARMS = {"llm": ("LLM active", True, "all"),
-        "llm_questions": ("LLM, Sombunal questions only", True, "questions"),
-        "llm_null": ("semantic null: the model's answer shape without meaning", True, "null"),
-        "degraded": ("degraded control", False, "all")}
-ACCEPTANCE = ("Phase 3, per run: durable crystals (life >= one breath) in every 1000-cycle "
-              "window, flicker <= 5 %, constructs trend <= 1.2, cost of the cycle itself flat "
-              "(late <= 1.5 x early + 0.5 ms), top-3 energy trend <= 1.2")
-ZERO_POINTS = frozenset(S.ZERO_POINTS)   # left out of the topology: never operands (TMC p.22)
-PROGRESS_EVERY = 25                      # cycles between progress lines (fewer in a short run)
-SAMPLE_NAMES, SAMPLE_CRYSTALS, SAMPLE_TAIL = 60, 40, 40   # how much of each list a run keeps
+ARMS = {
+    "llm": ("LLM active", True, "all"),
+    "llm_questions": ("LLM, Sombunal questions only", True, "questions"),
+    "llm_null": ("semantic null: the model's answer shape without meaning", True, "null"),
+    "degraded": ("degraded control", False, "all"),
+}
+ACCEPTANCE = (
+    "Phase 3, per run: durable crystals (life >= one breath) in every 1000-cycle "
+    "window, flicker <= 5 %, constructs trend <= 1.2, cost of the cycle itself flat "
+    "(late <= 1.5 x early + 0.5 ms), top-3 energy trend <= 1.2"
+)
+ZERO_POINTS = frozenset(S.ZERO_POINTS)  # left out of the topology: never operands (TMC p.22)
+PROGRESS_EVERY = 25  # cycles between progress lines (fewer in a short run)
+SAMPLE_NAMES, SAMPLE_CRYSTALS, SAMPLE_TAIL = 60, 40, 40  # how much of each list a run keeps
+BOTH_FLOOR_MIN = 0.32  # BOTH edges are born at a weight of about 0.317: a lower floor prunes none of them
+HEX_DIGITS = 64  # the length of a sha256 hex digest
 
 
-def _prune_default(name):
+def _prune_default(name: str) -> Any:  # noqa: ANN401 — whatever the framework's default is
+    """Return the default of ConcordancyField.prune's parameter `name`; None if it has none."""
     p = inspect.signature(S.ConcordancyField.prune).parameters.get(name)
     return None if p is None else p.default
 
@@ -126,27 +151,31 @@ BOTH_FLOOR, MIN_REFERENCES = _prune_default("both_floor"), _prune_default("min_r
 EXCHANGE_QUANTUM = getattr(S.TetralemmaEngine, "EXCHANGE_QUANTUM", None)
 
 
-def integrity_checks():
-    """The mechanisms this report measures, checked in the loaded framework.
+def integrity_checks() -> tuple[dict[str, bool], str]:
+    """Check, in the loaded framework, the mechanisms this report measures.
 
     Mechanisms, not a version number: the checks keep passing on later versions
     as long as nothing measured here is removed. A failure means the framework
     changed in substance, and this file must be reviewed before its numbers are
-    trusted. Returns the checks and the framework file's sha256[:16]."""
-    src = FRAMEWORK.read_text(encoding="utf-8")
+    trusted.
+
+    Returns:
+        The checks, each True or False, and the framework file's sha256[:16].
+    """
+    src = FRAMEWORK.path.read_text(encoding="utf-8")
     scan = inspect.getsource(S.TetralemmaEngine.scan)
-    unreal = re.search(r"unreal_cs\s*=\s*\[(.*?)\]", src, re.S)
+    unreal = re.search(r"unreal_cs\s*=\s*\[(.*?)\]", src, re.DOTALL)
     checks = {
         "conflict identity from the proof record": hasattr(S, "is_conflict_construct"),
-        "no name-based conflict test": src.count("startswith('[CONFLICT'") <= 1,
+        # with either quote: the formatter writes them double
+        "no name-based conflict test": len(re.findall(r"""startswith\(\s*["']\[CONFLICT""", src)) <= 1,
         "prune floors (both_floor, min_references)": None not in (BOTH_FLOOR, MIN_REFERENCES),
         "eventuality by banked exchange": "recursion_exchanged" in src,
         "banked exchange persisted": '"recursion_exchanged":' in src,
         "exchange quantum": EXCHANGE_QUANTUM is not None,
         "no age bound on eventuality": "EVENTUALITY_BOUND" not in src,
         "no silent name replacement": "terminated_names" in src,
-        # BOTH edges are born at a weight of about 0.317: a lower floor prunes none of them
-        "effective BOTH floor (>= 0.32)": (BOTH_FLOOR or 0) >= 0.32,
+        "effective BOTH floor (>= 0.32)": (BOTH_FLOOR or 0) >= BOTH_FLOOR_MIN,
         "lifetime witness counts": "proofs_total" in src and "erode_total" in src,
         "proof ledger": hasattr(S, "ProofLedger") and hasattr(S, "verify_ledger"),
         "canonical cycle in the framework": hasattr(S, "run_cycle") and hasattr(S, "new_session"),
@@ -167,16 +196,19 @@ def integrity_checks():
         "a conflict does not mature": not hasattr(S.ConcordancyOperator, "intensify_conflicts"),
         # the product of [I::Am] :: [I::AmNot] is the [00] (TMC p.16)
         "the self's loop at the [00]": re.search(
-            r'if \{x_name, y_name\} == \{"I::Am", "I::AmNot"\}:\s*result_state = TetraState\.NEITHER',
-            src) is not None,
+            r'if \{x_name, y_name\} == \{"I::Am", "I::AmNot"\}:\s*result_state = TetraState\.NEITHER', src
+        )
+        is not None,
         # the UCO spares a new crystal's support for one breath, across a resume (TMC pp.14, 22, 45)
-        "a crystal's first breath": ("c.first_breath = BREATH_PERIOD" in src and "e.tgt in young" in src
-                                     and '"first_breath":' in src),
+        "a crystal's first breath": (
+            "c.first_breath = BREATH_PERIOD" in src and "e.tgt in young" in src and '"first_breath":' in src
+        ),
         # total_closures counts every channel closed at the quantum, re-armed ones included
         "every closure counted": "return matured" in scan,
         # the inward half of the breath goes at the pace of the closures, across a resume (TMC pp.44-45)
-        "the breath at the field's pace": ("field.breathe(closures)" in src and "k / m" in src
-                                           and '"closure_mean":' in src),
+        "the breath at the field's pace": (
+            "field.breathe(closures)" in src and "k / m" in src and '"closure_mean":' in src
+        ),
         # an existing edge is suspended only by the erosion of contradiction, not by the scan (v13.17)
         "the scan suspends nothing": "TetraState.NEITHER" not in scan,
     }
@@ -195,94 +227,120 @@ class ArmIntermediary(S.LLMIntermediary):
       "none"       nothing reaches the model, though the model path is taken: the
                    control reached the long way (test_phase1.py checks it is the
                    control bit for bit).
-    `health` watches every call the model answers or fails."""
+    `health` watches every call the model answers or fails.
+    """
 
-    def __init__(self, active, channels="all", model=None, backend=None):
+    def __init__(
+        self, active: bool, channels: str = "all", model: str | None = None, backend: str | None = None
+    ) -> None:
+        """Connect as the framework's intermediary does, unless the arm keeps the model out."""
         self.active, self.channels = active, channels
-        self.shape = []                             # (kind, length) of every answer, in order
+        self.shape: list[tuple[str, int]] = []  # (kind, length) of every answer, in order
         self.health = ModelHealth()
         super().__init__(model=model, backend=backend)
         if self.available:
             self.health.attach(self)
 
-    def _init(self):
-        if self.active:                             # otherwise it stays unavailable
+    def _init(self) -> None:
+        """Connect, if the arm is active; otherwise stay unavailable."""
+        if self.active:
             super()._init()
 
     # Outside "all" and "null" the model is not asked for names: the construct
     # keeps the field's own key and no label (the "none" check in test_phase1.py
     # verifies the result is the control bit for bit).
-    def propose_emergent(self, x, y, x_state, y_state):
-        if self.channels in ("all", "null"):
+    def propose_emergent(self, x: str, y: str, x_state: str, y_state: str) -> str:
+        """Name an emergent construct, if the arm lets the model name; otherwise no label."""
+        if self.channels in {"all", "null"}:
             return super().propose_emergent(x, y, x_state, y_state)
         return ""
 
-    def interpret_conflict(self, x, y):
-        if self.channels in ("all", "null"):
+    def interpret_conflict(self, x: str, y: str) -> str:
+        """Name a conflict, if the arm lets the model name; otherwise no label."""
+        if self.channels in {"all", "null"}:
             return super().interpret_conflict(x, y)
         return ""
 
-    def question_sombunal(self, instability):
+    def question_sombunal(self, instability: float) -> str:
+        """Word the approach to the Sombunal, unless nothing reaches the model."""
         return "" if self.channels == "none" else super().question_sombunal(instability)
 
-    def _call(self, prompt, temperature=0.85, remember=True):
-        """Every answer the field receives, and its shape: (kind, length), 0 when empty."""
+    def _call(self, prompt: str, temperature: float = 0.85, remember: bool = True) -> str:
+        """Return every answer the field receives, recording its shape: (kind, length), 0 when empty."""
         text = super()._call(prompt, temperature, remember)
-        self.shape.append((_kind(prompt), len(text.strip())))
+        self.shape.append((prompt_kind(prompt), len(text.strip())))
         return text
 
 
 class NullIntermediary(ArmIntermediary):
-    """The semantic null. It answers every request the field makes with meaningless
-    text of the length the model's answer of the same kind had, in the same order,
-    on the same stream (the llm arm's recorded shape); an empty answer stays empty.
-    Nothing leaves the machine and no PRNG is used: the text is derived from a hash
-    of the stream, the kind and the answer's index."""
+    """The semantic null.
 
-    def __init__(self, shape, seed):
-        self.by_kind = defaultdict(list)
+    It answers every request the field makes with meaningless text of the
+    length the model's answer of the same kind had, in the same order, on the
+    same stream (the llm arm's recorded shape); an empty answer stays empty.
+    Nothing leaves the machine and no PRNG is used: the text is derived from a
+    hash of the stream, the kind and the answer's index.
+    """
+
+    def __init__(self, shape: Iterable[tuple[str, int]], seed: int) -> None:
+        """Answer, on stream `seed`, with the lengths `shape` recorded."""
+        self.by_kind: defaultdict[str, list[int]] = defaultdict(list)
         for kind, length in shape:
             self.by_kind[kind].append(length)
-        self.used, self.seed = defaultdict(int), seed
+        self.used: defaultdict[str, int] = defaultdict(int)
+        self.seed = seed
         super().__init__(True, "null")
 
-    def _init(self):
+    def _init(self) -> None:
+        """Be available at once: nothing to connect to."""
         self.backend, self.model, self._available = "null", "semantic-null", True
 
     @property
-    def is_local(self):
+    def is_local(self) -> bool:
+        """Return True: nothing leaves the machine."""
         return True
 
-    def _complete(self, temperature):
-        kind = _kind(self.request[-1]["content"])
+    def _complete(self, temperature: float) -> str:  # noqa: ARG002 — the signature it overrides
+        """Return meaningless text the length of the model's answer of the same kind, in turn."""
+        kind = prompt_kind(self.request[-1]["content"])
         lengths = self.by_kind.get(kind) or [0]
         i = self.used[kind]
         self.used[kind] += 1
         return meaningless(lengths[i % len(lengths)], f"null::{self.seed}::{kind}::{i}")
 
 
-def meaningless(length, key):
-    """Letters and spaces derived from a hash: the length of an answer without its meaning."""
-    blocks = -(-length // 64)                       # a hex digest is 64 characters
+def meaningless(length: int, key: str) -> str:
+    """Return letters and spaces derived from a hash of `key`: the length of an answer without its meaning."""
+    blocks = -(-length // HEX_DIGITS)
     digits = "".join(hashlib.sha256(f"{key}::{b}".encode()).hexdigest() for b in range(blocks))
     letters = "".join(chr(ord("a") + int(c, 16)) for c in digits)
-    text = " ".join(letters[i:i + 6] for i in range(0, len(letters), 6))[:length]
+    text = " ".join(letters[i : i + 6] for i in range(0, len(letters), 6))[:length]
     return text[:-1] + letters[0] if text.endswith(" ") else text
 
 
-def cycle_metrics(ss):
-    """The state of the field after a cycle. Read-only."""
+def cycle_metrics(ss: "Session") -> "Record":
+    """Read the state of the field after a cycle (read-only).
+
+    Returns:
+        Its size, its BOTH channels, its crystals, conclusions and conflicts,
+        the exchange banked, the constructs ready to crystallize, its layers and
+        modes, and the mean proofs per construct.
+    """
     field, clock = ss.field, ss.clock
     constructs, edges = field.constructs.values(), field.edges
     both = [e for e in edges if e.state == S.TetraState.BOTH]
     conflicts = [c for c in constructs if S.is_conflict_construct(c)]
-    tension = defaultdict(float)
+    tension: defaultdict[str, float] = defaultdict(float)
     for e in edges:
         tension[e.tgt] += e.weight * clock.tension(e.born_at)
     # what each UNIT_1 construct old enough to crystallize holds (as cussive collapse counts it)
-    eligible = [tension[n] + c.recursion_exchanged for n, c in field.constructs.items()
-                if c.layer == S.Layer.UNIT_1 and n not in S.ANCHORS
-                and clock.age_since(c.born_at) >= ss.cussive.min_construct_age]
+    eligible = [
+        tension[n] + c.recursion_exchanged
+        for n, c in field.constructs.items()
+        if c.layer == S.Layer.UNIT_1
+        and n not in S.ANCHORS
+        and clock.age_since(c.born_at) >= ss.cussive.min_construct_age
+    ]
     banked = [c.recursion_exchanged for c in constructs]
     return {
         "constructs": len(field.constructs),
@@ -302,84 +360,153 @@ def cycle_metrics(ss):
         "best_total": round(max(eligible), 3) if eligible else 0.0,
         "layers": dict(Counter(c.layer.name for c in constructs)),
         "modes": dict(Counter(str(field.compute_existence_mode(c)) for c in constructs)),
-        "proof_depth_mean": (round(statistics.mean(c.proofs_total for c in constructs), 2)
-                             if constructs else 0.0),
+        "proof_depth_mean": (
+            round(statistics.mean(c.proofs_total for c in constructs), 2) if constructs else 0.0
+        ),
     }
 
 
-def progress_every(cycles):
-    """Cycles between progress lines: PROGRESS_EVERY, or four lines in a shorter run."""
+def progress_every(cycles: int) -> int:
+    """Return the cycles between progress lines: PROGRESS_EVERY, or four lines in a shorter run."""
     return max(1, min(PROGRESS_EVERY, cycles // 4))
 
 
-def run_arm(seed, cycles, llm_active, log, model=None, backend=None, profile="standard",
-            percepts="synthetic", channels="all", shape=None):
-    """One life of `cycles` cycles; returns its record.
+class _Observed:
+    """What a run keeps of its life beyond the criteria: who was born and died, crystals and labels."""
+
+    def __init__(self, field: "ConcordancyField") -> None:
+        """Start from the field as the session opens it: what is there was born at cycle 0."""
+        self.lifespans: list[int] = []
+        self.perceived: Counter[str] = Counter()
+        self.born_at = dict.fromkeys(field.constructs, 0)
+        self.born_names: deque[str] = deque(maxlen=SAMPLE_NAMES)
+        self.crystals: deque[str] = deque(maxlen=SAMPLE_CRYSTALS)
+        self.crystal_labels: list[list[Any]] = []  # the crystals' [cycle, key, label]
+        self.closures = 0
+
+    def after_cycle(
+        self,
+        field: "ConcordancyField",
+        cycle: int,
+        r: "Record",
+        alive_before: set[str],
+        apparents_before: int,
+    ) -> tuple[set[str], set[str]]:
+        """Take in what cycle `cycle` (its result `r`) did.
+
+        Returns:
+            The constructs that died in it, and those born.
+        """
+        self.perceived.update(e["tgt"] for e in r["percepts"])
+        alive = set(field.constructs)
+        died, new = alive_before - alive, alive - alive_before
+        self.lifespans += [cycle - self.born_at.pop(n) for n in died if n in self.born_at]
+        self.born_at.update(dict.fromkeys(new, cycle))
+        self.born_names.extend(sorted(new))
+        formed = field.apparents_since(apparents_before)
+        self.crystals.extend(formed)
+        self.crystal_labels.extend(
+            [cycle, n, field.constructs[n].label]
+            for n in formed
+            if n in field.constructs and field.constructs[n].label
+        )
+        self.closures += r["closures"]
+        return died, new
+
+
+def run_arm(
+    seed: int,
+    cycles: int,
+    llm_active: bool,
+    log: Log,
+    model: str | None = None,
+    backend: str | None = None,
+    profile: str = "standard",
+    percepts: str = "synthetic",
+    channels: str = "all",
+    shape: list[tuple[str, int]] | None = None,
+) -> "Record":
+    """Live one life of `cycles` cycles and record it.
 
     `seed` selects the synthetic percept stream (the framework has no PRNG);
     with percepts="live" the run reads this machine instead. Everything measured
     here only reads the field: the ledger head is the same with and without it
-    (test_phase2_guarantee.py)."""
-    S.set_ledger(S.ProofLedger(None))               # each run: its own in-memory ledger
+    (test_phase2_guarantee.py).
+
+    Returns:
+        The life's record: its ledger, criteria, trace, topology, the model's
+        health and words, what it perceived, lifespans and sizes.
+    """
+    S.set_ledger(S.ProofLedger(None))  # each run: its own in-memory ledger
     with quiet():
-        llm = (NullIntermediary(shape or [], seed) if channels == "null"
-               else ArmIntermediary(llm_active, channels, model=model, backend=backend))
+        llm = (
+            NullIntermediary(shape or [], seed)
+            if channels == "null"
+            else ArmIntermediary(llm_active, channels, model=model, backend=backend)
+        )
         ss = S.new_session(llm=llm)
     field, prof = ss.field, PROFILES[profile]
     life, genealogy = LifeCriteria(S), field_topology.Genealogy()
-    trace, topology, heads, errors, lifespans = [], [], [], [], []
-    perceived, born_at = Counter(), dict.fromkeys(field.constructs, 0)
-    born_names, crystals = deque(maxlen=SAMPLE_NAMES), deque(maxlen=SAMPLE_CRYSTALS)
-    translations, crystal_labels = Translations(), []   # every label a model gave; the crystals' [cycle, key, label]
+    trace: list[Record] = []
+    topology: list[Record] = []
+    heads: list[str] = []
+    errors: list[Record] = []
+    seen = _Observed(field)
+    translations = Translations()  # every label a model gave
     if llm.available:
         translations.attach(llm)
-    closures, aborted, t0 = 0, None, time.perf_counter()
+    aborted, t0 = None, time.perf_counter()
 
     for cycle in range(cycles):
         apparents_before, alive_before = field.apparents_total, set(field.constructs)
         translations.cycle = cycle
         try:
             with quiet():
-                stream = (S.synthetic_percepts(cycle, seed, prof["include_hour"])
-                          if percepts == "synthetic" else None)
+                stream = (
+                    S.synthetic_percepts(cycle, seed, prof["include_hour"])
+                    if percepts == "synthetic"
+                    else None
+                )
                 t, model_t = time.perf_counter(), llm.health.model_seconds
                 r = S.run_cycle(ss, cycle, percepts=stream, **prof)
                 field_seconds = time.perf_counter() - t - (llm.health.model_seconds - model_t)
-        except Exception:                                                   # noqa: BLE001
+        except Exception:  # noqa: BLE001 — the report keeps the traceback and the life so far
             errors.append({"cycle": cycle, "traceback": traceback.format_exc()[-900:]})
             break
-        perceived.update(e["tgt"] for e in r["percepts"])
-
-        alive = set(field.constructs)
-        died, new = alive_before - alive, alive - alive_before
-        lifespans += [cycle - born_at.pop(n) for n in died if n in born_at]
-        born_at.update(dict.fromkeys(new, cycle))
-        born_names.extend(sorted(new))
-        formed = field.apparents_since(apparents_before)
-        crystals.extend(formed)
-        crystal_labels.extend([cycle, n, field.constructs[n].label] for n in formed
-                              if n in field.constructs and field.constructs[n].label)
-        closures += r["closures"]
+        died, new = seen.after_cycle(field, cycle, r, alive_before, apparents_before)
 
         m = cycle_metrics(ss)
-        m.update({"cycle": cycle, "born": len(new), "died": len(died), "closures": r["closures"],
-                  "llm_calls_this_cycle": r["llm_used"], "narrated": bool(r["narration"]),
-                  "sombunal_question": bool(r["question"]),
-                  "sombunal_approach": bool(r.get("approach")),
-                  "new_apparents": field.apparents_total - apparents_before})
+        m.update(
+            {
+                "cycle": cycle,
+                "born": len(new),
+                "died": len(died),
+                "closures": r["closures"],
+                "llm_calls_this_cycle": r["llm_used"],
+                "narrated": bool(r["narration"]),
+                "sombunal_question": bool(r["question"]),
+                "sombunal_approach": bool(r.get("approach")),
+                "new_apparents": field.apparents_total - apparents_before,
+            }
+        )
         trace.append(m)
-        heads.append(S.get_ledger().head[:16])       # where two runs part, if they do
+        heads.append(S.get_ledger().head[:16])  # where two runs part, if they do
         life.after_cycle(ss, cycle, field_seconds)
         genealogy.update(ss.concordancy, cycle, field)
-        if cycle % (S.BREATH_PERIOD // 2) == 0:       # every half base breath (the field's own breath varies)
-            topology.append(field_topology.field_topology(
-                field, cycle=cycle, zero_points=ZERO_POINTS, genealogy=genealogy))
+        if cycle % (S.BREATH_PERIOD // 2) == 0:  # every half base breath (the field's own breath varies)
+            topology.append(
+                field_topology.field_topology(
+                    field, cycle=cycle, zero_points=ZERO_POINTS, genealogy=genealogy
+                )
+            )
 
         if cycle % progress_every(cycles) == 0:
-            log(f"    cycle {cycle:4}  constructs {m['constructs']:4}  "
+            log(
+                f"    cycle {cycle:4}  constructs {m['constructs']:4}  "
                 f"apparents {m['apparents']:4}  conflicts {m['conflicts']:3}  "
-                f"BOTH {m['both_frac']:.3f}  calls {llm.health.calls}")
-        if llm.health.tripped and channels != "null":      # the null's empty answers are the model's own
+                f"BOTH {m['both_frac']:.3f}  calls {llm.health.calls}"
+            )
+        if llm.health.tripped and channels != "null":  # the null's empty answers are the model's own
             aborted = f"cycle {cycle}: {llm.health.reason}"
             log(f"    MODEL HEALTH — {aborted}")
             break
@@ -399,40 +526,52 @@ def run_arm(seed, cycles, llm_active, log, model=None, backend=None, profile="st
         "seconds": round(time.perf_counter() - t0, 1),
         "llm": {"available": llm.available, "model": llm.model, "health": llm.health.report()},
         "answer_shape": llm.shape,
-        "percept_catalog": {"distinct_targets": len(perceived),
-                            "counts": dict(perceived.most_common(SAMPLE_TAIL))},
-        "lifespans": {"n": len(lifespans),
-                      "median": statistics.median(lifespans) if lifespans else None,
-                      "mean": round(statistics.mean(lifespans), 2) if lifespans else None,
-                      "max": max(lifespans, default=None)},
-        "total_closures": closures,
-        "sample_born_names": list(born_names),
-        "labels": translations.entries,             # all of them, as [cycle, kind, of, label, answer]
-        "crystal_labels": crystal_labels,           # the labels of the constructs that crystallized
-        "apparents_named": list(crystals),
+        "percept_catalog": {
+            "distinct_targets": len(seen.perceived),
+            "counts": dict(seen.perceived.most_common(SAMPLE_TAIL)),
+        },
+        "lifespans": {
+            "n": len(seen.lifespans),
+            "median": statistics.median(seen.lifespans) if seen.lifespans else None,
+            "mean": round(statistics.mean(seen.lifespans), 2) if seen.lifespans else None,
+            "max": max(seen.lifespans, default=None),
+        },
+        "total_closures": seen.closures,
+        "sample_born_names": list(seen.born_names),
+        "labels": translations.entries,  # all of them, as [cycle, kind, of, label, answer]
+        "crystal_labels": seen.crystal_labels,  # the labels of the constructs that crystallized
+        "apparents_named": list(seen.crystals),
         "pool_telemetry_tail": list(ss.concordancy.pool_telemetry)[-SAMPLE_TAIL:],
-        "final_sizes": {"constructs": len(field.constructs),
-                        "edges": len(field.edges),
-                        "apparent_log": field.apparents_total,
-                        "terminations_total": field.terminations_total,
-                        "ledger_proofs": S.get_ledger().count},
+        "final_sizes": {
+            "constructs": len(field.constructs),
+            "edges": len(field.edges),
+            "apparent_log": field.apparents_total,
+            "terminations_total": field.terminations_total,
+            "ledger_proofs": S.get_ledger().count,
+        },
     }
 
 
-def summarize(runs):
-    """One arm: the mean final state, and per run the criteria and the model's health."""
+def summarize(runs: "list[Record]") -> "Record":
+    """Summarize one arm.
+
+    Returns:
+        The mean final state, and per run the criteria and the model's health;
+        {"error": ...} if no run completed a cycle.
+    """
     traces = [r["trace"] for r in runs if r["trace"]]
     if not traces:
         return {"error": "no cycles completed"}
     n = min(map(len, traces))
 
-    def final(key, digits):
-        return round(statistics.mean(t[n - 1][key] for t in traces), digits)
+    def final(key: str, digits: int) -> float:
+        mean: float = statistics.mean(t[n - 1][key] for t in traces)  # an int stays one, as reported so far
+        return round(mean, digits)
 
-    def per_run(key):
+    def per_run(key: str) -> list[Any]:
         return [r["criteria"][key] for r in runs]
 
-    def model(key):
+    def model(key: str) -> int:
         return sum(r["llm"]["health"][key] for r in runs)
 
     medians = [r["lifespans"]["median"] for r in runs if r["lifespans"]["median"] is not None]
@@ -446,8 +585,9 @@ def summarize(runs):
         "final_terminations": final("terminations", 1),
         "final_reincarnations": final("reincarnations", 1),
         "total_closures": round(statistics.mean(r["total_closures"] for r in runs), 1),
-        "distinct_percepts": round(statistics.mean(r["percept_catalog"]["distinct_targets"]
-                                                   for r in runs), 1),
+        "distinct_percepts": round(
+            statistics.mean(r["percept_catalog"]["distinct_targets"] for r in runs), 1
+        ),
         "median_lifespan": round(statistics.mean(medians or [0]), 2),
         "errors": sum(len(r["errors"]) for r in runs),
         "criteria_pass": [r["criteria_pass"] for r in runs],
@@ -463,13 +603,19 @@ def summarize(runs):
     }
 
 
-def compare_runs(a, b):
-    """Two runs of the same stream with the model: did they seal the same ledger?
-    If not, the first cycle whose ledger head differs, and an example of answers
-    that differ when one is among the recorded samples (the first of each kind)."""
+def compare_runs(a: "Record", b: "Record") -> "Record":
+    """Compare two runs of the same stream with the model: did they seal the same ledger?
+
+    Returns:
+        Whether they did, both heads, the first cycle whose ledger head differs
+        (None if none does), and an example of answers that differ when one is
+        among the recorded samples (the first of each kind).
+    """
     ha, hb = a["ledger_head_by_cycle"], b["ledger_head_by_cycle"]
-    parted = next((i for i, (x, y) in enumerate(zip(ha, hb, strict=False)) if x != y),
-                  None if len(ha) == len(hb) else min(len(ha), len(hb)))
+    parted = next(
+        (i for i, (x, y) in enumerate(zip(ha, hb, strict=False)) if x != y),
+        None if len(ha) == len(hb) else min(len(ha), len(hb)),
+    )
     example = None
     sa, sb = a["llm"]["health"]["samples"], b["llm"]["health"]["samples"]
     for kind in sorted(set(sa) | set(sb)):
@@ -477,69 +623,144 @@ def compare_runs(a, b):
         i = next((i for i, (x, y) in enumerate(zip(xs, ys, strict=False)) if x != y), None)
         if i is not None and (example is None or i < example["index"]):
             example = {"kind": kind, "index": i, "first": xs[i], "second": ys[i]}
-    return {"same": a["ledger_head"] == b["ledger_head"],
-            "ledger_heads": [a["ledger_head"], b["ledger_head"]],
-            "diverged_at_cycle": parted,
-            "example_different_answers": example}
+    return {
+        "same": a["ledger_head"] == b["ledger_head"],
+        "ledger_heads": [a["ledger_head"], b["ledger_head"]],
+        "diverged_at_cycle": parted,
+        "example_different_answers": example,
+    }
 
 
 class Console:
     """Prints each line and keeps it: the report carries its own console."""
 
-    def __init__(self):
-        self.lines = []
+    def __init__(self) -> None:
+        """Keep no line yet."""
+        self.lines: list[str] = []
 
-    def __call__(self, msg=""):
+    def __call__(self, msg: str = "") -> None:
+        """Print `msg` and keep it."""
         print(msg)
         self.lines.append(msg)
 
 
-def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description="SIRISYS instrumented runs (see the docstring "
-                                             "at the top of this file).")
-    ap.add_argument("--cycles", type=int, default=1000,
-                    help="cycles per run (the criteria need at least 1000; default 1000)")
-    ap.add_argument("--seeds", type=int, default=3,
-                    help="how many synthetic percept streams (default 3)")
-    ap.add_argument("--first-seed", type=int, default=0,
-                    help="the first stream (default 0): --first-seed 3 --seeds 5 runs streams 3 to 7, "
-                         "a confirmation batch on streams the experiment did not use")
-    ap.add_argument("--backend", choices=S.LLMIntermediary.BACKENDS, default=None,
-                    help="model backend (default: SIRISYS_LLM_BACKEND, else anthropic)")
-    ap.add_argument("--model", default=None,
-                    help="model name (default: SIRISYS_LLM_MODEL, else the backend's own; "
-                         "with Ollama, the first installed model)")
-    ap.add_argument("--profile", choices=sorted(PROFILES), default="standard",
-                    help="'minimal': no narration and no time-of-day percept")
-    ap.add_argument("--percepts", choices=["synthetic", "live"], default="synthetic",
-                    help="synthetic: one reproducible stream per seed; live: this machine")
-    ap.add_argument("--skip-questions-arm", action="store_true",
-                    help="skip the arm in which the model only asks the Sombunal questions")
-    ap.add_argument("--skip-null-arm", action="store_true",
-                    help="skip the semantic null (the model's answer shape without meaning)")
+def _positive(value: str) -> int:
+    """Read a command-line integer of at least 1.
+
+    Returns:
+        The integer.
+
+    Raises:
+        argparse.ArgumentTypeError: it is not one.
+    """
+    try:
+        n = int(value)
+    except ValueError:
+        n = 0
+    if n < 1:
+        msg = f"an integer of at least 1, not {value!r}"
+        raise argparse.ArgumentTypeError(msg)
+    return n
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Read the command line (see the docstring at the top of this file).
+
+    Returns:
+        The arguments.
+    """
+    ap = argparse.ArgumentParser(
+        description="SIRISYS instrumented runs (see the docstring at the top of this file)."
+    )
+    ap.add_argument(
+        "--cycles",
+        type=_positive,
+        default=1000,
+        help="cycles per run (the criteria need at least 1000; default 1000)",
+    )
+    ap.add_argument(
+        "--seeds", type=_positive, default=3, help="how many synthetic percept streams (default 3)"
+    )
+    ap.add_argument(
+        "--first-seed",
+        type=int,
+        default=0,
+        help="the first stream (default 0): --first-seed 3 --seeds 5 runs streams 3 to 7, "
+        "a confirmation batch on streams the experiment did not use",
+    )
+    ap.add_argument(
+        "--backend",
+        choices=S.LLMIntermediary.BACKENDS,
+        default=None,
+        help="model backend (default: SIRISYS_LLM_BACKEND, else anthropic)",
+    )
+    ap.add_argument(
+        "--model",
+        default=None,
+        help="model name (default: SIRISYS_LLM_MODEL, else the backend's own; "
+        "with Ollama, the first installed model)",
+    )
+    ap.add_argument(
+        "--profile",
+        choices=sorted(PROFILES),
+        default="standard",
+        help="'minimal': no narration and no time-of-day percept",
+    )
+    ap.add_argument(
+        "--percepts",
+        choices=["synthetic", "live"],
+        default="synthetic",
+        help="synthetic: one reproducible stream per seed; live: this machine",
+    )
+    ap.add_argument(
+        "--skip-questions-arm",
+        action="store_true",
+        help="skip the arm in which the model only asks the Sombunal questions",
+    )
+    ap.add_argument(
+        "--skip-null-arm",
+        action="store_true",
+        help="skip the semantic null (the model's answer shape without meaning)",
+    )
     ap.add_argument("--skip-degraded", action="store_true", help="skip the control arm")
-    ap.add_argument("--determinism", action="store_true",
-                    help="run the model arm on stream 0 twice and report whether both runs "
-                         "sealed the same ledger (writes sirisys_determinism.json)")
+    ap.add_argument(
+        "--determinism",
+        action="store_true",
+        help="run the model arm on stream 0 twice and report whether both runs "
+        "sealed the same ledger (writes sirisys_determinism.json)",
+    )
     args = ap.parse_args(argv)
     if args.determinism and args.percepts == "live":
         ap.error("--determinism needs the synthetic percepts: live percepts differ on every run")
     return args
 
 
-def plan(args, model_on):
-    """The arms to run, in order, and the percept streams each one runs."""
+def plan(args: argparse.Namespace, model_on: bool) -> tuple[list[str], list[int]]:
+    """Choose the arms to run, in order, and the percept streams each one runs.
+
+    Returns:
+        (arms, streams).
+    """
     if args.determinism:
         return ["llm"], [0, 0]
-    arms = (["llm"] if model_on else []) \
-        + (["llm_questions"] if model_on and not args.skip_questions_arm else []) \
-        + (["llm_null"] if model_on and not args.skip_null_arm else []) \
+    arms = (
+        (["llm"] if model_on else [])
+        + (["llm_questions"] if model_on and not args.skip_questions_arm else [])
+        + (["llm_null"] if model_on and not args.skip_null_arm else [])
         + ([] if args.skip_degraded else ["degraded"])
+    )
     return arms, list(range(args.first_seed, args.first_seed + args.seeds))
 
 
-def print_header(args, checks, digest, intermediary, log, machine):
-    """The framework that runs and its checks; exits (code 1) when a check fails."""
+def print_header(
+    args: argparse.Namespace,
+    checks: dict[str, bool],
+    digest: str,
+    intermediary: "S.LLMIntermediary",
+    log: Log,
+    machine: "Record",
+) -> None:
+    """Print the framework that runs and its checks; exit (code 1) when a check fails."""
     log("=" * 70)
     log("SIRISYS — instrumented report run")
     log("=" * 70)
@@ -548,7 +769,7 @@ def print_header(args, checks, digest, intermediary, log, machine):
     if not all(checks.values()):
         log("\n  The framework lacks a mechanism this report measures. Stopping.")
         sys.exit(1)
-    log(f"  framework file     : {S.__sirisys_file__}  (v{S.__sirisys_version__})")
+    log(f"  framework file     : {FRAMEWORK.file}  (v{FRAMEWORK.version})")
     log(f"  file sha256[:16]   : {digest}")
     log(f"  machine            : {describe_machine(machine)}")
     log(f"  model active       : {intermediary.available}")
@@ -560,9 +781,16 @@ def print_header(args, checks, digest, intermediary, log, machine):
     log(f"  both_floor {BOTH_FLOOR}  min_references {MIN_REFERENCES}  quantum {EXCHANGE_QUANTUM}")
 
 
-def check_model(args, intermediary, streams, log):
+def check_model(
+    args: argparse.Namespace, intermediary: "S.LLMIntermediary", streams: list[int], log: Log
+) -> "Record | None":
     """With a model, prove it answers before anything runs; without one, say why.
-    Exits (code 3) when a model was asked for, or is needed, and does not answer."""
+
+    Exits (code 3) when a model was asked for, or is needed, and does not answer.
+
+    Returns:
+        The probe (ModelHealth.probe); None without a model.
+    """
     if intermediary.available:
         # at most MAX calls per cycle in the full arm (names, without memory; with the
         # standard profile one of them narrates, with a thread), plus the question
@@ -571,27 +799,29 @@ def check_model(args, intermediary, streams, log):
         every = S.SOMBUNAL_APPROACH_EVERY
         questions = 1 / every + (0 if args.determinism or args.skip_questions_arm else 1 / every)
         narrating = 1 if PROFILES[args.profile]["narrate"] else 0
-        probe = ModelHealth.probe(intermediary, cycles=args.cycles * len(streams),
-                                  calls_per_cycle=S.MAX_LLM_CALLS_PER_CYCLE - narrating,
-                                  thread_calls_per_cycle=questions + narrating)
+        probe = ModelHealth.probe(
+            intermediary,
+            cycles=args.cycles * len(streams),
+            calls_per_cycle=S.MAX_LLM_CALLS_PER_CYCLE - narrating,
+            thread_calls_per_cycle=questions + narrating,
+        )
         if not probe["ok"]:
-            log()
-            log(f"  STOP: the model does not answer properly — {probe['reason']}.")
-            log(f"  Answers received: {probe.get('answers')}")
-            log("  Nothing was run. Fix the model (ollama list; try a general-purpose")
-            log("  model with --model) and run again.")
-            sys.exit(3)
-        log(f"  model probe        : ok · {probe['call_s']} s per name (without memory); "
+            _stop_on_model(probe, log)
+        log(
+            f"  model probe        : ok · {probe['call_s']} s per name (without memory); "
             f"{probe.get('call_full_context_s', probe['call_s'])} s per question with a run's thread "
-            f"(first call, with loading: {probe['load_s']} s)")
-        log(f"  model time, at most: ~{probe['estimated_model_hours_max']} h "
-            f"for the model runs ({args.cycles} cycles x {len(streams)} streams)")
+            f"(first call, with loading: {probe['load_s']} s)"
+        )
+        log(
+            f"  model time, at most: ~{probe['estimated_model_hours_max']} h "
+            f"for the model runs ({args.cycles} cycles x {len(streams)} streams)"
+        )
         if probe.get("model"):
             log(f"  model identity     : {probe['model']}")
         log(f"  sample names       : {' | '.join(a[:40] for a in probe['answers'])}")
         return probe
 
-    explicit = args.backend in ("ollama", "anthropic")
+    explicit = args.backend in {"ollama", "anthropic"}
     log()
     if explicit:
         log(f"  STOP: --backend {args.backend} was asked for, but the model is not available.")
@@ -615,18 +845,45 @@ def check_model(args, intermediary, streams, log):
     return None
 
 
-def run_plan(args, arms, streams, log):
-    """Every arm on every stream; stops at the first run whose model stopped answering.
-    Returns the arms and the reason for stopping, if any."""
-    out, shapes = {}, {}
+def _stop_on_model(probe: "Record", log: Log) -> NoReturn:
+    """Say why the model does not answer properly, and exit (code 3) before anything runs."""
+    log()
+    log(f"  STOP: the model does not answer properly — {probe['reason']}.")
+    log(f"  Answers received: {probe.get('answers')}")
+    log("  Nothing was run. Fix the model (ollama list; try a general-purpose")
+    log("  model with --model) and run again.")
+    sys.exit(3)
+
+
+def run_plan(
+    args: argparse.Namespace, arms: list[str], streams: list[int], log: Log
+) -> "tuple[dict[str, Record], str | None]":
+    """Run every arm on every stream; stop at the first run whose model stopped answering.
+
+    Returns:
+        The arms (their runs and summary), and the reason for stopping, if any.
+    """
+    out: dict[str, Record] = {}
+    shapes: dict[int, list[tuple[str, int]]] = {}
     for name in arms:
         title, active, channels = ARMS[name]
         log(f"\n  --- arm: {title}{', stream 0 twice' if args.determinism else ''} ---")
-        runs = []
+        runs: list[Record] = []
         for seed in streams:
-            runs.append(run_arm(seed, args.cycles, active, log, model=args.model,
-                                backend=args.backend, profile=args.profile,
-                                percepts=args.percepts, channels=channels, shape=shapes.get(seed)))
+            runs.append(
+                run_arm(
+                    seed,
+                    args.cycles,
+                    active,
+                    log,
+                    model=args.model,
+                    backend=args.backend,
+                    profile=args.profile,
+                    percepts=args.percepts,
+                    channels=channels,
+                    shape=shapes.get(seed),
+                )
+            )
             if name == "llm":
                 shapes[seed] = runs[-1]["answer_shape"]
             if runs[-1]["aborted"]:
@@ -636,45 +893,62 @@ def run_plan(args, arms, streams, log):
     return out, None
 
 
-def same_ledger(arms):
-    """Whether every arm sealed the same ledger on every stream: what v13.5
-    promises (a model labels and words, and never reaches the dynamics).
-    None when there is a single arm."""
+def same_ledger(arms: "dict[str, Record]") -> bool | None:
+    """Return whether every arm sealed the same ledger on every stream; None with a single arm.
+
+    It is what v13.5 promises: a model labels and words, and never reaches the dynamics.
+    """
     runs = [a["runs"] for a in arms.values() if a.get("runs")]
-    if len(runs) < 2:
+    if len(runs) < 2:  # noqa: PLR2004 — a comparison needs two arms
         return None
     n = min(map(len, runs))
     return all(len({r[i]["ledger_head"] for r in runs}) == 1 for i in range(n))
 
 
-def print_summary(report, log):
-    def verdict(v):
-        return "PASS" if v else "FAIL" if v is False else "n/a"
+def _verdict(v: bool | None) -> str:
+    """Return a criteria verdict as the summary prints it."""
+    return "PASS" if v else "FAIL" if v is False else "n/a"
 
+
+def _print_arm(name: str, arm: "Record", log: Log) -> None:
+    """Print one arm of the summary: its final state, criteria, model calls and ledger heads."""
+    s = arm["summary"]
+    if "error" in s:
+        log(f"  {name:9} {s['error']}")
+        return
+    log(
+        f"  {name:9} constructs {s['final_constructs']:7}  apparents {s['final_apparents']:6}  "
+        f"conflicts {s['final_conflicts']:5}  BOTH {s['final_both_frac']:.3f}"
+    )
+    log(
+        f"  {'':9} criteria {[_verdict(v) for v in s['criteria_pass']]}  "
+        f"durable/1000 {s['durable_per_1000']}  flicker {s['flicker_share']}"
+    )
+    log(
+        f"  {'':9} model calls {s['model_calls']}  failures {s['model_failures']}  "
+        f"empty {s['model_empty']}  errors {s['errors']}"
+    )
+    log(f"  {'':9} ledger heads {[r['ledger_head'][:16] for r in arm['runs']]}")
+    if name == "llm":  # the model's own answers, to judge (Rule 0.4)
+        samples = arm["runs"][0]["llm"]["health"]["samples"]
+        for kind in ("name", "conflict"):
+            if samples.get(kind):
+                log(f"  {'':9} {kind + 's':9} {' | '.join(a[:40] for a in samples[kind][:3])}")
+
+
+def print_summary(report: "Record", log: Log) -> None:
+    """Print the summary: each arm, whether they sealed one ledger, the determinism, and why it stopped."""
     log("\n" + "=" * 70)
     for name, arm in report["arms"].items():
-        s = arm["summary"]
-        if "error" in s:
-            log(f"  {name:9} {s['error']}")
-            continue
-        log(f"  {name:9} constructs {s['final_constructs']:7}  apparents {s['final_apparents']:6}  "
-            f"conflicts {s['final_conflicts']:5}  BOTH {s['final_both_frac']:.3f}")
-        log(f"  {'':9} criteria {[verdict(v) for v in s['criteria_pass']]}  "
-            f"durable/1000 {s['durable_per_1000']}  flicker {s['flicker_share']}")
-        log(f"  {'':9} model calls {s['model_calls']}  failures {s['model_failures']}  "
-            f"empty {s['model_empty']}  errors {s['errors']}")
-        log(f"  {'':9} ledger heads {[r['ledger_head'][:16] for r in arm['runs']]}")
-        if name == "llm":                           # the model's own answers, to judge (Rule 0.4)
-            samples = arm["runs"][0]["llm"]["health"]["samples"]
-            for kind in ("name", "conflict"):
-                if samples.get(kind):
-                    log(f"  {'':9} {kind + 's':9} {' | '.join(a[:40] for a in samples[kind][:3])}")
+        _print_arm(name, arm, log)
 
     same = report.get("same_ledger")
     if same is not None:
         log()
-        log(f"  same ledger in every arm: {'YES' if same else 'NO'}"
-            + ("" if same else " — the model reached the dynamics (from v13.5 it must not)"))
+        log(
+            f"  same ledger in every arm: {'YES' if same else 'NO'}"
+            + ("" if same else " — the model reached the dynamics (from v13.5 it must not)")
+        )
 
     d = report.get("determinism")
     if d:
@@ -692,7 +966,8 @@ def print_summary(report, log):
         log("  The report is partial. Check Ollama and the model, then run again.")
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
+    """Run what the command line asks for and write the report (see EXIT CODES at the top)."""
     args = parse_args(argv)
     log = Console()
     checks, digest = integrity_checks()
@@ -706,10 +981,10 @@ def main(argv=None):
         sys.exit(2)
     probe = check_model(args, intermediary, streams, log)
 
-    report = {
+    report: Record = {
         "config": {
-            "framework": FRAMEWORK.name,
-            "framework_version": S.__sirisys_version__,
+            "framework": FRAMEWORK.file,
+            "framework_version": FRAMEWORK.version,
             "framework_sha256_16": digest,
             "integrity_checks": checks,
             "both_floor": BOTH_FLOOR,
