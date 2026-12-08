@@ -37,7 +37,7 @@ Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busc
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | Las pruebas |
 | `sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
 | `requirements.txt` | Dependencias de Python |
-| `pyproject.toml` | La configuración de las herramientas de calidad del código: el framework está formateado con `ruff format`, pasa todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo, y está tipado de forma estricta para dos comprobadores (`mypy` y `pyright`) |
+| `pyproject.toml` | La configuración de las herramientas de calidad del código: todos los archivos de Python están formateados con `ruff format` y pasan todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo (las pruebas, dos más); `mypy` los tipa todos de forma estricta, y `pyright` el framework y las herramientas de forma estricta y las pruebas en su modo estándar |
 | `README.md`, `ES_README.md` | La portada (inglés, español) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
@@ -323,8 +323,8 @@ Ejecútalas desde la carpeta del proyecto. Ninguna usa modelo salvo que se pida.
 
 | Orden | Qué mide | Resultado |
 |---|---|---|
-| `measure_phase3.py [ciclos] [archivo del framework]` | Los criterios en los flujos sintéticos 0, 1 y 2 (5000 ciclos cada uno por defecto) | `phase3_measurements.json`, y PASS o FAIL por flujo en pantalla |
-| `soak.py [ciclos] [flujo]` | Una vida larga con perceptos sintéticos (50 000 ciclos y flujo 0 por defecto): memoria, coste, no repetición, cristalización duradera | JSON por la salida estándar |
+| `measure_phase3.py [ciclos] [archivo del framework]` | Los criterios en los flujos sintéticos 0, 1 y 2 (5000 ciclos cada uno por defecto) | `phase3_measurements.json`, y PASS, FAIL o n/a (por debajo de 1000 ciclos no se juzga) por flujo en pantalla |
+| `soak.py [ciclos] [flujo]` | Una vida larga con perceptos sintéticos (50 000 ciclos y flujo 0 por defecto): memoria, coste, no repetición, cristalización duradera; una medida para la que la vida es demasiado corta queda en null | JSON por la salida estándar |
 | `live_c2.py [ciclos] [none\|ollama\|anthropic] [standard\|minimal] [--replay ARCHIVO]` | Los perceptos reales de la máquina durante una vida larga (3000 ciclos, sin modelo y perfil standard por defecto); con `--replay`, los perceptos que grabó una ejecución anterior | JSON por la salida estándar; los mensajes para quien la ejecuta, en la terminal |
 
 ```bash
@@ -335,7 +335,7 @@ python3 live_c2.py 3000 ollama minimal > live_ollama.json   # perceptos reales, 
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # los mismos perceptos, sin modelo
 ```
 
-`live_c2.py` registra los criterios y su veredicto, la topología, lo que percibió el campo (recuentos por cada 1000 ciclos y la secuencia completa, una entrada por ciclo) y las preguntas al Sombunal que formuló el modelo; con modelo, también todas las etiquetas que dio (`labels`) y las de los constructos que cristalizaron (`crystal_labels`). Con modelo, lo prueba y lo vigila como `run_report.py`; si el modelo falla, se detiene con código de salida 3, y el JSON se escribe igualmente, marcado como `aborted`. Registra también el archivo del framework y su sha256[:16], la máquina en la que corrió (como `run_report.py`) y cuándo. Los perceptos reales leen la máquina a través de `psutil`; sin él la máquina no se puede percibir, así que `live_c2.py` no arranca (código de salida 2). No uses la máquina durante una ejecución cuyos resultados vayas a comparar.
+`live_c2.py` registra los criterios y su veredicto, la topología, lo que percibió el campo (recuentos por cada 1000 ciclos y la secuencia completa, una entrada por ciclo) y las preguntas al Sombunal que formuló el modelo; con modelo, también todas las etiquetas que dio (`labels`) y las de los constructos que cristalizaron (`crystal_labels`). Con modelo, lo prueba y lo vigila como `run_report.py`; si el modelo falla, se detiene con código de salida 3, y el JSON se escribe igualmente, marcado como `aborted`. Registra también el archivo del framework y su sha256[:16], la máquina en la que corrió (como `run_report.py`) y cuándo. Los perceptos reales leen la máquina a través de `psutil`; sin él la máquina no se puede percibir, así que `live_c2.py` no arranca (código de salida 2), como tampoco con argumentos que no entiende o con un archivo de repetición que falta o no guarda ningún ciclo. Las demás herramientas se paran igual, con su modo de uso, ante argumentos que no entienden. No uses la máquina durante una ejecución cuyos resultados vayas a comparar.
 
 **Repetición.** `--replay ARCHIVO` da al campo, ciclo a ciclo, los perceptos que grabó otra vida, con toda su precisión, en lugar de leer la máquina; no necesita `psutil`. ARCHIVO es un informe de `live_c2.py` o el `percepts.jsonl` de una carpeta de ejecución del modo experimento (la cabeza del ledger con la que comparar sale del `state.json` de al lado). Sin modelo, una vida repetida sella el mismo ledger que la vida que repite (`ledger_head`, que toda ejecución registra), y lo dice cuando la repite entera. Con modelo, una vida con el modelo obtiene un control por pares: los mismos perceptos reales, sin el modelo.
 
@@ -367,7 +367,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 | Prueba | Qué protege |
 |---|---|
 | `test_sirisys.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede (al cambiar de era, ni tras un registro más antiguo que su ledger), un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
-| `test_phase1.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` y `live_c2.py`, y los nombres y constantes que las vistas comparten con el framework |
+| `test_phase1.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` (cada una de sus comprobaciones de integridad frente a un mutante), `live_c2.py`, `soak.py` y `measure_phase3.py`, y los nombres, constantes y funciones que las vistas comparten con el framework y entre sí |
 | `test_phase2_guarantee.py` | Medir nunca cambia lo medido, con modelo y sin él; la profundidad genealógica |
 | `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación y justo después, uso del disco |
 | `test_ontology.py` | Lo que el campo debe ser, ciclo a ciclo (abajo) |

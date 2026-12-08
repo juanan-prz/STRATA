@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIRISYS — Inspector</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5.5' fill='none' stroke='%234af0c4' stroke-width='2'/%3E%3C/svg%3E">
 <!--
   The inspector of a saved instance: open the state.json of an experiment run
   (sirisys_runs/<run>/state.json) or of any other instance, and examine it
@@ -972,9 +973,9 @@ function relax(view, steps) {
         b.vx += fx; b.vy += fy;
       }
     }
-    for (const [p, ring] of arr) {
+    for (const [p, radius] of arr) {
       const r = Math.hypot(p.x, p.y) + 0.01;
-      const pull = ring === null ? -0.002 * r : (ring - r) * 0.2;   // a gentle centre, or the ring
+      const pull = radius === null ? -0.002 * r : (radius - r) * 0.2;   // a gentle centre, or the ring
       p.vx += p.x / r * pull; p.vy += p.y / r * pull;
       p.vx *= 0.6; p.vy *= 0.6;
       p.x += p.vx; p.y += p.vy;
@@ -1592,9 +1593,9 @@ function renderInspector() {
   parts.push(el('h3', null, 'Proofs'),
     kv('in its life', `${c.proofs_total ?? proofs.length} · ${c.erode_total ?? 0} ERODE`, 'every proof it received, and how many were erosions'));
   if (proofs.length) {
-    const total = c.proofs_total ?? proofs.length;
-    parts.push(el('p', 'note', proofs.length < total
-      ? `the last ${proofs.length} of ${total}, newest first (this file keeps five; the ledger keeps them all):`
+    const lifetime = c.proofs_total ?? proofs.length;
+    parts.push(el('p', 'note', proofs.length < lifetime
+      ? `the last ${proofs.length} of ${lifetime}, newest first (this file keeps five; the ledger keeps them all):`
       : `newest first:`));
     for (const p of [...proofs].reverse()) {
       const entry = el('div', 'proof');
@@ -1611,7 +1612,7 @@ function renderInspector() {
   if (op) {
     // x :: y → z: the older operand on the left of the Tensin leads (TMC Law 6, p.35)
     const conflict = op.state === 'CONFLICT', g = el('div', 'genesis'), operand = (n, side) => {
-      const line = el('div'); line.append(el('span', 'side', side), nameRef(n)); return line;
+      const row = el('div'); row.append(el('span', 'side', side), nameRef(n)); return row;
     };
     g.append(operand(op.x, 'L'), el('div', 'op ' + (conflict ? 'conflict' : 'concordance'), conflict ? '⊗  conflict' : '::'),
              operand(op.y, 'R'), el('div', 'note', ['→ at cycle ' + op.cycle, op.depth != null && 'depth ' + op.depth,
@@ -1683,7 +1684,7 @@ async function openFiles(files) {
       const state = JSON.parse(await file.text());
       if (!(state && state.field && Array.isArray(state.field.constructs) && state.clock)) return { error: file.name };
       return { state, file: file.name, estimated: completeState(state) };
-    } catch (err) {
+    } catch {
       return { error: file.name };
     }
   }));
@@ -1887,8 +1888,8 @@ window.addEventListener('resize', () => { resizeCanvas(); requestDraw(); });
 // Each section of the left panel folds by its title. Which ones are folded is remembered in
 // this browser, as a convenience: without storage every section simply opens unfolded
 function foldableSections(key, onUnfold) {
-  let folded = [];
-  try { folded = JSON.parse(localStorage.getItem(key) || '[]'); } catch (err) { folded = []; }
+  const folded = new Set();          // the titles of the folded sections, in the order they were folded
+  try { JSON.parse(localStorage.getItem(key) || '[]').forEach(name => folded.add(name)); } catch { folded.clear(); }
   for (const section of document.querySelectorAll('.panel.left .panel-section')) {
     const title = section.firstElementChild;
     if (!title || title.tagName !== 'H3') continue;
@@ -1896,16 +1897,16 @@ function foldableSections(key, onUnfold) {
     button.type = 'button';
     button.append(...title.childNodes);
     title.append(button);
-    const show = open => {
+    const unfolded = open => {
       section.classList.toggle('folded', !open);
       button.setAttribute('aria-expanded', String(open));
     };
-    show(!folded.includes(name));
+    unfolded(!folded.has(name));
     button.onclick = () => {
       const open = section.classList.contains('folded');
-      show(open);
-      folded = open ? folded.filter(n => n !== name) : [...folded, name];
-      try { localStorage.setItem(key, JSON.stringify(folded)); } catch (err) { /* private mode */ }
+      unfolded(open);
+      if (open) folded.delete(name); else folded.add(name);
+      try { localStorage.setItem(key, JSON.stringify([...folded])); } catch { /* private mode */ }
       if (open && onUnfold) onUnfold();
     };
   }
@@ -1914,14 +1915,14 @@ function foldableSections(key, onUnfold) {
 // The legend folds to its title in the corner; this browser remembers it (a convenience)
 function foldableLegend(key) {
   const box = $('legend'), button = $('legend-toggle');
-  const show = open => { box.classList.toggle('folded', !open); button.setAttribute('aria-expanded', String(open)); };
+  const unfolded = open => { box.classList.toggle('folded', !open); button.setAttribute('aria-expanded', String(open)); };
   let open = true;
-  try { open = localStorage.getItem(key) !== 'folded'; } catch (err) { open = true; }
-  show(open);
+  try { open = localStorage.getItem(key) !== 'folded'; } catch { open = true; }
+  unfolded(open);
   button.onclick = () => {
     const unfold = box.classList.contains('folded');
-    show(unfold);
-    try { localStorage.setItem(key, unfold ? 'open' : 'folded'); } catch (err) { /* private mode */ }
+    unfolded(unfold);
+    try { localStorage.setItem(key, unfold ? 'open' : 'folded'); } catch { /* private mode */ }
     requestDraw();                // a view that follows the field refits to the space left free
   };
 }

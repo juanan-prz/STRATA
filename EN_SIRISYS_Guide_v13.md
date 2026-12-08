@@ -37,7 +37,7 @@ Keep every file in one folder, with no subfolders: each program finds the others
 | `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | The test suites |
 | `sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
 | `requirements.txt` | Python dependencies |
-| `pyproject.toml` | The code-quality tools' settings: the framework is formatted with `ruff format`, passes every `ruff check` rule but a few listed with their reasons, and is strictly typed for two checkers (`mypy` and `pyright`) |
+| `pyproject.toml` | The code-quality tools' settings: every Python file is formatted with `ruff format` and passes every `ruff check` rule but a few listed with their reasons (the suites, two more); `mypy` types all of them strictly, and `pyright` the framework and the tools strictly and the suites in its standard mode |
 | `README.md`, `ES_README.md` | The front page (English, Spanish) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
@@ -323,8 +323,8 @@ Run them from the project folder. None uses a model unless asked.
 
 | Command | What it measures | Output |
 |---|---|---|
-| `measure_phase3.py [cycles] [framework file]` | The criteria on synthetic streams 0, 1 and 2 (default 5,000 cycles each) | `phase3_measurements.json`, and PASS or FAIL per stream on screen |
-| `soak.py [cycles] [stream]` | One long life on synthetic percepts (default 50,000 cycles, stream 0): memory, cost, non-repetition, durable crystallization | JSON on standard output |
+| `measure_phase3.py [cycles] [framework file]` | The criteria on synthetic streams 0, 1 and 2 (default 5,000 cycles each) | `phase3_measurements.json`, and PASS, FAIL or n/a (under 1,000 cycles nothing is judged) per stream on screen |
+| `soak.py [cycles] [stream]` | One long life on synthetic percepts (default 50,000 cycles, stream 0): memory, cost, non-repetition, durable crystallization; a measure the life is too short for is null | JSON on standard output |
 | `live_c2.py [cycles] [none\|ollama\|anthropic] [standard\|minimal] [--replay FILE]` | The machine's real percepts over a long life (default 3,000 cycles, no model, standard profile); with `--replay`, the percepts a previous run recorded | JSON on standard output; messages for the person running it on the terminal |
 
 ```bash
@@ -335,7 +335,7 @@ python3 live_c2.py 3000 ollama minimal > live_ollama.json   # real percepts, the
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # the same percepts, no model
 ```
 
-`live_c2.py` records the criteria and their verdict, the topology, what the field perceived (counts per 1000 cycles and the whole sequence, one entry per cycle) and the Sombunal questions the model worded; with a model, also every label it gave (`labels`) and those of the constructs that crystallized (`crystal_labels`). With a model it probes and watches it as `run_report.py` does; when the model fails, it stops with exit code 3, the JSON still written and marked `aborted`. It also records the framework file and its sha256[:16], the machine it ran on (as `run_report.py` does) and when. Real percepts read the machine through `psutil`; without it the machine cannot be perceived, so `live_c2.py` does not start (exit code 2). Leave the machine idle during a run whose results you intend to compare.
+`live_c2.py` records the criteria and their verdict, the topology, what the field perceived (counts per 1000 cycles and the whole sequence, one entry per cycle) and the Sombunal questions the model worded; with a model, also every label it gave (`labels`) and those of the constructs that crystallized (`crystal_labels`). With a model it probes and watches it as `run_report.py` does; when the model fails, it stops with exit code 3, the JSON still written and marked `aborted`. It also records the framework file and its sha256[:16], the machine it ran on (as `run_report.py` does) and when. Real percepts read the machine through `psutil`; without it the machine cannot be perceived, so `live_c2.py` does not start (exit code 2), nor with arguments it does not understand or a replay file that is missing or holds no cycle. The other tools stop the same way, with their usage, on arguments they do not understand. Leave the machine idle during a run whose results you intend to compare.
 
 **Replay.** `--replay FILE` feeds the field, cycle by cycle, the percepts another life recorded, at full precision, instead of reading the machine; it needs no `psutil`. FILE is a `live_c2.py` report, or the `percepts.jsonl` of a run folder of the experiment mode (the ledger head to compare with comes from the `state.json` beside it). Without a model, a replayed life seals the same ledger as the life it replays (`ledger_head`, which every run records), and says so when it replays the whole of it. With it, a life with the model gets a paired control: the same real percepts, without the model.
 
@@ -367,7 +367,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 | Suite | What it guards |
 |---|---|
 | `test_sirisys.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back (across an era, and past a record older than its ledger), a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
-| `test_phase1.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` and `live_c2.py`, and the names and constants the views share with the framework |
+| `test_phase1.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` (each of its integrity checks against a mutant), `live_c2.py`, `soak.py` and `measure_phase3.py`, and the names, constants and functions the views share with the framework and with each other |
 | `test_phase2_guarantee.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
 | `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
 | `test_ontology.py` | What the field must be, cycle by cycle (below) |

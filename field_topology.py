@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 Juan A. Pérez-Gómez
 """Read-only field topology metrics. Pure Python, no external dependencies.
 
 Called once per half base breath (every BREATH_PERIOD/2 cycles) from run_report.py and
@@ -23,15 +25,27 @@ in play (open BOTH channels, constructs not yet Apparent) and what has landed.
 
 Does not mutate the field, seal proofs, or call the model.
 """
+
 from collections import defaultdict
+from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
 from itertools import combinations
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:  # the static checkers read the current framework; at run time the loader finds it
+    from Sirisys_Framework_v13_17 import ConcordancyField, ConcordancyOperator
 
 STATES = ("TRUE", "FALSE", "BOTH", "NEITHER")
-FOUNDATION = frozenset({"I::Am", "I::AmNot", "SYSTEM"})    # the anchors besides the Zero Points
+FOUNDATION = frozenset({"I::Am", "I::AmNot", "SYSTEM"})  # the anchors besides the Zero Points
+
+Metrics = dict[str, Any]
+Graph = dict[str, set[str]]
 
 
-def uncertainty_of_the_instant(field, zero_points=frozenset(), quantum=12.0):
-    """What is still in play at this instant, and what has landed. Read-only.
+def uncertainty_of_the_instant(
+    field: "ConcordancyField", zero_points: AbstractSet[str] = frozenset(), quantum: float = 12.0
+) -> Metrics:
+    """Read what is still in play at this instant, and what has landed.
 
     It follows the "Probabilistic Antennae" of Sirisys's public posts on X
     (Entry 902): to log the total uncertainty of a sum at a given instant, "the
@@ -56,9 +70,13 @@ def uncertainty_of_the_instant(field, zero_points=frozenset(), quantum=12.0):
     - i_am: the state I::Am holds.
 
     A reading, not a law: nothing here reaches the dynamics. The quantum is the
-    framework's TetralemmaEngine.EXCHANGE_QUANTUM."""
-    weight = defaultdict(float)
-    open_progress = []
+    framework's TetralemmaEngine.EXCHANGE_QUANTUM (test_phase1.py checks the default).
+
+    Returns:
+        open, in_flight, progress, landed, held (by state) and i_am, as above.
+    """
+    weight: defaultdict[str, float] = defaultdict(float)
+    open_progress: list[float] = []
     for e in field.edges:
         if e.src in zero_points or e.tgt in zero_points:
             continue
@@ -69,16 +87,27 @@ def uncertainty_of_the_instant(field, zero_points=frozenset(), quantum=12.0):
     names = [n for n in field.constructs if n not in zero_points and n not in FOUNDATION]
     landed = sum(1 for n in names if field.constructs[n].layer.name == "APPARENT")
     i_am = field.dominant_state("I::Am").name if "I::Am" in field.constructs else None
-    return {"open": len(open_progress),
-            "in_flight": round(sum(open_progress), 4),
-            "progress": round(sum(open_progress) / len(open_progress), 4) if open_progress else 0.0,
-            "landed": round(landed / len(names), 4) if names else 0.0,
-            "held": {st: round(weight[st] / total, 4) if total > 0 else 0.0 for st in STATES},
-            "i_am": i_am}
+    return {
+        "open": len(open_progress),
+        "in_flight": round(sum(open_progress), 4),
+        "progress": round(sum(open_progress) / len(open_progress), 4) if open_progress else 0.0,
+        "landed": round(landed / len(names), 4) if names else 0.0,
+        "held": {st: round(weight[st] / total, 4) if total > 0 else 0.0 for st in STATES},
+        "i_am": i_am,
+    }
 
 
-def field_topology(field, cycle=None, zero_points=None, genealogy=None):
+def field_topology(
+    field: "ConcordancyField",
+    cycle: int | None = None,
+    zero_points: AbstractSet[str] | None = None,
+    genealogy: "Genealogy | None" = None,
+) -> Metrics:
     """Compute read-only topology metrics of the field.
+
+    Does not modify field.constructs or field.edges. No networkx: pure Python,
+    for Mac compatibility. Every tie is broken by sorted(), so the result is the
+    same in every process.
 
     Args:
         field: the ConcordancyField (read-only access to constructs and edges)
@@ -87,175 +116,166 @@ def field_topology(field, cycle=None, zero_points=None, genealogy=None):
         genealogy: optional Genealogy kept up to date every cycle; adds the
             genealogical depth of the constructs by layer
 
-    Returns a dict of scalar metrics. Does not modify field.constructs or
-    field.edges. No networkx — pure Python for Mac compatibility.
-
-    All tie-breaking uses sorted() for deterministic results across processes.
+    Returns:
+        A dict of scalar metrics: components, cycles, reciprocity, clustering,
+        degree, the edges by state and by layer pair, the BOTH edges, the
+        conflict depth, the genealogy if given, the breath if `cycle` is given,
+        and the uncertainty of the instant.
     """
-    if zero_points is None:
-        zero_points = set()
-
+    zero_points = zero_points or set()
     edges = field.edges
-    E = len(edges)
+    n_edges = len(edges)
     all_nodes = set(field.constructs)
-    # Exclude Zero Points from component/clustering analysis
-    nodes = all_nodes - zero_points
-    V = len(nodes)
+    nodes = all_nodes - zero_points  # Zero Points stay out of the components and the clustering
 
-    # Adjacency (directed) — only among non-ZP nodes
-    adj = defaultdict(set)
-    radj = defaultdict(set)  # reverse adjacency for reciprocity
-    for e in edges:
-        adj[e.src].add(e.tgt)
-        radj[e.tgt].add(e.src)
-
-    # Degrees (all edges, including to/from ZPs)
-    out_deg = defaultdict(int)
-    in_deg = defaultdict(int)
+    # Degrees (all edges, including to/from ZPs); the highest, and between equals
+    # the last name in order (deterministic)
+    out_deg: defaultdict[str, int] = defaultdict(int)
+    in_deg: defaultdict[str, int] = defaultdict(int)
     for e in edges:
         out_deg[e.src] += 1
         in_deg[e.tgt] += 1
     total_deg = {n: in_deg.get(n, 0) + out_deg.get(n, 0) for n in nodes}
-
-    # The highest degree; between equals, the last name in order (deterministic)
     max_deg_node, max_deg = max(total_deg.items(), key=lambda x: (x[1], x[0]), default=("", 0))
-    max_deg_share = round(max_deg / max(2 * E, 1), 4)
 
-    # --- Weakly connected components (BFS on undirected view, no ZPs) ---
-    undir = defaultdict(set)
+    undirected = _undirected(field, nodes)
+    wccs = _weak_components(nodes, undirected)
+    # The largest; between equals, the one whose first name comes last (deterministic)
+    largest_wcc: set[str] = max(wccs, key=lambda c: (len(c), min(c))) if wccs else set()
+    # Strongly connected components with more than one node: directed cycles (recursion loops)
+    multi_scc = [c for c in _tarjan_iterative(nodes, _directed(field)) if len(c) > 1]
+    triangle_count, clustering = _triangles_and_clustering(nodes, undirected)
+
+    state_counts: defaultdict[str, int] = defaultdict(int)
+    layer_pairs: defaultdict[str, int] = defaultdict(int)
     for e in edges:
-        if e.src in nodes:
-            undir[e.src].add(e.tgt)
-        if e.tgt in nodes:
-            undir[e.tgt].add(e.src)
+        state_counts[e.state.name] += 1
+        src, tgt = field.constructs.get(e.src), field.constructs.get(e.tgt)
+        layer_pairs[f"{src.layer.name}->{tgt.layer.name}" if src and tgt else "UNKNOWN"] += 1
 
-    visited = set()
-    wccs = []
-    for start in sorted(nodes):  # deterministic order
+    both_total = sum(1 for e in edges if e.state.name == "BOTH")
+    both_in_largest = sum(
+        1 for e in edges if e.state.name == "BOTH" and e.src in largest_wcc and e.tgt in largest_wcc
+    )
+    conflict_hist = _conflict_depths(field, nodes)
+
+    result: Metrics = {
+        "constructs": len(all_nodes),
+        "edges": n_edges,
+        "nodes_excluding_zp": len(nodes),
+        "zero_points": len(zero_points & all_nodes),  # isolated by definition
+        "weak_components": len(wccs),
+        "largest_wcc_share": round(len(largest_wcc) / max(len(nodes), 1), 4) if nodes else 0.0,
+        "wcc_sizes_top5": sorted((len(c) for c in wccs), reverse=True)[:5],
+        "strong_cycles": len(multi_scc),
+        "largest_scc_size": max(len(c) for c in multi_scc) if multi_scc else 0,
+        "reciprocity": _reciprocity(field),
+        "triangles": triangle_count,
+        "clustering": clustering,
+        "max_degree": max_deg,
+        "max_degree_node": max_deg_node[:60],
+        "max_degree_share": round(max_deg / max(2 * n_edges, 1), 4),
+        "edge_states": dict(state_counts),
+        "layer_pairs": dict(layer_pairs),
+        "both_total": both_total,
+        "both_in_largest_wcc": both_in_largest,
+        # the share of the BOTH edges that live in the largest component
+        "both_largest_share": round(both_in_largest / max(both_total, 1), 4),
+        "conflict_constructs": sum(conflict_hist.values()),
+        "conflict_depth": {str(d): conflict_hist[d] for d in sorted(conflict_hist)},
+    }
+    if genealogy is not None:
+        result["genealogy"] = genealogy.summary(field, nodes)
+    if cycle is not None:  # breath, contraction and tolerance, read from the field
+        result["cycle"] = cycle
+        result["breath"] = field.breaths
+        result["contraction"] = round(field.contraction, 3)
+        result["tolerance"] = round(field.tolerance, 3)
+    result["instant"] = uncertainty_of_the_instant(field, zero_points)
+    return result
+
+
+def _directed(field: "ConcordancyField") -> Graph:
+    """Return each construct's successors, over every edge."""
+    adj: defaultdict[str, set[str]] = defaultdict(set)
+    for e in field.edges:
+        adj[e.src].add(e.tgt)
+    return adj
+
+
+def _undirected(field: "ConcordancyField", nodes: AbstractSet[str]) -> Graph:
+    """Return each of `nodes`' neighbours, either way along an edge (Zero Points can be neighbours)."""
+    undirected: defaultdict[str, set[str]] = defaultdict(set)
+    for e in field.edges:
+        if e.src in nodes:
+            undirected[e.src].add(e.tgt)
+        if e.tgt in nodes:
+            undirected[e.tgt].add(e.src)
+    return undirected
+
+
+def _weak_components(nodes: AbstractSet[str], undirected: Graph) -> list[set[str]]:
+    """Return the weakly connected components among `nodes`, in a deterministic order."""
+    visited: set[str] = set()
+    components: list[set[str]] = []
+    for start in sorted(nodes):
         if start in visited:
             continue
-        comp = set()
+        comp: set[str] = set()
         stack = [start]
         while stack:
             n = stack.pop()
             if n in comp:
                 continue
             comp.add(n)
-            stack.extend(nb for nb in sorted(undir[n]) if nb not in comp and nb in nodes)  # deterministic
+            stack.extend(nb for nb in sorted(undirected[n]) if nb not in comp and nb in nodes)
         visited |= comp
-        wccs.append(comp)
+        components.append(comp)
+    return components
 
-    wcc_sizes = sorted((len(c) for c in wccs), reverse=True)
-    # The largest; between equals, the one whose first name comes last (deterministic)
-    largest_wcc = max(wccs, key=lambda c: (len(c), min(c))) if wccs else set()
-    largest_wcc_share = round(len(largest_wcc) / max(V, 1), 4) if V else 0.0
 
-    # ZP count (isolated by definition)
-    zp_count = len(zero_points & all_nodes)
+def _reciprocity(field: "ConcordancyField") -> float:
+    """Return the share of the edges whose reverse edge is also in the field."""
+    sources: defaultdict[str, set[str]] = defaultdict(set)  # who points at each construct
+    for e in field.edges:
+        sources[e.tgt].add(e.src)
+    reciprocal = sum(1 for e in field.edges if e.tgt in sources.get(e.src, ()))
+    return round(reciprocal / max(len(field.edges), 1), 4)
 
-    # --- Strongly connected components (iterative Tarjan, no ZPs) ---
-    sccs = _tarjan_iterative(nodes, adj)
 
-    # SCCs with more than one node -> directed cycles (recursion loops)
-    multi_scc = [c for c in sccs if len(c) > 1]
+def _triangles_and_clustering(nodes: AbstractSet[str], undirected: Graph) -> tuple[int, float]:
+    """Return the triangles among `nodes` and their mean clustering coefficient (undirected).
 
-    # --- Reciprocity: fraction of edges that have a reverse edge ---
-    recip = 0
-    for e in edges:
-        # Check if the inverse edge exists (not the same edge)
-        if e.src in radj and e.tgt in radj[e.src]:
-            recip += 1
-    reciprocity = round(recip / max(E, 1), 4)
-
-    # --- Triangles and clustering (undirected, no ZPs) ---
-    triangles = 0
-    clustering_sum = 0.0
-    nodes_with_neighbors = 0
+    A node with fewer than two neighbours has no coefficient and is left out of the mean.
+    """
+    triangles, clustering_sum, counted = 0, 0.0, 0
     for v in sorted(nodes):
-        neighbors = undir[v] & nodes  # only non-ZP neighbors
+        neighbors = undirected[v] & nodes
         k = len(neighbors)
-        if k < 2:
+        if k < 2:  # noqa: PLR2004 — a coefficient needs a pair of neighbours
             continue
-        nodes_with_neighbors += 1
-        tri_v = sum(1 for a, b in combinations(sorted(neighbors), 2) if b in undir[a])
+        counted += 1
+        tri_v = sum(1 for a, b in combinations(sorted(neighbors), 2) if b in undirected[a])
         triangles += tri_v
-        # Each pair counts once; factor of 2 in numerator for undirected
-        clustering_sum += (2 * tri_v) / (k * (k - 1))
+        clustering_sum += (2 * tri_v) / (k * (k - 1))  # each pair once, undirected
+    # each triangle is counted once at each of its three vertices
+    return triangles // 3, round(clustering_sum / counted, 4) if counted else 0.0
 
-    # Each triangle counted 3 times (once per vertex)
-    triangle_count = triangles // 3
-    clustering = round(clustering_sum / max(nodes_with_neighbors, 1), 4) if nodes_with_neighbors else 0.0
 
-    # --- Edges by state ---
-    state_counts = defaultdict(int)
-    for e in edges:
-        state_counts[e.state.name] += 1
+def _conflict_depths(field: "ConcordancyField", nodes: Iterable[str]) -> defaultdict[int, int]:
+    """Return how many conflict constructs reach each conflict depth.
 
-    # --- Edges by layer pair ---
-    layer_pairs = defaultdict(int)
-    for e in edges:
-        src_layer = field.constructs.get(e.src)
-        tgt_layer = field.constructs.get(e.tgt)
-        key = f"{src_layer.layer.name}->{tgt_layer.layer.name}" if src_layer and tgt_layer else "UNKNOWN"
-        layer_pairs[key] += 1
-
-    # --- BOTH edges in largest weak component ---
-    both_total = sum(1 for e in edges if e.state.name == "BOTH")
-    both_in_largest = sum(1 for e in edges
-                          if e.state.name == "BOTH"
-                          and e.src in largest_wcc
-                          and e.tgt in largest_wcc)
-    # Proportion of BOTH edges that live in the largest component
-    both_largest_share = round(both_in_largest / max(both_total, 1), 4)
-
-    # --- Conflict depth (deepest conflict recursion on each conflict's edges) ---
-    edge_depth = defaultdict(int)
-    for e in edges:
-        d = getattr(e, "concordancy_depth", 0)
-        edge_depth[e.src] = max(edge_depth[e.src], d)
-        edge_depth[e.tgt] = max(edge_depth[e.tgt], d)
-    conflict_hist = defaultdict(int)
+    A construct's depth is the deepest concordancy_depth among its edges.
+    """
+    edge_depth: defaultdict[str, int] = defaultdict(int)
+    for e in field.edges:
+        edge_depth[e.src] = max(edge_depth[e.src], e.concordancy_depth)
+        edge_depth[e.tgt] = max(edge_depth[e.tgt], e.concordancy_depth)
+    histogram: defaultdict[int, int] = defaultdict(int)
     for n in sorted(nodes):
-        if getattr(field.constructs[n], "conflict", False):
-            conflict_hist[edge_depth[n]] += 1
-
-    result = {
-        "constructs": len(all_nodes),
-        "edges": E,
-        "nodes_excluding_zp": V,
-        "zero_points": zp_count,
-        "weak_components": len(wccs),
-        "largest_wcc_share": largest_wcc_share,
-        "wcc_sizes_top5": wcc_sizes[:5],
-        "strong_cycles": len(multi_scc),
-        "largest_scc_size": max(len(c) for c in multi_scc) if multi_scc else 0,
-        "reciprocity": reciprocity,
-        "triangles": triangle_count,
-        "clustering": clustering,
-        "max_degree": max_deg,
-        "max_degree_node": max_deg_node[:60],
-        "max_degree_share": max_deg_share,
-        "edge_states": dict(state_counts),
-        "layer_pairs": dict(layer_pairs),
-        "both_total": both_total,
-        "both_in_largest_wcc": both_in_largest,
-        "both_largest_share": both_largest_share,
-        "conflict_constructs": sum(conflict_hist.values()),
-        "conflict_depth": {str(d): conflict_hist[d] for d in sorted(conflict_hist)},
-    }
-
-    if genealogy is not None:
-        result["genealogy"] = genealogy.summary(field, nodes)
-
-    # Annotate with cycle info — breath, contraction and tolerance read from the field
-    if cycle is not None:
-        result["cycle"] = cycle
-        result["breath"] = field.breaths
-        result["contraction"] = round(field.contraction, 3)
-        result["tolerance"] = round(field.tolerance, 3)
-    result["instant"] = uncertainty_of_the_instant(field, zero_points)
-
-    return result
+        if field.constructs[n].conflict:
+            histogram[edge_depth[n]] += 1
+    return histogram
 
 
 class Genealogy:
@@ -272,105 +292,101 @@ class Genealogy:
     still in the field (a name that concludes and returns later starts afresh).
     """
 
-    def __init__(self):
-        self.depth = {}
+    def __init__(self) -> None:
+        """Start with no depth known: everything is at depth 0 until [::] produces it."""
+        self.depth: dict[str, int] = {}
 
-    def update(self, concordancy, cycle, field):
-        """concordancy: the session's ConcordancyOperator (ss.concordancy)."""
-        ops_log = getattr(concordancy, "ops_log", None) or []   # a property: the live list
-        for op in ops_log:                      # read only; in execution order
+    def update(self, concordancy: "ConcordancyOperator", cycle: int, field: "ConcordancyField") -> None:
+        """Add the products of `cycle`, in execution order, from the session's ConcordancyOperator."""
+        for op in concordancy.ops_log:  # read only
             if op.get("cycle") != cycle:
                 continue
-            x, y, z = op.get("x"), op.get("y"), op.get("z")
+            x, y, z = op.get("x") or "", op.get("y") or "", op.get("z")
             if z:
                 self.depth[z] = 1 + max(self.depth.get(x, 0), self.depth.get(y, 0))
         live = field.constructs
         self.depth = {n: d for n, d in self.depth.items() if n in live}
 
-    def summary(self, field, nodes):
-        """Depth by layer (n, mean, max) and overall histogram, over `nodes`."""
-        by_layer = defaultdict(list)
-        hist = defaultdict(int)
+    def summary(self, field: "ConcordancyField", nodes: Iterable[str]) -> Metrics:
+        """Summarize the depth over `nodes`.
+
+        Returns:
+            by_layer: for each layer, n, mean and max depth, and the same over the
+            products alone (percepts, anchors and approaches left out); histogram:
+            the constructs at each depth.
+        """
+        by_layer: defaultdict[str, list[int]] = defaultdict(list)
+        hist: defaultdict[int, int] = defaultdict(int)
         for n in sorted(nodes):
             d = self.depth.get(n, 0)
             by_layer[field.constructs[n].layer.name].append(d)
             hist[d] += 1
-        layers = {}
+        layers: Metrics = {}
         for layer in sorted(by_layer):
             ds = by_layer[layer]
-            produced = [d for d in ds if d > 0]     # leaves out percepts, anchors, approaches
-            layers[layer] = {"n": len(ds), "mean": round(sum(ds) / len(ds), 3), "max": max(ds),
-                             "products": len(produced),
-                             "mean_products": round(sum(produced) / len(produced), 3) if produced else 0.0}
-        return {"by_layer": layers,
-                "histogram": {str(d): hist[d] for d in sorted(hist)}}
+            produced = [d for d in ds if d > 0]
+            layers[layer] = {
+                "n": len(ds),
+                "mean": round(sum(ds) / len(ds), 3),
+                "max": max(ds),
+                "products": len(produced),
+                "mean_products": round(sum(produced) / len(produced), 3) if produced else 0.0,
+            }
+        return {"by_layer": layers, "histogram": {str(d): hist[d] for d in sorted(hist)}}
 
 
-def _tarjan_iterative(nodes, adj):
-    """Iterative Tarjan's SCC algorithm. Handles large graphs without stack overflow.
+def _tarjan_iterative(nodes: AbstractSet[str], adj: Graph) -> list[set[str]]:
+    """Find the strongly connected components among `nodes`: Tarjan's algorithm, without recursion.
 
-    Args:
-        nodes: iterable of node names
-        adj: dict mapping node -> set of successors
+    An explicit stack of (node, its successors still to visit) replaces the
+    recursion, so a long chain of constructs cannot overflow Python's stack.
+    Nodes and successors are taken in sorted order: the same result in every process.
 
-    Returns list of sets, each set being one SCC.
+    Returns:
+        The components, each a set of names.
     """
-    counter = 0
-    stack = []
-    on_stack = set()
-    indices = {}
-    lowlinks = {}
-    sccs = []
+    index: dict[str, int] = {}
+    low: dict[str, int] = {}
+    stack: list[str] = []
+    on_stack: set[str] = set()
+    components: list[set[str]] = []
+
+    def enter(v: str) -> tuple[str, Iterable[str]]:
+        index[v] = low[v] = len(index)
+        stack.append(v)
+        on_stack.add(v)
+        return v, iter(sorted(adj.get(v, ())))
 
     for root in sorted(nodes):
-        if root in indices:
+        if root in index:
             continue
-        # Iterative DFS with explicit call stack
-        # Each frame: (node, neighbor_iterator, phase)
-        # phase 0 = entering, phase 1 = returning from child
-        call_stack = [(root, iter(sorted(adj[root])), 0, None)]
-        indices[root] = lowlinks[root] = counter
-        counter += 1
-        stack.append(root)
-        on_stack.add(root)
+        frames = [enter(root)]
+        while frames:
+            v, successors = frames[-1]
+            child = next((w for w in successors if w in nodes and _visit(w, v, index, low, on_stack)), None)
+            if child is not None:
+                frames.append(enter(child))
+                continue
+            frames.pop()
+            if frames:  # back in the parent: it reaches what its child reaches
+                parent = frames[-1][0]
+                low[parent] = min(low[parent], low[v])
+            if low[v] == index[v]:  # v roots a component: pop it
+                comp: set[str] = set()
+                while True:
+                    w = stack.pop()
+                    on_stack.discard(w)
+                    comp.add(w)
+                    if w == v:
+                        break
+                components.append(comp)
+    return components
 
-        while call_stack:
-            v, nbr_iter, phase, child = call_stack[-1]
 
-            if child is not None and phase == 1:
-                # Returning from child -- update lowlink
-                lowlinks[v] = min(lowlinks[v], lowlinks[child])
-                call_stack[-1] = (v, nbr_iter, 0, None)
-
-            # Continue iterating neighbors
-            found_child = False
-            for w in nbr_iter:
-                if w not in nodes:
-                    continue
-                if w not in indices:
-                    # Unvisited -- push child frame
-                    indices[w] = lowlinks[w] = counter
-                    counter += 1
-                    stack.append(w)
-                    on_stack.add(w)
-                    call_stack[-1] = (v, nbr_iter, 1, w)
-                    call_stack.append((w, iter(sorted(adj[w])), 0, None))
-                    found_child = True
-                    break
-                if w in on_stack:
-                    lowlinks[v] = min(lowlinks[v], indices[w])
-
-            if not found_child:
-                # All neighbors processed -- check if SCC root
-                if lowlinks[v] == indices[v]:
-                    comp = set()
-                    while True:
-                        w = stack.pop()
-                        on_stack.discard(w)
-                        comp.add(w)
-                        if w == v:
-                            break
-                    sccs.append(comp)
-                call_stack.pop()
-
-    return sccs
+def _visit(w: str, v: str, index: dict[str, int], low: dict[str, int], on_stack: set[str]) -> bool:
+    """Return whether `v`'s successor `w` is new, to be entered; one on the stack lowers v's link."""
+    if w not in index:
+        return True
+    if w in on_stack:
+        low[v] = min(low[v], index[w])
+    return False

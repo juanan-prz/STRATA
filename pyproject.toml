@@ -1,10 +1,12 @@
 # Code-quality tooling for STRATA.
 #
-# The standard applies to the framework first; the other modules join it one by one.
+# The standard applies to every Python file of STRATA: the framework, the server, the tools and
+# the test suites. From this folder:
 #   ruff format              the layout (deterministic; no hand alignment)
 #   ruff check               every rule ruff has, but those under `ignore`, each with its reason
-#   mypy                     strict typing
-#   pyright                  strict typing, a second checker
+#   mypy                     strict typing, every file (it reads psutil's types from types-psutil)
+#   pyright                  a second checker: strict for the framework and the tools, standard
+#                            for the suites
 # The docstring sections (Returns, Raises) are checked on demand, because ruff
 # keeps those rules in preview:
 #   ruff check --preview --select DOC
@@ -13,7 +15,7 @@
 [tool.ruff]
 line-length = 110
 target-version = "py310"
-include = ["Sirisys_Framework_v*.py"]
+include = ["*.py"]
 
 [tool.ruff.lint]
 select = ["ALL", "D401"]    # D401 (imperative summaries): kept on under the Google convention
@@ -25,6 +27,12 @@ ignore = [
     "PLR0913", "PLR0917",    # the field's operations take the field's parameters
     "TRY003",                # messages are written where the error is raised
     "PLR6301",               # methods kept on their class for the API, though they read no state
+]
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = [
+    "PLR2004",   # a check writes the value it expects where it checks it
+    "SLF001",    # the suites read the framework's internals on purpose
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -41,9 +49,18 @@ max-branches = 12
 
 [tool.mypy]
 strict = true
-files = ["Sirisys_Framework_v*.py"]
+files = ["*.py"]
 warn_unreachable = true
 
+[[tool.mypy.overrides]]
+module = ["test_sirisys", "test_phase1", "test_phase2_guarantee", "test_phase4", "test_ontology"]
+allow_redefinition = true    # a suite is a script: one name is reused from check to check
+
 [tool.pyright]
-include = ["Sirisys_Framework_v*.py"]
-typeCheckingMode = "strict"
+include = ["*.py"]
+typeCheckingMode = "standard"
+# strict for the framework and the tools; the suites, standard: they build fields and records
+# on the fly, and mypy --strict already types every one of their functions
+strict = ["Sirisys_*.py", "sirisys_*.py", "field_topology.py", "run_report.py", "live_c2.py", "soak.py", "measure_phase3.py"]
+enableTypeIgnoreComments = false      # "# type: ignore" is mypy's; pyright reads only its own
+reportUnnecessaryTypeIgnoreComment = true   # and says when one of its own is no longer needed
