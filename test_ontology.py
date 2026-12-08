@@ -320,41 +320,77 @@ check(
     f"weight 0.12: {af.constructs['ADM::held'].layer.name}",
 )
 # The first breath (TMC pp.14, 22, 45): a crystal's BOTH support, its source deep in the umbragiac zone, is
-# not eroded for BREATH_PERIOD passes of the UCO from the crystal's birth, and erodes on the next; the same
-# source's edge into a unit that is no crystal erodes from the first pass
+# not eroded until the field's carrier has turned once since the crystal's birth, on the field's clock, and
+# erodes on the next pass; the same source's edge into a unit that is no crystal erodes from the first pass.
+# The breath is slowed here (no closures against a running mean of one), so it lasts longer than a base
+# breath: the support is spared past BREATH_PERIOD passes.
 with quiet():
     S.set_ledger(S.ProofLedger(None))
     fb = S.new_session(S.LLMIntermediary(backend="none"))
 ff = fb.field
 held = ff.add_edge("FB::source", "::", "FB::crystal", weight=0.46, state=S.TetraState.BOTH)
 loose = ff.add_edge("FB::source", "::", "FB::unit", weight=0.46, state=S.TetraState.BOTH)
+ff.closure_mean = 1.0
+
+
+def turned(f: Any, mark: tuple[int, float] | None) -> float | None:  # noqa: ANN401 — the framework's field
+    """How far the field's carrier has turned since `mark`, a (breaths, phase) it was at; None without one."""
+    return None if mark is None else 2 * math.pi * (f.breaths - mark[0]) + f.breath_phase - mark[1]
+
+
 with quiet():
     ff.lock_apparent("FB::crystal")
-    trace, kept, pre1316 = [], None, None
-    for cyc in range(S.BREATH_PERIOD + 1):
+    born = (ff.breaths, ff.breath_phase)
+    trace, turn, kept, legacy, before = [], None, None, None, None
+    for cyc in range(4 * S.BREATH_PERIOD):
+        if cyc:
+            ff.breathe(0)  # the inward half at its slowest pace
+        if turn is None and (turned(ff, born) or 0.0) >= 2 * math.pi - S.PHASE_EPSILON:
+            turn = cyc
         S.UCO().apply(ff, cyc)
         trace.append((round(held.weight, 4), held.state.name))
         if cyc == S.BREATH_PERIOD // 2:  # a save and a resume in the middle of the breath
             state = json.loads(json.dumps(ff.to_dict()))
-            kept = S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"].first_breath
-            for cd in state["constructs"]:
-                cd.pop("first_breath", None)  # a state from before v13.16
-            pre1316 = S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"].first_breath
-spared = trace[: S.BREATH_PERIOD]
+            kept = getattr(
+                S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"],
+                "first_breath_from",
+                None,
+            )
+            for cd in state["constructs"]:  # a state from v13.16 to bd9113d: the passes left of a base breath
+                if cd["name"] == "FB::crystal":
+                    cd["first_breath_from"], cd["first_breath"] = None, S.BREATH_PERIOD - cyc - 1
+            old = S.ConcordancyField.from_dict(state, ff.clock)
+            legacy = turned(old, getattr(old.constructs["FB::crystal"], "first_breath_from", None))
+            for cd in state["constructs"]:  # a state from before v13.16
+                cd.pop("first_breath", None)
+            before = getattr(
+                S.ConcordancyField.from_dict(state, ff.clock).constructs["FB::crystal"],
+                "first_breath_from",
+                0,
+            )
+        if turn is not None and cyc > turn:
+            break
+spared = trace[:turn] if turn else []
 check(
-    "the first breath (TMC pp.14, 22, 45): the UCO spares a crystal's support for BREATH_PERIOD passes "
-    "from its birth and erodes it on the next, while the same source's edge into a unit erodes from the "
-    "first pass; "
-    "the breath left survives a save and a resume, and a state from before v13.16 resumes with none",
+    "the first breath (TMC pp.14, 22, 45): the UCO spares a crystal's support until the field's carrier has "
+    "turned once since its birth, on the field's clock, and erodes it on the next pass, while the same "
+    "source's edge into a unit erodes from the first pass; the mark survives a save and a resume, a state "
+    "that counted passes resumes as far into the breath as those passes at the base pace, and a state from "
+    "before v13.16 resumes with none",
     ff.constructs["FB::crystal"].layer == S.Layer.APPARENT
+    and turn is not None
+    and turn > S.BREATH_PERIOD
     and all(t == (0.46, "BOTH") for t in spared)
-    and trace[-1][0] < 0.46
-    and getattr(ff.constructs["FB::crystal"], "first_breath", 0) == 0
+    and trace[turn][0] < 0.46
+    and getattr(ff.constructs["FB::crystal"], "first_breath_from", 0) is None
     and loose.weight < 0.46
-    and kept == S.BREATH_PERIOD - S.BREATH_PERIOD // 2 - 1
-    and pre1316 == 0,
-    f"spared {sum(t == (0.46, 'BOTH') for t in spared)}/{S.BREATH_PERIOD} passes; then {trace[-1]}; "
-    f"the unit's edge {loose.weight:.3f}; after a resume mid-breath, {kept} passes left",
+    and kept == born
+    and legacy is not None
+    and abs(legacy - (S.BREATH_PERIOD // 2 + 1) * 2 * math.pi / S.BREATH_PERIOD) < 1e-9
+    and before is None,
+    f"spared {sum(t == (0.46, 'BOTH') for t in spared)} passes, a breath of {turn} cycles; then "
+    f"{trace[turn] if turn is not None else None}; the unit's edge {loose.weight:.3f}; a resume mid-breath "
+    f"keeps {kept}; a state with passes resumes {legacy}",
 )
 
 
