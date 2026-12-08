@@ -219,6 +219,12 @@ def integrity_checks() -> tuple[dict[str, bool], str]:
         ),
         # an existing edge is suspended only by the erosion of contradiction, not by the scan (v13.17)
         "the scan suspends nothing": "TetraState.NEITHER" not in scan,
+        # the approach's edge is one [Ꮙ], in NEITHER: a Tensin whose Tensout never comes (TMC pp.25-26)
+        "the approach carries one Quo": re.search(
+            r'"APPROACHES",\s*approach,\s*weight=TetralemmaEngine\.QUO,[^\n]*\n\s*state=TetraState\.NEITHER,',
+            src,
+        )
+        is not None,
     }
     return checks, hashlib.sha256(src.encode()).hexdigest()[:16]
 

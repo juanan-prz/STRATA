@@ -1471,6 +1471,7 @@ MUTANTS: dict[str, list[tuple[str, str, bool]]] = {
     "every closure counted": [("return matured", "return int(matured)", ONCE)],
     "the breath at the field's pace": [("field.breathe(closures)", "field.breathe(0)", ONCE)],
     "the scan suspends nothing": [("return matured", "return matured  # never TetraState.NEITHER", ONCE)],
+    "the approach carries one Quo": [("weight=TetralemmaEngine.QUO,  # one", "weight=0.35,  # one", ONCE)],
 }
 mutants_home = scratch()
 for f in ("run_report.py", "sirisys_loader.py", "sirisys_measures.py", "field_topology.py"):

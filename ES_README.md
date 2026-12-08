@@ -66,7 +66,11 @@ con $\theta = 0{,}396$ para subir a `UNIT_1` y $0{,}88$ para cristalizar, $\lamb
 
 $$\Delta\varphi_t = \frac{2\pi}{24}\,\operatorname{clip}\!\Big(\frac{k_t}{\bar k_t},\ 0{,}5,\ 1{,}5\Big)$$
 
-Una vez por respiración, el campo ajusta su propia tolerancia para que los cristales formados sigan a los cristales concluidos. El I se acerca al Sombunal una vez por respiración, en el ciclo en que empieza, en plena expansión: el acercamiento sigue el reloj del campo, la respiración «from which the linear local times are resolved» (TMC p.45), y no una cuenta de ciclos.
+Una vez por respiración, el campo ajusta su propia tolerancia para que los cristales formados sigan a los cristales concluidos. El I se acerca al Sombunal una vez por respiración, en el ciclo en que empieza, en plena expansión: el acercamiento sigue el reloj del campo, la respiración «from which the linear local times are resolved» (TMC p.45), y no una cuenta de ciclos. Su arista desde el I es `NEITHER`, una Tensin que nunca se convierte, y pesa un [Ꮙ], media unidad. Mientras vive, cuenta en el peso medio del I: con $n$ aristas más de peso medio $m$,
+
+$$m' = m - \frac{m - 0{,}5}{n + 1},$$
+
+y los productos del I nacen más débiles. Ese es el límite a la profundidad de recursión que deja el intento (TMC p.14).
 
 **Integridad.** Cada prueba se sella en un ledger encadenado por hashes al que solo se añade, guardado en segmentos comprimidos con un índice de hashes. El tiempo nunca retrocede, una instancia reanudada es igual a una no interrumpida, y cualquier edición, borrado o reordenación posterior del registro se detecta. Nada desaparece en silencio: un constructo que concluye deja una prueba de terminación.
 
@@ -80,7 +84,7 @@ Proyecto de investigación en desarrollo activo. El framework vigente es la v13.
 
 - Con perceptos sintéticos y sin modelo, el campo cumple sus criterios de autoajuste: cristales duraderos en cada ventana de 1000 ciclos, poco parpadeo, una población que no crece, un coste del ciclo plano y una energía acotada; en una vida larga, además, su memoria se mantiene plana. Con los perceptos reales de una máquina se sostiene en vidas de 10 000 ciclos.
 - Cada cambio de la dinámica lo decide una prueba pre-registrada con flujos sintéticos nuevos y perceptos reales, y cada versión que cambia la dinámica se ejecuta después otra vez en la máquina de ejecución, un Mac con un modelo local. La v13.16 pasó allí: el control, una sonda en la que el modelo real deja el ledger como está y una vida de 10 000 ciclos con los perceptos reales de la máquina. La v13.17 aún no se ha ejecutado allí.
-- Las cinco suites de pruebas pasan, y el informe abre con 30 comprobaciones de integridad, cada una demostrada fallando sobre un framework sin su mecanismo.
+- Las cinco suites de pruebas pasan, y el informe abre con 31 comprobaciones de integridad, cada una demostrada fallando sobre un framework sin su mecanismo.
 
 -----
 
@@ -114,12 +118,14 @@ Después de publicarse, la v13.17 se revisó cuatro veces, y ninguna revisión t
 
 **Después de las revisiones: el acercamiento y la primera respiración de un cristal siguen la respiración.** Lo que encontró la revisión no era una decisión: la primera publicación de la v13.17 cambió la respiración y dejó el acercamiento en la cuenta de ciclos. TMC mide el tiempo del campo por su respiración, la pulsación «from which the linear local times are resolved» (p.45), y hasta que la respiración empezó a variar el acercamiento había caído siempre una vez por respiración, en el ciclo en que empieza. Así que el acercamiento volvió a la respiración, sin cambiar el número de versión. Con la respiración al ritmo base, la ley nueva y la anterior sellan el mismo ledger. Con la respiración del campo, una prueba pre-registrada sobre flujos sintéticos nuevos y perceptos reales encontró todos los efectos dentro del ruido: con alrededor de un 6 % menos de acercamientos, la profundidad de los linajes no subió. Las lecturas de una sola vida se confirmaron otra vez. La primera respiración de un cristal tenía el mismo desajuste: la erosión de la contradicción respetaba el soporte de un cristal nuevo durante 24 ciclos, la respiración base, mientras que su admisión, el envejecimiento de su soporte y la tolerancia del campo ya seguían la respiración del campo. Ahora se respeta hasta que la portadora ha dado una vuelta desde el nacimiento del cristal, que al ritmo base es lo mismo. En una prueba del mismo tipo ningún cristal concluyó dentro de su primera respiración con ninguna de las dos leyes; las vidas largas y los perceptos reales quedaron dentro del ruido, y en las vidas cortas la génesis formó alrededor de un 3 % más de cristales. Las lecturas de una sola vida se confirmaron una vez más. Cada uno de estos dos cambios de la dinámica dio al control cabezas nuevas.
 
+**Después, la arista del acercamiento: un [Ꮙ], en `NEITHER`.** Su estado y su peso eran decisiones de diseño, `NEITHER` y 0,35. TMC p.25 dice que una Tensin «becomes existent (apparent) at the [cussive] instantiation event where [Tensin] converts to [Tensout]», y el acercamiento es una Tensin que nunca se convierte, porque el Sombunal no entra en `[::]`. De los cuatro estados, solo `NEITHER` ni se convierte, ni es existente, ni es el `FALSE` que el campo no produce, y envejece hasta disolverse, como el intento que fracasa. Una exploración mostró qué harían los demás: en `BOTH` el acercamiento se vuelve operando y cristal, en `TRUE` podría cristalizar, y `FALSE` sella el mismo ledger que `NEITHER`. Así que el estado se queda, ahora con un motivo. El peso pasa a ser un [Ꮙ], media unidad de tensión, la escala que el campo ya usa en Half to Each: la mitad de «[Ꮠ] = [2Ꮙ]» cuyo par nunca llega (p.26), la misma para todo acercamiento, porque el intercambio de carga «does not have to be measured against a local absolute» (p.25). En una prueba pre-registrada con flujos sintéticos nuevos y perceptos reales, el límite que deja el acercamiento se mantuvo en todos los conjuntos, entre un 15 % y un 41 % más débil; las vidas largas y los perceptos reales quedaron dentro del ruido, y cumplieron sus criterios más vidas cortas (28 de 30, frente a 23). El número de versión no cambia, y el control tiene cabezas nuevas.
+
 -----
 
 ## Preguntas abiertas
 
 - La cabecera del framework las recoge como WALLS: sustrato (digital, no analógico), autosostenimiento, agencia, y relaciones frente a eventos.
-- Lo que deja el acercamiento al Sombunal está medido, en una prueba pre-registrada: un límite a la profundidad de recursión de lo que produce el campo, el «Null Recursion Apparent Limit» de TMC p.14, no más cristales. Su momento (el ciclo en que empieza una respiración), el estado de su arista y su peso siguen siendo decisiones de diseño; el peso fija hasta dónde llega el límite.
+- Lo que deja el acercamiento al Sombunal está medido, en una prueba pre-registrada: un límite a la profundidad de recursión de lo que produce el campo, el «Null Recursion Apparent Limit» de TMC p.14, no más cristales. Su momento dentro de la respiración sigue siendo una decisión de diseño; el estado y el peso de su arista se apoyan en una lectura de TMC pp.25–26 (arriba), y el peso fija hasta dónde llega el límite.
 - Los puntos lagrangianos etiquetan constructos y pruebas, pero aún no gobiernan ninguna decisión.
 
 -----

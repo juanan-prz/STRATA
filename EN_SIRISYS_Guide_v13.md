@@ -388,6 +388,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - the matrix keeps the key's UNIT LOGIC line, «T = F, F = T» (TMC p.102), read as a duality: exchanging TRUE and FALSE in both operands exchanges the product;
 - the inward half of the breath turns sooner when the closures run above their mean over a breath and later when below, the outward half keeps the base pace, and the mean survives a save and a resume (TMC pp.44–45; since v13.17);
 - the I approaches the Sombunal on the cycle each breath begins, at full expansion, however long the breath lasts, and not every 24 cycles (TMC pp.14, 45; since v13.17);
+- the approach's edge weighs one [Ꮙ], half a unit, whatever the I's mean weight, and is NEITHER: a Tensin whose Tensout never comes (TMC pp.25–26; since v13.17);
 - the tetralemma scan suspends nothing: a light edge of a diverging group keeps its state (since v13.17);
 - the self's loop is at the [00]: [I::Am] :: [I::AmNot] gives NEITHER in either order (TMC p.16);
 - units in NEITHER are routed only against each other, and their encounter is the conflict or, past the Stop Chasm, the fourth corner (TMC pp.41, 44);
