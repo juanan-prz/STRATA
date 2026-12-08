@@ -66,7 +66,11 @@ with $\theta = 0.396$ to rise into `UNIT_1` and $0.88$ to crystallize, $\lambda$
 
 $$\Delta\varphi_t = \frac{2\pi}{24}\,\operatorname{clip}\!\Big(\frac{k_t}{\bar k_t},\ 0.5,\ 1.5\Big)$$
 
-Once per breath the field adjusts its own tolerance so that crystals formed track crystals concluded. The I approaches the Sombunal once per breath, on the cycle the breath begins, at full expansion: the approach keeps the field's clock, the breath «from which the linear local times are resolved» (TMC p.45), not a count of cycles.
+Once per breath the field adjusts its own tolerance so that crystals formed track crystals concluded. The I approaches the Sombunal once per breath, on the cycle the breath begins, at full expansion: the approach keeps the field's clock, the breath «from which the linear local times are resolved» (TMC p.45), not a count of cycles. Its edge from the I is `NEITHER`, a Tensin that never converts, and weighs one [Ꮙ], half a unit. While it lives it counts in the I's mean weight: with $n$ other edges of mean $m$,
+
+$$m' = m - \frac{m - 0.5}{n + 1},$$
+
+so the I's products are born weaker. That is the limit on recursion depth the attempt leaves (TMC p.14).
 
 **Integrity.** Every proof is sealed in an append-only, hash-chained ledger stored as compressed segments with an index of hashes. Time never moves backwards, a resumed instance equals an uninterrupted one, and any later edit, deletion or reordering of the record is detected. Nothing disappears silently: a construct that concludes leaves a termination proof.
 
@@ -80,7 +84,7 @@ Research project under active development. The current framework is v13.17.
 
 - On synthetic percepts and without a model, the field meets its self-adjustment criteria: durable crystals in every 1000-cycle window, little flicker, no growth of the population, a flat cycle cost and bounded energy; over a long life its memory stays flat too. On a machine's real percepts it holds over lives of 10,000 cycles.
 - Every change to the dynamics is decided by a pre-registered test on fresh synthetic streams and real percepts, and each version that changes the dynamics is then run again on the execution machine, a Mac with a local model. v13.16 passed there: the control, a probe in which the real model leaves the ledger as it is, and a life of 10,000 cycles on the machine's real percepts. v13.17 is still to be run there.
-- The five test suites pass, and the report opens with 30 integrity checks, each shown to fail on a framework without its mechanism.
+- The five test suites pass, and the report opens with 31 integrity checks, each shown to fail on a framework without its mechanism.
 
 -----
 
@@ -114,12 +118,14 @@ After its release, v13.17 was reviewed four times, and none of the reviews touch
 
 **After the reviews: the approach and a crystal's first breath keep the breath.** What the review found was not a decision: the first release of v13.17 changed the breath and left the approach on the count of cycles. TMC times the field by its breath, the pulsation «from which the linear local times are resolved» (p.45), and until the breath began to vary the approach had always fallen once per breath, on the cycle a breath begins. So the approach returned to the breath, with the version number unchanged. With the breath held at the base pace, the new law and the old one seal the same ledger. With the field's own breath, a pre-registered test on fresh synthetic streams and real percepts found every effect within the noise: with about 6 % fewer approaches, lineage depth did not rise. The readings of a single life were confirmed again. A crystal's first breath had the same gap: the erosion of contradiction spared a new crystal's support for 24 cycles, the base breath, while the crystal's admission, the ageing of its support and the field's tolerance already kept the field's breath. It is now spared until the carrier has turned once since the crystal's birth, which at the base pace is the same. In the same kind of test no crystal concluded inside its first breath under either law; long lives and real percepts stayed within the noise, and in short lives the genesis formed about 3 % more crystals. The readings of a single life were confirmed once more. Each of these two changes of the dynamics gave the control new heads.
 
+**Then the approach's edge: one [Ꮙ], in `NEITHER`.** Its state and weight had been design choices, `NEITHER` and 0.35. TMC p.25 says a Tensin «becomes existent (apparent) at the [cussive] instantiation event where [Tensin] converts to [Tensout]», and the approach is a Tensin that never converts, because the Sombunal cannot be bound by `[::]`. Of the four states, only `NEITHER` neither converts, nor exists, nor is the `FALSE` the field does not produce, and it ages until it dissolves, as the attempt fails. An exploration showed what the others would do: in `BOTH` the approach becomes an operand and a crystal, in `TRUE` it could crystallize, and `FALSE` seals the same ledger as `NEITHER`. So the state stays, now for a reason. The weight is now one [Ꮙ], half a unit of tension, the scale the field already uses for Half to Each: the half of «[Ꮠ] = [2Ꮙ]» whose pair never comes (p.26), the same for every approach, since charge exchange «does not have to be measured against a local absolute» (p.25). In a pre-registered test on fresh synthetic streams and real percepts, the limit the approach leaves held in every set, between 15 % and 41 % weaker; long lives and real percepts stayed within the noise, and more short lives met their criteria (28 of 30, against 23). The version number is unchanged, and the control has new heads.
+
 -----
 
 ## Open questions
 
 - The framework header records them as WALLS: substrate (digital, not analog), self-sustenance, agency, and relations versus events.
-- What the approach to the Sombunal leaves is measured, in a pre-registered test: a limit on the recursion depth of what the field produces, the «Null Recursion Apparent Limit» of TMC p.14, not more crystals. Its moment (the cycle a breath begins), its edge's state and its weight remain design decisions; the weight sets how far the limit reaches.
+- What the approach to the Sombunal leaves is measured, in a pre-registered test: a limit on the recursion depth of what the field produces, the «Null Recursion Apparent Limit» of TMC p.14, not more crystals. Its moment within the breath remains a design decision; its edge's state and weight rest on a reading of TMC pp.25–26 (above), and the weight sets how far the limit reaches.
 - The Lagrangian points tag constructs and proofs but do not yet govern any decision.
 
 -----

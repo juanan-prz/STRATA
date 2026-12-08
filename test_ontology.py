@@ -460,6 +460,28 @@ check(
     and max(open_at) < 1e-9,
     f"approaches at cycles {at}; contraction at the start of their cycles at most {max(open_at):.1e}",
 )
+# The approach's edge is one [Ꮙ], in NEITHER (TMC pp.25-26; v13.17): a Tensin whose Tensout never comes
+# never converts and never exists, and it weighs the same whatever the I holds (an absolute ground, p.25)
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    aq = S.new_session(S.LLMIntermediary(backend="none"))
+edges_q, i_means = [], []
+for c in range(80):
+    with quiet():
+        r = S.run_cycle(aq, c, percepts=S.synthetic_percepts(c, 0, False), narrate=False, include_hour=False)
+    if r["approach"]:
+        e = next(e for e in aq.field.edges if e.tgt == r["approach"])
+        edges_q.append((e.src, e.rel, e.weight, e.state))
+        i_means.append(round(aq.concordancy._mean_weight(aq.field, "I::Am"), 4))
+check(
+    "the approach's edge is one Quo, in NEITHER (TMC pp.25-26): every edge I::Am -APPROACHES-> weighs "
+    "TetralemmaEngine.QUO, whatever the I's mean weight, and is NEITHER",
+    len(edges_q) >= 3
+    and all(x == ("I::Am", "APPROACHES", S.TetralemmaEngine.QUO, S.TetraState.NEITHER) for x in edges_q)
+    and len(set(i_means)) > 1,
+    f"{len(edges_q)} approaches; weights {sorted({x[2] for x in edges_q})}; "
+    f"states {sorted({x[3].value for x in edges_q})}; the I's mean weight {sorted(set(i_means))}",
+)
 # The scan suspends nothing (v13.17): a light edge (0.17) whose sibling has another target keeps its
 # state; only the erosion of contradiction suspends an existing edge
 with quiet():

@@ -145,8 +145,14 @@ KEY PRINCIPLES AND THEIR ANCHORS
     or without a model, the I approaches what it cannot reach (TMC p.27:
     "[Sombunal] :: [I] :: [Absolute]"). The breath is the field's slow clock,
     "from which the linear local times are resolved" (TMC p.45): the approach
-    keeps the field's time, not a count of cycles. The moment, edge state and
-    weight are Level 3.
+    keeps the field's time, not a count of cycles. The approach is the I's
+    Tensin toward what [::] cannot bind: it never converts to Tensout, the
+    event at which Tensin "becomes existent (apparent)" (TMC p.25), so its
+    edge is NEITHER; and it carries one [Ꮙ], the half of "[Ꮠ] = [2Ꮙ]" whose
+    pair never comes (TMC p.26), measured on the absolute scale of a [Ꮙ]
+    (QUO): charge exchange "does not have to be measured against a local
+    absolute" (TMC p.25). Level 3: the moment within the breath, and reading
+    the edge's state and weight so.
   What the approach leaves. The attempt to trace meets "The percussive
     recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
     ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
@@ -185,7 +191,7 @@ OPEN QUESTIONS (WALLS)
   D  Termination: resolved (identities conclude and are recorded).
   E  Relations vs. events: concordancy is a local event modulated by the field.
   The Sombunal: an identity shift on every [::] and, once per breath, the I's
-  approach (above); its moment, edge state and weight stay Level 3.
+  approach (above); its moment within the breath stays Level 3.
 
 The experiment mode (live visualizer) lives in Sirisys_Server.py.
 
@@ -273,9 +279,6 @@ SYMPATIC_FRACTION = 0.10  # Level 3: share of its banked tension a crystal passe
 
 # ── breathing and tolerance ──────────────────────────────────────────────────
 BREATH_PERIOD = 24  # Level 3: cycles per breath at the base pace
-# Level 3: the weight of the I's edge to its approach; the lighter it is than the
-# I at its strongest, the further the limit it leaves reaches.
-SOMBUNAL_APPROACH_WEIGHT = 0.35
 BREATH_DEPTH = 0.35  # Level 3: how far contraction lowers the cussive thresholds
 BREATH_MAX_EXTRA_OPS = 2  # Level 3: extra [::] operations at full expansion
 BREATH_PACE_MIN = 0.5  # Level 3: the inward half's slowest pace, × the base pace
@@ -2901,7 +2904,8 @@ class TetralemmaEngine:
     # Tensin and Tensout, "only exist in a pair" (TMC p.26).
     # Level 3: reading "Half to Each" as one [Ꮙ] to each end of the channel;
     # and the scale, "1 = 1∞", "[1 Unit ∞] = [1 So]" (TMC p.26): the event is
-    # the unit, so a [Ꮙ] is half a unit of tension.
+    # the unit, so a [Ꮙ] is half a unit of tension. The I's approach to the
+    # Sombunal carries one, a Tensin whose Tensout never comes (_approach_sombunal).
     QUO = 0.5
 
     def scan(self, field: ConcordancyField) -> int:
@@ -3823,12 +3827,34 @@ def _approach_sombunal(
     half-sum of that mean and its partner's. So while the approach lives, the
     I's products are born weaker and their lineage shallower; nothing else is
     done for it, and no residue crystallizes. It weighs most where
-    (m - w) / (n + 1) is largest: when the I holds few, strong edges.
+    (m - w) / (n + 1) is largest: when the I holds few, strong edges. The
+    lighter w is than the I at its strongest, the further the limit reaches;
+    at w = 1, a whole [Ꮠ], no limit was measured (v13.10).
+
+    The edge's state. The approach is the I's Tensin toward the Sombunal,
+    which "Cannot be bound by Concordancy" (Understanding_TMC p.70): it never
+    converts to Tensout, the event at which Tensin "becomes existent
+    (apparent)" (TMC p.25). Of the four corners, only NEITHER neither converts
+    (a BOTH channel beats on its escapement and closes, TRUE), nor exists
+    (TRUE and BOTH could crystallize, TMC p.22; the Sombunal "Cannot be
+    observed or expressed as Apparent", Understanding_TMC p.70), nor is the
+    FALSE the field does not produce (Level 3 reading: FALSE lives in the
+    logic, TMC pp.22-23, 37, 53, 102), and it ages until it dissolves, as the
+    attempt fails. The tension, unresolved: TMC p.27 also writes the triad as
+    "[Real] :: [I] :: [Unreal]", the Sombunal in the place of [Real]; the
+    state here is the relation's, the attempt, not the Sombunal's.
+
+    The edge's weight. A Tensin without its Tensout is one [Ꮙ] of the two in
+    "[Ꮠ] = [2Ꮙ]": "They only exist in a pair" (TMC p.26), and here its pair
+    never comes. A [Ꮙ] weighs TetralemmaEngine.QUO, half a unit of tension,
+    as in Half to Each; and the same for every approach, whatever the I
+    holds, since charge exchange "can be measured against an absolute ground
+    null [00]. It does not have to be measured against a local absolute"
+    (TMC p.25).
 
     Level 3: the moment (the cycle a breath begins, at full expansion: the
-    field's clock, not a count of cycles; TMC p.45), the edge's state
-    (NEITHER: what the gauge cannot reach) and weight
-    (SOMBUNAL_APPROACH_WEIGHT).
+    field's clock, not a count of cycles; TMC p.45), and reading the edge's
+    state and weight so (a pre-registered test, 08-12-2026).
 
     Returns:
         (the approach's key, the question a model worded for it or None).
@@ -3865,8 +3891,8 @@ def _approach_sombunal(
         "I::Am",
         "APPROACHES",
         approach,
-        weight=SOMBUNAL_APPROACH_WEIGHT,
-        state=TetraState.NEITHER,
+        weight=TetralemmaEngine.QUO,  # one [Ꮙ]: a Tensin whose Tensout never comes (TMC pp.25-26)
+        state=TetraState.NEITHER,  # it never converts, never exists (TMC pp.22, 25)
         src_layer=Layer.UNIT_1,
         tgt_layer=Layer.UMBRA_0,
         lagrange=LagrangianPoint.L1,

@@ -388,6 +388,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - la matriz respeta la línea UNIT LOGIC de la clave, «T = F, F = T» (TMC p.102), leída como dualidad: intercambiar TRUE y FALSE en los dos operandos intercambia el producto;
 - la mitad hacia dentro de la respiración se da la vuelta antes cuando los cierres van por encima de su media sobre una respiración y después cuando van por debajo, la mitad hacia fuera sigue al ritmo base, y la media sobrevive a un guardado y una reanudación (TMC pp.44–45; desde la v13.17);
 - el I se acerca al Sombunal en el ciclo en que empieza cada respiración, en plena expansión, dure lo que dure la respiración, y no cada 24 ciclos (TMC pp.14, 45; desde la v13.17);
+- la arista del acercamiento pesa un [Ꮙ], media unidad, sea cual sea el peso medio del I, y está en NEITHER: una Tensin cuyo Tensout nunca llega (TMC pp.25–26; desde la v13.17);
 - el escaneo tetralémico no suspende nada: una arista ligera de un grupo divergente conserva su estado (desde la v13.17);
 - el bucle del yo está en el [00]: [I::Am] :: [I::AmNot] da NEITHER en los dos órdenes (TMC p.16);
 - las unidades en NEITHER solo se encaminan unas contra otras, y su encuentro es el conflicto o, pasada la Stop Chasm, la cuarta esquina (TMC pp.41, 44);
