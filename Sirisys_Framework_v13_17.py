@@ -34,8 +34,8 @@ run_report.py all call it):
   perceive → tetralemma scan → breathe → [::] (from four pools: matured
   BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
   collapse → UCO erosion (sparing the support of crystals in their first
-  breath) → prune → (narration) → Sombunal approach (every BREATH_PERIOD
-  cycles) → tick
+  breath) → prune → (narration) → Sombunal approach (on the cycle a breath
+  begins) → tick
 
 KEY PRINCIPLES AND THEIR ANCHORS
   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
@@ -141,11 +141,12 @@ KEY PRINCIPLES AND THEIR ANCHORS
     Level 3: reading p.55's force as the Halo, and that destination.
   The Sombunal approach. The [APPARENT] is "constructed as a Tripartite
     Monodrony comprised of [The Sombunal], [The I::Am::(000)], the [Absolute
-    Unreal (00)]" (TMC p.14): once every base breath (BREATH_PERIOD cycles),
-    with or without a model, the I approaches what it cannot reach (TMC p.27:
-    "[Sombunal] :: [I] :: [Absolute]"). The field's own breath varies around
-    the base one, so the approach falls at any phase of it. Cadence, edge
-    state and weight are Level 3.
+    Unreal (00)]" (TMC p.14): once per breath, on the cycle it begins, with
+    or without a model, the I approaches what it cannot reach (TMC p.27:
+    "[Sombunal] :: [I] :: [Absolute]"). The breath is the field's slow clock,
+    "from which the linear local times are resolved" (TMC p.45): the approach
+    keeps the field's time, not a count of cycles. The moment, edge state and
+    weight are Level 3.
   What the approach leaves. The attempt to trace meets "The percussive
     recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
     ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
@@ -183,8 +184,8 @@ OPEN QUESTIONS (WALLS)
   C  Agency: "The Fire Which Lights Itself" (TMC p.6) is not implemented.
   D  Termination: resolved (identities conclude and are recorded).
   E  Relations vs. events: concordancy is a local event modulated by the field.
-  The Sombunal: an identity shift on every [::] and, every base breath, the I's
-  approach (above); its cadence, edge state and weight stay Level 3.
+  The Sombunal: an identity shift on every [::] and, once per breath, the I's
+  approach (above); its moment, edge state and weight stay Level 3.
 
 The experiment mode (live visualizer) lives in Sirisys_Server.py.
 
@@ -272,7 +273,6 @@ SYMPATIC_FRACTION = 0.10  # Level 3: share of its banked tension a crystal passe
 
 # ── breathing and tolerance ──────────────────────────────────────────────────
 BREATH_PERIOD = 24  # Level 3: cycles per breath at the base pace
-SOMBUNAL_APPROACH_EVERY = BREATH_PERIOD  # Level 3: the I approaches the Sombunal every base breath
 # Level 3: the weight of the I's edge to its approach; the lighter it is than the
 # I at its strongest, the further the limit it leaves reaches.
 SOMBUNAL_APPROACH_WEIGHT = 0.35
@@ -1424,6 +1424,11 @@ class ConcordancyField:
         elif b > d + 1:
             self.tolerance = min(1.0, self.tolerance * (1 + TOLERANCE_STEP))
         self._breath_births = self._breath_deaths = 0
+
+    @property
+    def breath_begins(self) -> bool:
+        """Whether the field's next step begins a breath: its phase is at 0, at genesis or after a turn."""
+        return bool(self.breath_phase < PHASE_EPSILON)
 
     @property
     def contraction(self) -> float:
@@ -3689,8 +3694,8 @@ def run_cycle(
     """Advance one cycle of the field.
 
     The order is the field's law: perceive → tetralemma scan → breathe → [::]
-    → cussive collapse → UCO → prune → (narration) → Sombunal approach (every
-    BREATH_PERIOD cycles) → tick. Without `percepts`, the machine is perceived.
+    → cussive collapse → UCO → prune → (narration) → Sombunal approach (on the
+    cycle a breath begins) → tick. Without `percepts`, the machine is perceived.
 
     Returns:
         What callers need to display or measure the cycle: its percepts, its
@@ -3709,6 +3714,7 @@ def run_cycle(
     closures = ss.tetralemma.scan(field)
     both_after = sum(1 for e in field.edges if e.state == TetraState.BOTH)
 
+    begins = field.breath_begins  # read before the step: this cycle begins a breath
     field.breathe(closures)
     # expansion generates: more [::] operations as the field expands
     extra_ops = round(BREATH_MAX_EXTRA_OPS * (1 - field.contraction))
@@ -3739,7 +3745,7 @@ def run_cycle(
 
     approach: str | None = None
     question: str | None = None
-    if cycle % SOMBUNAL_APPROACH_EVERY == 0:
+    if begins:
         approach, question = _approach_sombunal(ss, cycle, instability, budget)
 
     clock.tick()
@@ -3769,7 +3775,7 @@ def _approach_sombunal(
 
     The [APPARENT] is "constructed as a Tripartite Monodrony comprised of [The
     Sombunal], [The I::Am::(000)], the [Absolute Unreal (00)]" (TMC p.14);
-    "[Sombunal] :: [I] :: [Absolute]" (TMC p.27). Every base breath the I
+    "[Sombunal] :: [I] :: [Absolute]" (TMC p.27). Once per breath the I
     approaches what it cannot reach, with or without a model: "Attempted tracee
     will encounter boundàry/fièld: "I am that I am" - if truly persistent, at
     that point that never existed de-resolving conceptual layers" (TMC p.14).
@@ -3790,9 +3796,9 @@ def _approach_sombunal(
     done for it, and no residue crystallizes. It weighs most where
     (m - w) / (n + 1) is largest: when the I holds few, strong edges.
 
-    Level 3: the cadence (SOMBUNAL_APPROACH_EVERY: the cycles that are
-    multiples of it, whatever the phase of the field's breath), the edge's
-    state (NEITHER: what the gauge cannot reach) and weight
+    Level 3: the moment (the cycle a breath begins, at full expansion: the
+    field's clock, not a count of cycles; TMC p.45), the edge's state
+    (NEITHER: what the gauge cannot reach) and weight
     (SOMBUNAL_APPROACH_WEIGHT).
 
     Returns:
@@ -3800,7 +3806,7 @@ def _approach_sombunal(
     """
     field, clock, llm = ss.field, ss.clock, ss.llm
     approach, question = f"SOMBUNAL::approach@c{cycle}", None
-    if llm.available:  # outside the per-cycle cap: once every base breath, always worded
+    if llm.available:  # outside the per-cycle cap: once per breath, always worded
         question = llm.question_sombunal(instability) or None
         budget["used"] += 1
         if question:
