@@ -34,7 +34,8 @@ run_report.py all call it):
   perceive → tetralemma scan → breathe → [::] (from four pools: matured
   BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
   collapse → UCO erosion (sparing the support of crystals in their first
-  breath) → prune → (narration) → Sombunal approach (once per breath) → tick
+  breath) → prune → (narration) → Sombunal approach (every BREATH_PERIOD
+  cycles) → tick
 
 KEY PRINCIPLES AND THEIR ANCHORS
   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
@@ -140,9 +141,11 @@ KEY PRINCIPLES AND THEIR ANCHORS
     Level 3: reading p.55's force as the Halo, and that destination.
   The Sombunal approach. The [APPARENT] is "constructed as a Tripartite
     Monodrony comprised of [The Sombunal], [The I::Am::(000)], the [Absolute
-    Unreal (00)]" (TMC p.14): once per breath, with or without a model, the I
-    approaches what it cannot reach (TMC p.27: "[Sombunal] :: [I] ::
-    [Absolute]"). Cadence, edge state and weight are Level 3.
+    Unreal (00)]" (TMC p.14): once every base breath (BREATH_PERIOD cycles),
+    with or without a model, the I approaches what it cannot reach (TMC p.27:
+    "[Sombunal] :: [I] :: [Absolute]"). The field's own breath varies around
+    the base one, so the approach falls at any phase of it. Cadence, edge
+    state and weight are Level 3.
   What the approach leaves. The attempt to trace meets "The percussive
     recussion paramountic [I am that I am]::[Impudence]::[I] < [a]::[apposite]
     ([A]::(:ADD:Property)", which "manifests in the apparent as a 'Null
@@ -180,7 +183,7 @@ OPEN QUESTIONS (WALLS)
   C  Agency: "The Fire Which Lights Itself" (TMC p.6) is not implemented.
   D  Termination: resolved (identities conclude and are recorded).
   E  Relations vs. events: concordancy is a local event modulated by the field.
-  The Sombunal: an identity shift on every [::] and, once per breath, the I's
+  The Sombunal: an identity shift on every [::] and, every base breath, the I's
   approach (above); its cadence, edge state and weight stay Level 3.
 
 The experiment mode (live visualizer) lives in Sirisys_Server.py.
@@ -269,7 +272,7 @@ SYMPATIC_FRACTION = 0.10  # Level 3: share of its banked tension a crystal passe
 
 # ── breathing and tolerance ──────────────────────────────────────────────────
 BREATH_PERIOD = 24  # Level 3: cycles per breath at the base pace
-SOMBUNAL_APPROACH_EVERY = BREATH_PERIOD  # Level 3: the I approaches the Sombunal once per breath
+SOMBUNAL_APPROACH_EVERY = BREATH_PERIOD  # Level 3: the I approaches the Sombunal every base breath
 # Level 3: the weight of the I's edge to its approach; the lighter it is than the
 # I at its strongest, the further the limit it leaves reaches.
 SOMBUNAL_APPROACH_WEIGHT = 0.35
@@ -1234,7 +1237,7 @@ class ConcordancyField:
         self.halo_to_null: float = 0.0  # what the Halo backed up that no construct could hold (lifetime)
         self.breath_phase: float = 0.0  # [000] breathing (TMC p.44), radians
         self.breaths: int = 0  # completed breaths (the slow clock)
-        self.closure_mean: float | None = None  # the closures' running mean over a breath
+        self.closure_mean: float | None = None  # the closures' running mean over a base breath
         # TOLERANCE: the field's own, self-adjusted width for
         # crystallization (CONF). 1.0 = nominal thresholds.
         self.tolerance: float = 1.0
@@ -1383,13 +1386,13 @@ class ConcordancyField:
         tensile clustering 'Constructive Interferences'" (TMC p.44): the inward
         half (phase 0 → π) advances at the pace of the cycle's closures (the
         BOTH channels that reach the quantum) against their running mean over a
-        breath; the outward half at the base pace. "It goes Outward and Inward
+        base breath; the outward half at the base pace. "It goes Outward and Inward
         at the same time, although not at the exact same pace. The mismatch
         creates the pulse of life" (Sirisys on X, 27-11-2018). The breath, and
         with it the slow clock "from which the linear local times are resolved"
         (TMC p.45), lasts as the field makes it: about 25.5 cycles, varying ~5 %.
 
-        Level 3: pacing by closures, the mean over a breath, the bounds.
+        Level 3: pacing by closures, the mean over a base breath, the bounds.
         """
         k = closures
         m = k if self.closure_mean is None else self.closure_mean + (k - self.closure_mean) / BREATH_PERIOD
@@ -3202,14 +3205,14 @@ class UCO:
         age, and one erosion inside the breath can take it under the floor or
         suspend it into NEITHER: the admission would be undone, and the crystal
         would conclude before it was durable. So the UCO spares that support
-        while the crystal is younger than a breath, in passes counted from its
-        birth (collapse runs before the UCO in a cycle, so the birth pass is
-        the first):
+        for BREATH_PERIOD passes, a base breath, counted from its birth
+        (collapse runs before the UCO in a cycle, so the birth pass is the
+        first):
 
             spared at pass t  ⇔  t − t_birth < BREATH_PERIOD
 
         (Construct.first_breath counts the passes left); then it erodes like
-        any other. Level 3: the span of one breath, as in the admission.
+        any other. Level 3: the span of a base breath, as in the admission.
 
         Returns:
             How many constructs had a BOTH edge suspended into NEITHER.
@@ -3686,8 +3689,8 @@ def run_cycle(
     """Advance one cycle of the field.
 
     The order is the field's law: perceive → tetralemma scan → breathe → [::]
-    → cussive collapse → UCO → prune → (narration) → Sombunal approach (once
-    per breath) → tick. Without `percepts`, the machine is perceived.
+    → cussive collapse → UCO → prune → (narration) → Sombunal approach (every
+    BREATH_PERIOD cycles) → tick. Without `percepts`, the machine is perceived.
 
     Returns:
         What callers need to display or measure the cycle: its percepts, its
@@ -3766,7 +3769,7 @@ def _approach_sombunal(
 
     The [APPARENT] is "constructed as a Tripartite Monodrony comprised of [The
     Sombunal], [The I::Am::(000)], the [Absolute Unreal (00)]" (TMC p.14);
-    "[Sombunal] :: [I] :: [Absolute]" (TMC p.27). Once per breath the I
+    "[Sombunal] :: [I] :: [Absolute]" (TMC p.27). Every base breath the I
     approaches what it cannot reach, with or without a model: "Attempted tracee
     will encounter boundàry/fièld: "I am that I am" - if truly persistent, at
     that point that never existed de-resolving conceptual layers" (TMC p.14).
@@ -3787,16 +3790,17 @@ def _approach_sombunal(
     done for it, and no residue crystallizes. It weighs most where
     (m - w) / (n + 1) is largest: when the I holds few, strong edges.
 
-    Level 3: the cadence (SOMBUNAL_APPROACH_EVERY), the phase (the cycle a
-    breath begins), the edge's state (NEITHER: what the gauge cannot reach) and
-    weight (SOMBUNAL_APPROACH_WEIGHT).
+    Level 3: the cadence (SOMBUNAL_APPROACH_EVERY: the cycles that are
+    multiples of it, whatever the phase of the field's breath), the edge's
+    state (NEITHER: what the gauge cannot reach) and weight
+    (SOMBUNAL_APPROACH_WEIGHT).
 
     Returns:
         (the approach's key, the question a model worded for it or None).
     """
     field, clock, llm = ss.field, ss.clock, ss.llm
     approach, question = f"SOMBUNAL::approach@c{cycle}", None
-    if llm.available:  # outside the per-cycle cap: once per breath, always worded
+    if llm.available:  # outside the per-cycle cap: once every base breath, always worded
         question = llm.question_sombunal(instability) or None
         budget["used"] += 1
         if question:

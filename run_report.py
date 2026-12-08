@@ -40,7 +40,7 @@ WHAT THE REPORT COMPARES
   1000-cycle window, flicker <= 5 %, no growth trend, flat cost of the cycle
   itself (model time excluded), bounded top-3 energy. Each run also records the
   tolerance the field sets for itself, a trace of every cycle, the topology
-  twice per breath and the ledger head after every cycle.
+  every 12 cycles (twice per base breath) and the ledger head after every cycle.
 
 MODEL HEALTH
   A model that fails or answers empty would leave the field's output without
@@ -794,7 +794,7 @@ def check_model(
     if intermediary.available:
         # at most MAX calls per cycle in the full arm (names, without memory; with the
         # standard profile one of them narrates, with a thread), plus the question
-        # that words the Sombunal approach once per breath, with a thread; that
+        # that words the Sombunal approach every base breath, with a thread; that
         # question alone in the questions arm
         every = S.SOMBUNAL_APPROACH_EVERY
         questions = 1 / every + (0 if args.determinism or args.skip_questions_arm else 1 / every)
@@ -929,7 +929,7 @@ def _print_arm(name: str, arm: "Record", log: Log) -> None:
         f"empty {s['model_empty']}  errors {s['errors']}"
     )
     log(f"  {'':9} ledger heads {[r['ledger_head'][:16] for r in arm['runs']]}")
-    if name == "llm":  # the model's own answers, to judge (Rule 0.4)
+    if name == "llm":  # the model's own answers, to judge whether they are names alone
         samples = arm["runs"][0]["llm"]["health"]["samples"]
         for kind in ("name", "conflict"):
             if samples.get(kind):

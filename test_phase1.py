@@ -432,7 +432,7 @@ check(
     f"{asked} empty answers; same ledger: {muted == alone}",
 )
 
-# The approach to the Sombunal, a law of the field: once per breath, with no model
+# The approach to the Sombunal, a law of the field: every base breath, with no model
 with quiet():
     S.set_ledger(S.ProofLedger(None))
     ss = S.new_session(S.LLMIntermediary(backend="none"))
@@ -454,7 +454,7 @@ with quiet():
 every = S.SOMBUNAL_APPROACH_EVERY
 expected = [f"SOMBUNAL::approach@c{c}" if c % every == 0 else None for c in range(300)]
 check(
-    "the I approaches the Sombunal once per breath, with no model: a construct the field names, related to "
+    "the I approaches the Sombunal every base breath, with no model: a construct the field names, related to "
     "the I and never an operand of [::]",
     made == expected
     and every == S.BREATH_PERIOD
@@ -1193,7 +1193,7 @@ progress = [line.split()[1] for line in p.stdout.splitlines() if line.startswith
 given = [line for line in p.stdout.splitlines() if line.split()[:1] == ["names"]]
 (tools / "sirisys_report.json").unlink(missing_ok=True)
 check(
-    "a short run shows its progress, and at the end the names the model gave (Rule 0.4)",
+    "a short run shows its progress, and at the end the names the model gave, to judge",
     p.returncode == 0 and progress == ["0", "2", "4", "6"] and given and "Name " in given[0],
     f"progress at cycles {progress}; {given[0].strip()[:60] if given else 'no names line'}",
 )

@@ -58,7 +58,7 @@ This installs `numpy` and `psutil` (the field and its real percepts: without `ps
 
 ### What a model does
 
-A model is optional and, since v13.5, does not change the dynamics: it translates. The field names what it produces (construct keys are its own) and, once per breath, the I approaches the Sombunal, with or without a model. With one, an intermediary gives emergents and conflicts readable names, narrates the field and words each approach to the Sombunal as a question. What it says is kept as the construct's label (`label`), which the console, the views and the reports show and no law reads: a life with a model seals the same ledger as one without, and replays from its history even when the model runtime is not deterministic. Every request carries a seed derived from the ledger head and the request itself. Names are asked for without memory: the request carries only what is being named (with its parents' labels, which the field keeps) and is not kept in any history, so a name depends on what it translates, not on earlier names. The question of each approach and the narration keep a thread: each request sends the last 12 messages of that thread, and the intermediary keeps the last 20. Up to v13.4 the model's names were the construct keys and its questions entered the field as constructs.
+A model is optional and, since v13.5, does not change the dynamics: it translates. The field names what it produces (construct keys are its own) and, every base breath (24 cycles), the I approaches the Sombunal, with or without a model. With one, an intermediary gives emergents and conflicts readable names, narrates the field and words each approach to the Sombunal as a question. What it says is kept as the construct's label (`label`), which the console, the views and the reports show and no law reads: a life with a model seals the same ledger as one without, and replays from its history even when the model runtime is not deterministic. Every request carries a seed derived from the ledger head and the request itself. Names are asked for without memory: the request carries only what is being named (with its parents' labels, which the field keeps) and is not kept in any history, so a name depends on what it translates, not on earlier names. The question of each approach and the narration keep a thread: each request sends the last 12 messages of that thread, and the intermediary keeps the last 20. Up to v13.4 the model's names were the construct keys and its questions entered the field as constructs.
 
 ### Choosing it
 
@@ -80,10 +80,10 @@ Keep the same backend, model, profile and machine across runs you intend to comp
 
 A model that fails or answers empty would leave the output without labels, without notice: the run would look like a run with a model and not be one. `sirisys_measures.ModelHealth` prevents that.
 
-- Before a run, `run_report.py` and `live_c2.py` make two real calls, one name of each kind (an emergent construct and a conflict), and do not start if the answers are missing or empty. `run_report.py` prints the answers (`live_c2.py` records them in its file): they must be names alone, not sentences. At the end, `run_report.py` also prints the first names the model gave during the run.
+- Before a run, `run_report.py` and `live_c2.py` make three real calls: one name of each kind (an emergent construct and a conflict), and a question with a run's thread, timed for the estimate below. They do not start if a name is missing or empty. `run_report.py` prints the answers (`live_c2.py` records them in its file): they must be names alone, not sentences. At the end, `run_report.py` also prints the first names the model gave during the run.
 - During the run they stop (exit code 3) when 3 calls in a row fail, or more than 10 % of the last 50 fail or come back empty. The output is still written, marked `aborted`, with the reason.
 - The probe records which model exactly answered (with Ollama: digest, size, parameters and quantization), and the health report keeps the first answers of each kind.
-- The probe times two names, asked for without memory, and one question with a full thread, as in a run (with a thread the call is several times slower), and estimates the model time from them. It is an upper bound; the machine's free memory counts too.
+- The two names are asked for without memory and the question carries a full thread, as in a run (with a thread a call is several times slower); from their times the probe estimates the model time. It is an upper bound; the machine's free memory counts too.
 - Experiment mode watches the same way: when the watch trips, the engine pauses once and the live view says why; Play goes on.
 
 -----
@@ -313,7 +313,7 @@ $D_w$ is the number of crystals born in 1000-cycle window $w$ that live at least
 - `arms`: for each arm a summary over its runs, and each run in full: the criteria and their verdict, the ledger head (and after every cycle), a trace of every cycle, the topology (§6), what was perceived, lifespans, the crystals, every label the model gave, including those of constructs that died in the cycle they were born in (`labels`: cycle, kind —`name`, `conflict` or `question`—, the two constructs as the model saw them, the label, and the model's whole answer, which the label cuts to 120 characters), the key and label of each construct that crystallized (`crystal_labels`), the pool telemetry, the model's health, the shape of every answer the field received (kind and length, which the semantic null replays) and any errors. The criteria include `flicker_share_after_genesis`, flicker among the crystals born after the first 100 cycles: exploratory, not part of the verdict.
 - `aborted`, `determinism` (with `--determinism`) and `console`, everything the run printed.
 
-**Exit codes.** 0 the report is written; 1 the framework lacks a mechanism the report measures; 2 live percepts were asked for and the machine cannot be perceived (no `psutil`); 3 a model was asked for and is missing or does not answer, or it stopped answering during the run (the report is then marked `aborted`).
+**Exit codes.** 0 the report is written; 1 the framework lacks a mechanism the report measures; 2 the arguments are not understood, or live percepts were asked for and the machine cannot be perceived (no `psutil`); 3 a model was asked for and is missing or does not answer, or it stopped answering during the run (the report is then marked `aborted`).
 
 -----
 
@@ -323,17 +323,19 @@ Run them from the project folder. None uses a model unless asked.
 
 | Command | What it measures | Output |
 |---|---|---|
-| `measure_phase3.py [cycles] [framework file]` | The criteria on synthetic streams 0, 1 and 2 (default 5,000 cycles each) | `phase3_measurements.json`, and PASS, FAIL or n/a (under 1,000 cycles nothing is judged) per stream on screen |
+| `measure_phase3.py [cycles] [framework file]` | The criteria on synthetic streams 0, 1 and 2, standard profile (default 5,000 cycles each) | `phase3_measurements.json`, and PASS, FAIL or n/a (under 1,000 cycles nothing is judged) per stream on screen |
 | `soak.py [cycles] [stream]` | One long life on synthetic percepts (default 50,000 cycles, stream 0): memory, cost, non-repetition, durable crystallization; a measure the life is too short for is null | JSON on standard output |
 | `live_c2.py [cycles] [none\|ollama\|anthropic] [standard\|minimal] [--replay FILE]` | The machine's real percepts over a long life (default 3,000 cycles, no model, standard profile); with `--replay`, the percepts a previous run recorded | JSON on standard output; messages for the person running it on the terminal |
 
 ```bash
-python3 measure_phase3.py                                   # about a minute
-python3 soak.py 50000 > soak_result.json                    # about 3 minutes
+python3 measure_phase3.py                                   # under a minute
+python3 soak.py 50000 > soak_result.json                    # about 2 minutes
 python3 live_c2.py 10000 none minimal > live_none.json      # real percepts, no model (about 10 minutes)
 python3 live_c2.py 3000 ollama minimal > live_ollama.json   # real percepts, the local model
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # the same percepts, no model
 ```
+
+With the standard profile and 5,000 cycles or fewer, the energy criterion fails by chance in about one life in twenty; at 10,000 cycles none has been seen to. With v13.17, stream 0 at the default length is one of those lives (its top-3 energy ends at 1.40 times its first half), so `measure_phase3.py` shows FAIL for it and PASS for streams 1 and 2.
 
 `live_c2.py` records the criteria and their verdict, the topology, what the field perceived (counts per 1000 cycles and the whole sequence, one entry per cycle) and the Sombunal questions the model worded; with a model, also every label it gave (`labels`) and those of the constructs that crystallized (`crystal_labels`). With a model it probes and watches it as `run_report.py` does; when the model fails, it stops with exit code 3, the JSON still written and marked `aborted`. It also records the framework file and its sha256[:16], the machine it ran on (as `run_report.py` does) and when. Real percepts read the machine through `psutil`; without it the machine cannot be perceived, so `live_c2.py` does not start (exit code 2), nor with arguments it does not understand or a replay file that is missing or holds no cycle. The other tools stop the same way, with their usage, on arguments they do not understand. Leave the machine idle during a run whose results you intend to compare.
 
@@ -419,7 +421,7 @@ The segment size is 32 MB; `SIRISYS_SEGMENT_BYTES` changes it. To check a ledger
 python3 -c "from sirisys_loader import load_framework; print(load_framework().verify_ledger('sirisys_runs/<run>/ledger.jsonl'))"
 ```
 
-It answers `ok` and the number of proofs or, for a damaged record, the position of the first proof that does not belong and why.
+It answers with `ok`, the number of proofs (`count`) and, for a damaged record, the position of the first proof that does not belong (`error_at`) and why (`reason`).
 
 **Versions.** Framework files follow `Sirisys_Framework_vX_Y.py`, and every program loads the highest version in the folder (v13_16 is above v13_9). Experiment mode and the reports say which one they loaded, and `python3 sirisys_loader.py` says which one would be loaded. A name that does not match exactly, such as `Sirisys_Framework_v13_7_backup.py`, is ignored. To reproduce a run with one file, or to keep a long-lived instance on the framework it was born with:
 
