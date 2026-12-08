@@ -542,7 +542,7 @@ class ModelHealth:
 
         Two real completions, one of each kind of name the field asks for: an
         emergent construct, which may include loading the model, then a
-        conflict. Their answers are the samples Rule 0.4 judges. A name is asked
+        conflict. Their answers are the samples a run's names are judged by. A name is asked
         for without memory, so its latency is the bare one. A third call, a
         question, is timed with a full thread, as the calls that keep one (the
         approach's question, the narration) carry the last messages of it: that

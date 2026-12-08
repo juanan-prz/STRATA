@@ -58,7 +58,7 @@ Instala `numpy` y `psutil` (el campo y sus perceptos reales: sin `psutil` la má
 
 ### Qué hace un modelo
 
-El modelo es opcional y, desde la v13.5, no cambia la dinámica: traduce. El campo nombra lo que produce (las claves de los constructos son suyas) y, una vez por respiración, el I se acerca al Sombunal, con modelo o sin él. Con modelo, un intermediario pone nombres legibles a los emergentes y a los conflictos, narra el campo y formula como pregunta cada acercamiento al Sombunal. Lo que dice se guarda como etiqueta del constructo (`label`), que muestran la consola, las vistas y los informes, y ninguna ley la lee: una vida con modelo sella el mismo ledger que sin él, y se reproduce desde su historia aunque el motor del modelo no sea determinista. Cada petición lleva una semilla derivada de la cabeza del ledger y de la propia petición. Los nombres se piden sin memoria: la petición lleva solo lo que se nombra (con las etiquetas de sus padres, que guarda el campo) y no queda en ningún historial, así que un nombre depende de lo que traduce y no de los nombres anteriores. La pregunta de cada acercamiento y la narración llevan un hilo: cada petición envía los 12 últimos mensajes de ese hilo, y el intermediario guarda los 20 últimos. Hasta la v13.4 los nombres del modelo eran las claves de los constructos y sus preguntas entraban en el campo como constructos.
+El modelo es opcional y, desde la v13.5, no cambia la dinámica: traduce. El campo nombra lo que produce (las claves de los constructos son suyas) y, cada respiración base (24 ciclos), el I se acerca al Sombunal, con modelo o sin él. Con modelo, un intermediario pone nombres legibles a los emergentes y a los conflictos, narra el campo y formula como pregunta cada acercamiento al Sombunal. Lo que dice se guarda como etiqueta del constructo (`label`), que muestran la consola, las vistas y los informes, y ninguna ley la lee: una vida con modelo sella el mismo ledger que sin él, y se reproduce desde su historia aunque el motor del modelo no sea determinista. Cada petición lleva una semilla derivada de la cabeza del ledger y de la propia petición. Los nombres se piden sin memoria: la petición lleva solo lo que se nombra (con las etiquetas de sus padres, que guarda el campo) y no queda en ningún historial, así que un nombre depende de lo que traduce y no de los nombres anteriores. La pregunta de cada acercamiento y la narración llevan un hilo: cada petición envía los 12 últimos mensajes de ese hilo, y el intermediario guarda los 20 últimos. Hasta la v13.4 los nombres del modelo eran las claves de los constructos y sus preguntas entraban en el campo como constructos.
 
 ### Cómo elegirlo
 
@@ -80,10 +80,10 @@ Usa el mismo backend, modelo, perfil y máquina en las ejecuciones que vayas a c
 
 Un modelo que falla o responde vacío dejaría la salida sin etiquetas sin avisar: la ejecución parecería una ejecución con modelo sin serlo. `sirisys_measures.ModelHealth` lo impide.
 
-- Antes de empezar, `run_report.py` y `live_c2.py` hacen dos llamadas reales, una de cada tipo de nombre (un constructo emergente y un conflicto), y no arrancan si las respuestas faltan o llegan vacías. `run_report.py` imprime las respuestas (`live_c2.py` las guarda en su archivo): tienen que ser nombres solos, no frases. Al final, `run_report.py` imprime también los primeros nombres que dio el modelo durante la ejecución.
+- Antes de empezar, `run_report.py` y `live_c2.py` hacen tres llamadas reales: una de cada tipo de nombre (un constructo emergente y un conflicto), y una pregunta con el hilo de una ejecución, cronometrada para la estimación de abajo. No arrancan si un nombre falta o llega vacío. `run_report.py` imprime las respuestas (`live_c2.py` las guarda en su archivo): tienen que ser nombres solos, no frases. Al final, `run_report.py` imprime también los primeros nombres que dio el modelo durante la ejecución.
 - Durante la ejecución se detienen (código de salida 3) si fallan 3 llamadas seguidas, o si fallan o llegan vacías más del 10 % de las últimas 50. El resultado se escribe igualmente, marcado como `aborted` y con el motivo.
 - La prueba inicial registra qué modelo respondió exactamente (con Ollama: digest, tamaño, parámetros y cuantización), y el informe de salud guarda las primeras respuestas de cada tipo.
-- La prueba inicial cronometra dos nombres, que se piden sin memoria, y una pregunta con el hilo lleno, como en una ejecución (con hilo, la llamada es varias veces más lenta), y estima con ellas el tiempo de modelo. Es un máximo; la memoria libre de la máquina también cuenta.
+- Los dos nombres se piden sin memoria y la pregunta lleva el hilo lleno, como en una ejecución (con hilo, una llamada es varias veces más lenta); con sus tiempos, la prueba inicial estima el tiempo de modelo. Es un máximo; la memoria libre de la máquina también cuenta.
 - El modo experimento vigila igual: si la vigilancia salta, el motor se pausa una vez y la vista en vivo dice por qué; Play continúa.
 
 -----
@@ -313,7 +313,7 @@ $D_w$ son los cristales nacidos en la ventana $w$ de 1000 ciclos que viven al me
 - `arms`: para cada brazo, un resumen de sus ejecuciones y cada ejecución completa: los criterios y su veredicto, la cabeza del ledger (también tras cada ciclo), una traza de cada ciclo, la topología (§6), lo percibido, las duraciones de vida, los cristales, todas las etiquetas que dio el modelo, también las de constructos que murieron en su mismo ciclo (`labels`: ciclo, tipo —`name`, `conflict` o `question`—, los dos constructos tal como el modelo los vio, la etiqueta y la respuesta entera del modelo, que la etiqueta recorta a 120 caracteres), la clave y la etiqueta de cada constructo que cristalizó (`crystal_labels`), la telemetría de las reservas, la salud del modelo, la forma de cada respuesta que recibió el campo (tipo y longitud, que el nulo semántico repite) y los errores, si los hay. Los criterios incluyen `flicker_share_after_genesis`, el parpadeo entre los cristales nacidos tras los primeros 100 ciclos: exploratorio, no entra en el veredicto.
 - `aborted`, `determinism` (con `--determinism`) y `console`, todo lo que imprimió la ejecución.
 
-**Códigos de salida.** 0: el informe está escrito; 1: al framework le falta un mecanismo que el informe mide; 2: se pidieron los perceptos reales y la máquina no se puede percibir (sin `psutil`); 3: se pidió un modelo y falta o no responde, o dejó de responder durante la ejecución (el informe queda entonces marcado como `aborted`).
+**Códigos de salida.** 0: el informe está escrito; 1: al framework le falta un mecanismo que el informe mide; 2: los argumentos no se entienden, o se pidieron los perceptos reales y la máquina no se puede percibir (sin `psutil`); 3: se pidió un modelo y falta o no responde, o dejó de responder durante la ejecución (el informe queda entonces marcado como `aborted`).
 
 -----
 
@@ -323,17 +323,19 @@ Ejecútalas desde la carpeta del proyecto. Ninguna usa modelo salvo que se pida.
 
 | Orden | Qué mide | Resultado |
 |---|---|---|
-| `measure_phase3.py [ciclos] [archivo del framework]` | Los criterios en los flujos sintéticos 0, 1 y 2 (5000 ciclos cada uno por defecto) | `phase3_measurements.json`, y PASS, FAIL o n/a (por debajo de 1000 ciclos no se juzga) por flujo en pantalla |
+| `measure_phase3.py [ciclos] [archivo del framework]` | Los criterios en los flujos sintéticos 0, 1 y 2, con el perfil estándar (5000 ciclos cada uno por defecto) | `phase3_measurements.json`, y PASS, FAIL o n/a (por debajo de 1000 ciclos no se juzga) por flujo en pantalla |
 | `soak.py [ciclos] [flujo]` | Una vida larga con perceptos sintéticos (50 000 ciclos y flujo 0 por defecto): memoria, coste, no repetición, cristalización duradera; una medida para la que la vida es demasiado corta queda en null | JSON por la salida estándar |
 | `live_c2.py [ciclos] [none\|ollama\|anthropic] [standard\|minimal] [--replay ARCHIVO]` | Los perceptos reales de la máquina durante una vida larga (3000 ciclos, sin modelo y perfil standard por defecto); con `--replay`, los perceptos que grabó una ejecución anterior | JSON por la salida estándar; los mensajes para quien la ejecuta, en la terminal |
 
 ```bash
-python3 measure_phase3.py                                   # alrededor de un minuto
-python3 soak.py 50000 > soak_result.json                    # unos 3 minutos
+python3 measure_phase3.py                                   # menos de un minuto
+python3 soak.py 50000 > soak_result.json                    # unos 2 minutos
 python3 live_c2.py 10000 none minimal > live_none.json      # perceptos reales, sin modelo (unos 10 minutos)
 python3 live_c2.py 3000 ollama minimal > live_ollama.json   # perceptos reales, con el modelo local
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # los mismos perceptos, sin modelo
 ```
+
+Con el perfil estándar y 5000 ciclos o menos, el criterio de la energía falla por azar en torno a una vida de cada veinte; a 10 000 ciclos no se ha visto. Con la v13.17, el flujo 0 a la longitud por defecto es una de esas vidas (su energía top-3 acaba en 1,40 veces la de su primera mitad), así que `measure_phase3.py` da FAIL para él y PASS para los flujos 1 y 2.
 
 `live_c2.py` registra los criterios y su veredicto, la topología, lo que percibió el campo (recuentos por cada 1000 ciclos y la secuencia completa, una entrada por ciclo) y las preguntas al Sombunal que formuló el modelo; con modelo, también todas las etiquetas que dio (`labels`) y las de los constructos que cristalizaron (`crystal_labels`). Con modelo, lo prueba y lo vigila como `run_report.py`; si el modelo falla, se detiene con código de salida 3, y el JSON se escribe igualmente, marcado como `aborted`. Registra también el archivo del framework y su sha256[:16], la máquina en la que corrió (como `run_report.py`) y cuándo. Los perceptos reales leen la máquina a través de `psutil`; sin él la máquina no se puede percibir, así que `live_c2.py` no arranca (código de salida 2), como tampoco con argumentos que no entiende o con un archivo de repetición que falta o no guarda ningún ciclo. Las demás herramientas se paran igual, con su modo de uso, ante argumentos que no entienden. No uses la máquina durante una ejecución cuyos resultados vayas a comparar.
 
@@ -419,7 +421,7 @@ El tamaño de segmento es de 32 MB; `SIRISYS_SEGMENT_BYTES` lo cambia. Para comp
 python3 -c "from sirisys_loader import load_framework; print(load_framework().verify_ledger('sirisys_runs/<ejecución>/ledger.jsonl'))"
 ```
 
-Responde `ok` y el número de pruebas o, si el registro está dañado, la posición de la primera prueba que no encaja y por qué.
+Responde con `ok`, el número de pruebas (`count`) y, si el registro está dañado, la posición de la primera prueba que no encaja (`error_at`) y por qué (`reason`).
 
 **Versiones.** Los archivos del framework siguen el formato `Sirisys_Framework_vX_Y.py`, y cada programa carga la versión más alta de la carpeta (v13_16 va por encima de v13_9). El modo experimento y los informes dicen cuál han cargado, y `python3 sirisys_loader.py` dice cuál se cargaría. Un nombre que no encaje exactamente, como `Sirisys_Framework_v13_7_backup.py`, se ignora. Para reproducir una ejecución con un archivo concreto, o mantener una instancia longeva en el framework con el que nació:
 

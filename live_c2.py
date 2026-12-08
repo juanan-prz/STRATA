@@ -18,7 +18,7 @@ ledger as the replayed run"), when it replays the whole of it.
 
 Writes one JSON document to standard output (redirect it to a file):
 - the Phase 3 criteria (sirisys_measures.LifeCriteria) and their verdict;
-- the topology trace (field_topology), twice per breath;
+- the topology trace (field_topology), every 12 cycles (twice per base breath);
 - what the field perceived: counts per 1000 cycles, and the whole sequence,
   one string per cycle, events separated by ";", each "REL TARGET WEIGHT STATE";
 - the questions in which a model worded the Sombunal approach, per 1000 cycles;

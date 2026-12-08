@@ -53,6 +53,7 @@ live_*.json
 *_report.json
 machine.txt
 control.txt
+control_long.txt
 e0.txt
 *.jsonl
 *.jsonl.gz
