@@ -212,7 +212,7 @@ import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass, fields
 from enum import Enum
 from itertools import combinations
@@ -532,12 +532,15 @@ GENESIS_HASH = "0" * 64
 _PROOF_FIELDS = tuple(f.name for f in fields(ProofObject))
 GZIP_LEVEL = 6  # compression of a closed segment
 READ_CHUNK = 65536  # bytes read at a time when a line's start is searched backwards
+# The two serializations of a proof, built once (json.dumps would build each on every call):
+# the canonical one the chain hashes, and the one a ledger line is written in.
+_CANONICAL = json.JSONEncoder(sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+_LINE = json.JSONEncoder(sort_keys=True, ensure_ascii=False)
 
 
 def _proof_payload(d: Record) -> str:
     """Return the canonical serialization used for chaining (chain_hash excluded)."""
-    d = {k: v for k, v in d.items() if k != "chain_hash"}
-    return json.dumps(d, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return _CANONICAL.encode({k: v for k, v in d.items() if k != "chain_hash"})
 
 
 def _chain(prev_hash: str, payload: str) -> str:
@@ -740,16 +743,17 @@ class ProofLedger:
         with self._lock:
             p.seq = self.count
             p.prev_hash = self.head
-            # one shallow dict serves the chain and the line (the same JSON as asdict)
-            d = {f: getattr(p, f) for f in _PROOF_FIELDS}
-            p.chain_hash = _chain(self.head, _proof_payload(d))
+            # one shallow dict serves the chain and the line (the same JSON as asdict):
+            # the payload is the proof without its chain_hash, which then joins it
+            d = {f: getattr(p, f) for f in _PROOF_FIELDS if f != "chain_hash"}
+            p.chain_hash = _chain(self.head, _CANONICAL.encode(d))
             d["chain_hash"] = p.chain_hash
             self.last_time = tuple(p.time)
             self.head = p.chain_hash
             self.count += 1
             fh, path = self._fh, self.path
             if fh is not None and path is not None:
-                line = json.dumps(d, sort_keys=True, ensure_ascii=False) + "\n"
+                line = _LINE.encode(d) + "\n"
                 fh.write(line)
                 fh.flush()
                 self._active_bytes += len(line.encode("utf-8"))
@@ -1383,14 +1387,34 @@ class ConcordancyField:
         For an Apparent, the state it crystallized in (incontrovertible); for a
         construct with no edge, NEITHER.
         """
-        c = self.constructs.get(name)
-        if c is not None and c.crystal_state is not None:
-            return c.crystal_state
-        counts: dict[TetraState, float] = defaultdict(float)
-        for e in self.edges:
-            if name in (e.src, e.tgt):
-                counts[e.state] += e.weight
-        return max(counts, key=counts.__getitem__) if counts else TetraState.NEITHER
+        return self.dominant_states((name,))[name]
+
+    def dominant_states(self, names: Iterable[str]) -> dict[str, TetraState]:
+        """Return the dominant state of each of `names` (see dominant_state), in one pass over the edges.
+
+        Each construct's weights are summed in the order of the edges, and a tie
+        goes to the state met first: as many single readings would give.
+        """
+        states: dict[str, TetraState] = {}
+        counts: dict[str, dict[TetraState, float]] = {}
+        for name in names:
+            c = self.constructs.get(name)
+            if c is not None and c.crystal_state is not None:
+                states[name] = c.crystal_state
+            else:
+                counts[name] = {}
+        if counts:
+            for e in self.edges:
+                k = counts.get(e.src)
+                if k is not None:
+                    k[e.state] = k.get(e.state, 0.0) + e.weight
+                if e.tgt != e.src:
+                    k = counts.get(e.tgt)
+                    if k is not None:
+                        k[e.state] = k.get(e.state, 0.0) + e.weight
+        for name, k in counts.items():
+            states[name] = max(k, key=k.__getitem__) if k else TetraState.NEITHER
+        return states
 
     # ── breathing ────────────────────────────────────────────────────────
     def breathe(self, closures: int = 0) -> None:
@@ -2474,13 +2498,9 @@ class ConcordancyOperator:
             (n for n, c in field.constructs.items() if c.layer == Layer.APPARENT and n not in ZERO_POINTS),
             key=lambda n: (-energy[n], n),
         )[: self.EXCHANGE_POOL_CAP]
-        unreal_cs = [
-            n
-            for n in active
-            if n not in ANCHORS
-            and not n.startswith("SOMBUNAL::")
-            and field.dominant_state(n) == TetraState.NEITHER
-        ]
+        candidates = [n for n in active if n not in ANCHORS and not n.startswith("SOMBUNAL::")]
+        states = field.dominant_states(candidates)
+        unreal_cs = [n for n in candidates if states[n] == TetraState.NEITHER]
         return both_cs, conflict_cs, exchange_cs, unreal_cs
 
     def _ordered_pairs(
@@ -2513,7 +2533,7 @@ class ConcordancyOperator:
                 for b in group_b:
                     if a != b:
                         pairs.add((a, b) if a < b else (b, a))
-        now = field.clock.T
+        now = str(field.clock.T)  # the time as the key writes it, (era, offset), once for every pair
         return sorted(
             pairs,
             reverse=True,
@@ -2548,8 +2568,8 @@ class ConcordancyOperator:
         if x_name in ZERO_POINTS or y_name in ZERO_POINTS:
             return None
 
-        x_state = field.dominant_state(x_name)
-        y_state = field.dominant_state(y_name)
+        states = field.dominant_states((x_name, y_name))
+        x_state, y_state = states[x_name], states[y_name]
         result_state = self.COMPATIBLE.get((x_state, y_state))
         # Opposite handedness: the operation is ordered (TMC Law 6, p.35).
         # The leader (x — the older operand, chosen by scan_and_apply) resolves
@@ -3121,11 +3141,9 @@ class CussiveCollapseEngine:
         # TMC p.22: "The non-existent [00] or Absolute Unreal cannot be an
         # apparent". Only a unit whose dominant state holds its "is" (TRUE or
         # BOTH) may crystallize.
-        existent = {
-            n
-            for n, c in field.constructs.items()
-            if c.layer == Layer.UNIT_1 and field.dominant_state(n) in EXISTENT_STATES
-        }
+        units = [n for n, c in field.constructs.items() if c.layer == Layer.UNIT_1]
+        states = field.dominant_states(units)
+        existent = {n for n in units if states[n] in EXISTENT_STATES}
         for e in field.edges:
             tension[e.tgt] += e.weight * clock.tension(e.born_at)
             # One breath ahead: a support that holds now but not at the next
