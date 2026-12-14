@@ -399,6 +399,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - nothing leaves the field without a termination proof;
 - no crystal concludes in the cycle it forms;
 - conflicts respect the Stop Chasm and the Adsurdic depth (TMC p.41);
+- a conflict's weight stays between 0.1925 and 0.525 down to the Adsurdic depth, and the chance that erosion suspends a BOTH channel never exceeds 0.85: both bounds hold by construction, with no caps;
 - the anchors never conclude, and I::Am, I::AmNot and SYSTEM never crystallize;
 - a pair enters a cycle at most once, so the foundational pair [I::Am] :: [I::AmNot] concords at most once per cycle;
 - the tolerance stays between its floor and 1;

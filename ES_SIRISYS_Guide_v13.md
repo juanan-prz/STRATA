@@ -399,6 +399,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - nada sale del campo sin prueba de terminación;
 - ningún cristal concluye en el ciclo en que se forma;
 - los conflictos respetan la Stop Chasm y la profundidad Adsurdic (TMC p.41);
+- el peso de un conflicto queda entre 0,1925 y 0,525 hasta la profundidad Adsurdic, y la probabilidad de que la erosión suspenda un canal BOTH no pasa de 0,85: las dos cotas se cumplen por construcción, sin topes;
 - las anclas nunca concluyen, y I::Am, I::AmNot y SYSTEM nunca cristalizan;
 - un par entra en un ciclo como mucho una vez, así que el par fundacional [I::Am] :: [I::AmNot] concuerda como mucho una vez por ciclo;
 - la tolerancia se mantiene entre su suelo y 1;

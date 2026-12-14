@@ -2386,15 +2386,13 @@ class ConcordancyOperator:
     CF_BASE_WEIGHT = 0.35  # Level 3: base edge weight for new conflict
     CF_MIN_ENERGY = 0.30  # Level 3: the least umbragiac_score (raised by UCO erosion) for pool C
     MAX_CONFLICTS_PER_CYCLE = 2  # Stop Chasm: prevents combinatorial growth
-    # Level 3: a conflict's weight. Each level of depth takes CF_DEPTH_STEP off
-    # (to CF_DEPTH_FLOOR at least), each earlier reversion adds CF_REVERSION_STEP
-    # (to CF_REVERSION_CAP at most), within [CF_WEIGHT_MIN, CF_WEIGHT_MAX].
+    # Level 3: a conflict's weight. Each level of depth takes CF_DEPTH_STEP off,
+    # each earlier reversion adds CF_REVERSION_STEP (to CF_REVERSION_CAP at most).
+    # With depth at most MAX_CF_DEPTH, it lies between 0.35 × 0.55 = 0.1925 (the
+    # deepest, no reversion) and 0.35 × 1.5 = 0.525 (the first level, the cap).
     CF_DEPTH_STEP = 0.15
-    CF_DEPTH_FLOOR = 0.4
     CF_REVERSION_STEP = 0.10
     CF_REVERSION_CAP = 0.5
-    CF_WEIGHT_MIN = 0.15
-    CF_WEIGHT_MAX = 0.80
     MIN_PAIR_ENERGY = 1e-6  # the least energy a pair's draw is weighted by
     LONE_MEAN_WEIGHT = 0.5  # Level 3: the mean weight of a construct with no edge
 
@@ -2633,13 +2631,7 @@ class ConcordancyOperator:
             for e in field.edges
             if (e.src == x_name and e.tgt == y_name) or (e.src == y_name and e.tgt == x_name)
         )
-        depth_att = max(self.CF_DEPTH_FLOOR, 1.0 - (cf_depth - 1) * self.CF_DEPTH_STEP)
-        rev_factor = min(self.CF_REVERSION_CAP, rev_count * self.CF_REVERSION_STEP)
-        cf_weight = float(
-            np.clip(
-                self.CF_BASE_WEIGHT * (1.0 + rev_factor) * depth_att, self.CF_WEIGHT_MIN, self.CF_WEIGHT_MAX
-            )
-        )
+        cf_weight = self.conflict_weight(cf_depth, rev_count)
 
         # Name the conflict: the key is the field's own; a model's name for it
         # is its label, read by no law (CONF).
@@ -2864,6 +2856,17 @@ class ConcordancyOperator:
             )
 
     # ── readings and records ─────────────────────────────────────────────
+    @classmethod
+    def conflict_weight(cls, cf_depth: int, reversions: int) -> float:
+        """Return the weight of a conflict at depth `cf_depth` after `reversions` earlier reversions.
+
+        Each level of depth takes CF_DEPTH_STEP off; each reversion adds
+        CF_REVERSION_STEP, to CF_REVERSION_CAP at most (Level 3).
+        """
+        depth_att = 1.0 - (cf_depth - 1) * cls.CF_DEPTH_STEP
+        rev_factor = min(cls.CF_REVERSION_CAP, reversions * cls.CF_REVERSION_STEP)
+        return cls.CF_BASE_WEIGHT * (1.0 + rev_factor) * depth_att
+
     def _energy_map(self, field: ConcordancyField) -> dict[str, float]:
         """Return each construct's relational energy.
 
@@ -2923,8 +2926,9 @@ class ConcordancyOperator:
 class TetralemmaEngine:
     """The tetralemma scan: ages and closes BOTH channels, and arms new ones."""
 
-    BOTH_THRESHOLD = 0.55  # Level 3: two divergent edges above it hold a contradiction (BOTH)
-    DIVERGENCE_FLOOR = 0.15  # Level 3: lighter edges take no part in divergence
+    # Level 3: two divergent edges above it hold a contradiction (BOTH); lighter
+    # edges take no part in divergence
+    BOTH_THRESHOLD = 0.55
 
     # Eventuality is enforced on EXCHANGE, not on age.
     # Understanding_TMC p.65: "Once sufficient recursion is exchanged, structural
@@ -2962,7 +2966,7 @@ class TetralemmaEngine:
         """
         grouped: dict[tuple[str, str], list[ConcordancyEdge]] = defaultdict(list)
         for e in field.edges:
-            if e.weight > self.DIVERGENCE_FLOOR:
+            if e.weight > self.BOTH_THRESHOLD:
                 grouped[(e.src, e.rel)].append(e)
 
         updates = 0
@@ -3004,7 +3008,7 @@ class TetralemmaEngine:
         armed_pairs = 0
         for edges in grouped.values():
             for e1, e2 in combinations(edges, 2):
-                if e1.tgt == e2.tgt or e1.weight <= self.BOTH_THRESHOLD or e2.weight <= self.BOTH_THRESHOLD:
+                if e1.tgt == e2.tgt:
                     continue
                 # Each channel beats on its own escapement (TMC p.24): only an
                 # edge that enters BOTH starts its age afresh, wherever it
@@ -3237,10 +3241,9 @@ class UCO:
     DENSITY_GAIN = 0.4  # how much the field's BOTH density raises the zone's threshold
     INTENSITY = 0.25  # weight eroded per unit of contradiction density
     # The chance a BOTH edge suspends: SUSPEND_BY_DENSITY × density + SUSPEND_BY_SCORE ×
-    # score / SCORE_CAP, at most SUSPEND_CAP.
+    # score / SCORE_CAP. Both readings are at most 1, so it is at most 0.5 + 0.35 = 0.85.
     SUSPEND_BY_DENSITY = 0.5
     SUSPEND_BY_SCORE = 0.35
-    SUSPEND_CAP = 0.85
     EVENT_LOG_CAP = 200  # umbragiac events kept
     SHOWN_ABOVE = 0.1  # scores the console lists (display only)
     SHOWN_TOP = 3  # how many it lists
@@ -3363,10 +3366,9 @@ class UCO:
         """
         c.umbragiac_score = min(self.SCORE_CAP, c.umbragiac_score + contradiction_density)
         decay_mag = contradiction_density * self.INTENSITY
-        p_collapse = min(
-            self.SUSPEND_CAP,
+        p_collapse = (
             contradiction_density * self.SUSPEND_BY_DENSITY
-            + (c.umbragiac_score / self.SCORE_CAP) * self.SUSPEND_BY_SCORE,
+            + (c.umbragiac_score / self.SCORE_CAP) * self.SUSPEND_BY_SCORE
         )
 
         affected = 0

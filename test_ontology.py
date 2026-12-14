@@ -772,6 +772,20 @@ check(
 check("nothing leaves the field without a TERMINATE proof", not broken["vanished_silently"])
 check("at most MAX_CONFLICTS_PER_CYCLE conflicts in a cycle (Stop Chasm, TMC p.41)", not broken["stop_chasm"])
 check("conflict recursion never passes MAX_CF_DEPTH (Adsurdic threshold, TMC p.41)", not broken["adsurdic"])
+# Five Level 3 constants were removed because they never act: CF_DEPTH_FLOOR, CF_WEIGHT_MIN
+# and CF_WEIGHT_MAX bounded a conflict's weight, SUSPEND_CAP the UCO's chance to suspend, and
+# DIVERGENCE_FLOOR lay below BOTH_THRESHOLD. What they claimed holds by construction, while
+# the other constants stay as they are.
+weights = [CO.conflict_weight(d, r) for d in range(1, CO.MAX_CF_DEPTH + 1) for r in range(50)]
+suspend_max = S.UCO.SUSPEND_BY_DENSITY + S.UCO.SUSPEND_BY_SCORE
+check(
+    "the bounds of the five removed constants hold by construction",
+    min(weights) >= 0.15
+    and max(weights) <= 0.80
+    and suspend_max <= 0.85
+    and S.TetralemmaEngine.BOTH_THRESHOLD >= 0.15,
+    f"conflict weight {min(weights):.4f}..{max(weights):.4f}; suspension at most {suspend_max:.2f}",
+)
 check("the anchors never conclude", not broken["anchor_concluded"])
 with quiet():
     S.set_ledger(S.ProofLedger(None))
