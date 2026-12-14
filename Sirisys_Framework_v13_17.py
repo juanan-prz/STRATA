@@ -363,7 +363,20 @@ def join_states(x: TetraState, y: TetraState) -> TetraState:
 # Formal definition: Li = fi(Z, C)   where Z = Zero Points, C = active constructs
 # Invariant: ∀C, ∃(Z, L) such that I(C) ⊇ {wC, Zi, Lj}
 #
-# Mapping to our operations (extension by structural analogy):
+# The points are labels: no behavior reads them. Each equilibrium (p.78) is
+# already resolved in the field by a law anchored in TMC or CONF, most of them
+# a function of the field's state, fi(C); turning the labels into policy would
+# set an interpretive design to govern the dynamics.
+#   L1 safety vs. liveness          — the tolerance, adjusted once per breath (CONF)
+#   L2 redundancy vs. efficiency    — the Halo's repair of a crystal's support, the
+#                                     literal "repair coding" (TMC pp.14, 47, 55)
+#   L3 local vs. global identity    — cussive collapse (TMC pp.14, 22, 45)
+#   L4 proof depth vs. performance  — the Adsurdic depth, the UCO and the limit the
+#                                     Sombunal approach leaves (TMC pp.14, 41)
+#   L5 entropy vs. determinism      — orient(key): entropy enters only by perception
+#                                     (TMC p.42)
+#
+# The labels on our operations (extension by structural analogy, Level 3):
 #   L1 — concordancy synthesis  (safety=don't lose tension, liveness=generate z)
 #   L2 — conflict materialization (redundancy=track irresolvability, efficiency cost)
 #   L3 — cussive collapse → Apparent (local tension → global incontrovertible truth)
@@ -1637,7 +1650,10 @@ class ConcordancyField:
         the [000] or [00] levels" (TMC p.45): the repair is a separate term,
         `repaired`, in breaths. A BOTH edge does not age and takes nothing;
         what no side can take is not kept in the field: it goes to the null,
-        accounted (halo_to_null; see _back_up_halo). Level 3: the currency
+        accounted (halo_to_null; see _back_up_halo). Nor is it banked in the
+        crystal: a crystal relays a share of what it holds to its products
+        (sympatic exchange, TMC p.24), so it would flow back out, away from the
+        center, against "ONLY toward the [00]" (TMC p.47). Level 3: the currency
         (repairing the support), the equal shares, and reading p.55's force as
         the Halo.
         """
