@@ -566,7 +566,7 @@
     <div class="panel-section"><h3 title="tags on constructs and proofs (DeOS Compiler Guide pp.77–80); they do not yet govern any decision">Lagrangian</h3><div id="lagrangian-list"></div></div>
     <div class="panel-section">
       <h3 title="the candidates for [::] this cycle, and what was done with them">Pool telemetry</h3>
-      <div class="stat-row" title="matured BOTH · energetic conflicts · exchangeable crystals (the 12 most energetic) · unreal units (dominant NEITHER; they pair only among themselves)"><span class="stat-key">pools B·C·X·U</span><span class="stat-val" id="t-pool">—</span></div>
+      <div class="stat-row" title="matured BOTH · exchangeable crystals (the 12 most energetic) · unreal units (dominant NEITHER, conflicts included; they pair only among themselves)"><span class="stat-key">pools B·X·U</span><span class="stat-val" id="t-pool">—</span></div>
       <div class="stat-row" title="[::] operations that gave a product, of those tried"><span class="stat-key">[::] ok/tried</span><span class="stat-val" id="t-exec">—</span></div>
       <div class="stat-row" title="products with I::Am or I::AmNot as an operand · with a crystal as an operand"><span class="stat-key">foundational · exchange</span><span class="stat-val" id="t-ops">—</span></div>
       <canvas id="telem-chart"></canvas>
@@ -1876,7 +1876,7 @@ function renderBreathing(snap) {
 
 function renderPoolTelemetry(snap) {
   const t = snap.telemetry || {};
-  setText('t-pool', [t.both_pool_size, t.conflict_pool_size, t.exchange_pool_size, t.unreal_pool_size]
+  setText('t-pool', [t.both_pool_size, t.exchange_pool_size, t.unreal_pool_size]
     .map(v => v ?? '—').join(' · '));
   setText('t-exec', (t.executions_successful || 0) + '/' + (t.executions_attempted || 0));
   setText('t-ops', [t.foundational_executions, t.exchange_executions].map(v => v ?? '—').join(' · '));

@@ -629,8 +629,8 @@ check(
     and ur.concordancy.pool_telemetry[-1].get("unreal_pool_size") == len(unreal),
     f"{len(unreal)} unreal units, met {[op['state'] for op in met]}, {len(mixed)} mixed",
 )
-# A conflict is unreal too (TMC pp.44, 22, 41): a conflict in NEITHER, below the conflict pool's energy,
-# meets an unreal unit and gives a deeper conflict; it is never paired with an existent unit
+# A conflict is unreal too (TMC pp.44, 22, 41): a conflict in NEITHER meets an unreal unit and gives a
+# deeper conflict; it is never paired with an existent unit
 with quiet():
     S.set_ledger(S.ProofLedger(None))
     uc = S.new_session(S.LLMIntermediary(backend="none"))
@@ -659,10 +659,38 @@ check(
     "deeper conflict (TMC p.41); it is never paired with an existent unit",
     "CF::x" in cf_unreal
     and "UC::t" not in cf_unreal
-    and cf_field.constructs["CF::x"].umbragiac_score < CO.CF_MIN_ENERGY
     and any(op["state"] == "CONFLICT" and op["depth"] == 3 for op in cf_met)
     and not cf_mixed,
     f"{len(cf_met)} encounters {[(op['state'], op.get('depth')) for op in cf_met]}, {len(cf_mixed)} mixed",
+)
+# Two conflicts give an ordinary conflict (TMC pp.44, 102): CONFLICT × CONFLICT is NEITHER × NEITHER, and it
+# reverts like any other, one level deeper, in NEITHER on UMBRA_0. The first releases of v13.17 made it a BOTH
+# "synthesis" on UNIT_1, and this check fails with it. Conflicts have no pool of their own: they meet in U
+with quiet():
+    S.set_ledger(S.ProofLedger(None))
+    cc = S.new_session(S.LLMIntermediary(backend="none"))
+cc_field = cc.field
+for name in ("CF::a", "CF::b"):
+    cc_field.add_construct(name, S.Layer.UMBRA_0)
+    cc_field.constructs[name].conflict = True
+    cc_field.constructs[name].umbragiac_score = 1.0  # energetic: no pool takes conflicts by their energy
+    cc_field.add_edge("I::AmNot", "::", name, weight=0.6, state=N_, concordancy_depth=2)
+with quiet():
+    cc.concordancy.scan_and_apply(cc_field, 0, {"used": 0})
+cc_pair = {"CF::a", "CF::b"}
+cc_ops = [op for op in cc.concordancy._ops_log if op.get("cycle") == 0 and {op["x"], op["y"]} == cc_pair]
+cc_new = [cc_field.constructs.get(op["z"]) for op in cc_ops]
+cc_edges = [e for op in cc_ops for e in cc_field.edges if e.tgt == op["z"]]
+check(
+    "two conflicts give an ordinary conflict (TMC pp.44, 102): CONFLICT × CONFLICT reverts like any "
+    "NEITHER × NEITHER, one level deeper, in NEITHER on UMBRA_0; there is no conflict pool",
+    [(op["state"], op["depth"]) for op in cc_ops] == [("CONFLICT", 3)]
+    and all(c is not None and c.conflict and c.layer == S.Layer.UMBRA_0 for c in cc_new)
+    and [(e.src, e.state) for e in cc_edges] == [("I::AmNot", N_)]
+    and "conflict_pool_size" not in cc.concordancy.pool_telemetry[-1]
+    and not hasattr(CO, "CF_MIN_ENERGY"),
+    f"{[(op['state'], op.get('depth')) for op in cc_ops]}, "
+    f"{[(c.layer.name, c.conflict) for c in cc_new if c]}, {[(e.src, e.state.value) for e in cc_edges]}",
 )
 # A conflict does not mature (v13.14): TMC names no growth of a conflict's energy. Until v13.13 a conflict
 # whose parents were still in the field and had just reverted gained score each cycle ("intensify"). The

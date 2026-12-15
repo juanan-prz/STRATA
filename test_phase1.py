@@ -1467,6 +1467,13 @@ MUTANTS: dict[str, list[tuple[str, str, bool]]] = {
     "the self's loop at the [00]": [
         ('{x_name, y_name} == {"I::Am", "I::AmNot"}', '{x_name, y_name} == {"I::AmNot", "I::Am"}', ONCE)
     ],
+    "two conflicts give an ordinary conflict": [
+        (
+            "weight=cf_weight,\n            state=TetraState.NEITHER,",
+            "weight=cf_weight,\n            state=TetraState.BOTH,",
+            ONCE,
+        )
+    ],
     "a crystal's first breath": [("e.tgt in young", "e.src in young", ONCE)],
     "every closure counted": [("return matured", "return int(matured)", ONCE)],
     "the breath at the field's pace": [("field.breathe(closures)", "field.breathe(0)", ONCE)],

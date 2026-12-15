@@ -141,7 +141,7 @@ Espacio funciona justo después de hacer clic en cualquier botón. Un botón al 
 - *Counters*: ciclo, T, constructos, aristas, apparents (cada cristalización de la instancia; los Zero Points son cristales desde el principio), concluidos, conflictos, aristas BOTH, cierres en el ciclo, reencarnaciones, energía top-3, inestabilidad (la parte de los constructos no cristalizados que es inestable de algún modo) y hace cuántos ciclos se formó el último cristal.
 - *Breathing*: respiraciones completas, contracción (0 en plena expansión, 1 en plena contracción) y la tolerancia que el campo se fija a sí mismo una vez por respiración. Desde la v13.17 la contracción va al ritmo de los cierres del campo, así que una respiración dura unos 25,5 ciclos y varía.
 - *Layers*, *Modes*, *Lagrangian*: la población por capa, por modo de existencia y por etiqueta lagrangiana. Las etiquetas aún no gobiernan ninguna decisión.
-- *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, conflictos con energía, cristales intercambiables y unidades irreales, como *pools B·C·X·U*), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
+- *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, cristales intercambiables y unidades irreales, conflictos incluidos, como *pools B·X·U*), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
 - *Criteria*: ver más abajo.
 - *Filters*: ocultan o muestran constructos por capa y aristas por estado del tetralema.
 
@@ -335,7 +335,7 @@ python3 live_c2.py 3000 ollama minimal > live_ollama.json   # perceptos reales, 
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # los mismos perceptos, sin modelo
 ```
 
-Con el perfil estándar y 5000 ciclos o menos, el criterio de la energía falla por azar en torno a una vida de cada veinte; a 10 000 ciclos no se ha visto. Con la v13.17, el flujo 0 a la longitud por defecto es una de esas vidas (su energía top-3 acaba en 1,40 veces la de su primera mitad), así que `measure_phase3.py` da FAIL para él y PASS para los flujos 1 y 2.
+Con el perfil estándar y 5000 ciclos o menos, el criterio de la energía falla por azar en torno a una vida de cada veinte; a 10 000 ciclos no se ha visto. Con la v13.17, `measure_phase3.py` da PASS para los tres flujos; con sus publicaciones anteriores al 15-12-2026, el flujo 0 a la longitud por defecto era una de esas vidas (su energía top-3 acababa en 1,40 veces la de su primera mitad).
 
 `live_c2.py` registra los criterios y su veredicto, la topología, lo que percibió el campo (recuentos por cada 1000 ciclos y la secuencia completa, una entrada por ciclo) y las preguntas al Sombunal que formuló el modelo; con modelo, también todas las etiquetas que dio (`labels`) y las de los constructos que cristalizaron (`crystal_labels`). Con modelo, lo prueba y lo vigila como `run_report.py`; si el modelo falla, se detiene con código de salida 3, y el JSON se escribe igualmente, marcado como `aborted`. Registra también el archivo del framework y su sha256[:16], la máquina en la que corrió (como `run_report.py`) y cuándo. Los perceptos reales leen la máquina a través de `psutil`; sin él la máquina no se puede percibir, así que `live_c2.py` no arranca (código de salida 2), como tampoco con argumentos que no entiende o con un archivo de repetición que falta o no guarda ningún ciclo. Las demás herramientas se paran igual, con su modo de uso, ante argumentos que no entienden. No uses la máquina durante una ejecución cuyos resultados vayas a comparar.
 
@@ -393,6 +393,7 @@ Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno
 - el bucle del yo está en el [00]: [I::Am] :: [I::AmNot] da NEITHER en los dos órdenes (TMC p.16);
 - las unidades en NEITHER solo se encaminan unas contra otras, y su encuentro es el conflicto o, pasada la Stop Chasm, la cuarta esquina (TMC pp.41, 44);
 - un conflicto en NEITHER también es irreal: se encuentra con una unidad irreal y da un conflicto más profundo, y nunca se empareja con una unidad existente (TMC pp.22, 41, 44);
+- dos conflictos dan un conflicto ordinario, un nivel más profundo y en NEITHER, y los conflictos no tienen pool propio (TMC pp.44, 102; desde la v13.17);
 - un conflicto no madura: con sus padres aún en el campo y revirtiendo, no gana nada, y el ciclo es el mismo que sin ellos (desde la v13.14);
 - un cristal solo se admite si su soporte se sostendría todavía una respiración después (TMC pp.14, 22, 45), y la erosión de la contradicción respeta ese soporte durante la primera respiración del cristal, hasta que la portadora del campo ha dado una vuelta desde su nacimiento, y eso sobrevive a un guardado y una reanudación;
 - lo que se disuelve de los intercambios de un cristal repara su soporte, nunca por encima de su fuerza al nacer, y un soporte BOTH no recibe nada (TMC pp.47, 55, 14); la reparación se conserva al guardar y reanudar;

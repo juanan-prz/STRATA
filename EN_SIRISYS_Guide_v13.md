@@ -141,7 +141,7 @@ Space works right after a click on any button. A button reached with the keyboar
 - *Counters*: cycle, T, constructs, edges, apparents (every crystallization in the instance; the Zero Points are crystals from the start), concluded, conflicts, BOTH edges, closures in the cycle, reincarnations, top-3 energy, instability (the share of uncrystallized constructs unstable in some way) and how many cycles ago the last crystal formed.
 - *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction) and the tolerance the field sets for itself once per breath. Since v13.17 the contraction goes at the pace of the field's closures, so a breath lasts about 25.5 cycles and varies.
 - *Layers*, *Modes*, *Lagrangian*: the population by layer, by existence mode and by Lagrangian tag. The tags do not yet govern any decision.
-- *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, energetic conflicts, exchangeable crystals and unreal units, as *pools B·C·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
+- *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, exchangeable crystals and unreal units, conflicts among them, as *pools B·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
 - *Criteria*: see below.
 - *Filters*: hide or show constructs by layer and edges by tetralemmic state.
 
@@ -335,7 +335,7 @@ python3 live_c2.py 3000 ollama minimal > live_ollama.json   # real percepts, the
 python3 live_c2.py 3000 none minimal --replay live_ollama.json > live_replay.json   # the same percepts, no model
 ```
 
-With the standard profile and 5,000 cycles or fewer, the energy criterion fails by chance in about one life in twenty; at 10,000 cycles none has been seen to. With v13.17, stream 0 at the default length is one of those lives (its top-3 energy ends at 1.40 times its first half), so `measure_phase3.py` shows FAIL for it and PASS for streams 1 and 2.
+With the standard profile and 5,000 cycles or fewer, the energy criterion fails by chance in about one life in twenty; at 10,000 cycles none has been seen to. With v13.17, `measure_phase3.py` shows PASS for the three streams; with its releases before 15-12-2026, stream 0 at the default length was one of those lives (its top-3 energy ended at 1.40 times its first half).
 
 `live_c2.py` records the criteria and their verdict, the topology, what the field perceived (counts per 1000 cycles and the whole sequence, one entry per cycle) and the Sombunal questions the model worded; with a model, also every label it gave (`labels`) and those of the constructs that crystallized (`crystal_labels`). With a model it probes and watches it as `run_report.py` does; when the model fails, it stops with exit code 3, the JSON still written and marked `aborted`. It also records the framework file and its sha256[:16], the machine it ran on (as `run_report.py` does) and when. Real percepts read the machine through `psutil`; without it the machine cannot be perceived, so `live_c2.py` does not start (exit code 2), nor with arguments it does not understand or a replay file that is missing or holds no cycle. The other tools stop the same way, with their usage, on arguments they do not understand. Leave the machine idle during a run whose results you intend to compare.
 
@@ -393,6 +393,7 @@ No API key, no Ollama and no network: where a model is needed, a local stand-in 
 - the self's loop is at the [00]: [I::Am] :: [I::AmNot] gives NEITHER in either order (TMC p.16);
 - units in NEITHER are routed only against each other, and their encounter is the conflict or, past the Stop Chasm, the fourth corner (TMC pp.41, 44);
 - a conflict in NEITHER is unreal too: it meets an unreal unit and gives a deeper conflict, and is never paired with an existent unit (TMC pp.22, 41, 44);
+- two conflicts give an ordinary conflict, one level deeper and in NEITHER, and conflicts have no pool of their own (TMC pp.44, 102; since v13.17);
 - a conflict does not mature: with its parents still in the field and reverting, it gains nothing, and the cycle is the same as without them (since v13.14);
 - a crystal is admitted only if its support would still hold one breath later (TMC pp.14, 22, 45), and the erosion of contradiction spares that support during the crystal's first breath, until the field's carrier has turned once since its birth, which survives a save and a resume;
 - what dissolves of a crystal's exchanges repairs its support, never past its strength at birth, and a BOTH support takes nothing (TMC pp.47, 55, 14); the repair survives a save and a resume;

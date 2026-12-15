@@ -199,6 +199,13 @@ def integrity_checks() -> tuple[dict[str, bool], str]:
         # a conflict whose dominant state is NEITHER is unreal too (TMC pp.22, 44)
         "a conflict in NEITHER is unreal too": unreal is not None and "conflict" not in unreal.group(1),
         "a conflict does not mature": not hasattr(S.ConcordancyOperator, "intensify_conflicts"),
+        # CONFLICT × CONFLICT reverts like any NEITHER × NEITHER, and no pool takes conflicts (TMC pp.44, 102)
+        "two conflicts give an ordinary conflict": re.search(
+            r"weight=cf_weight,\s*state=TetraState\.NEITHER,\s*src_layer=Layer\.UMBRA_0,\s*tgt_layer=Layer\.UMBRA_0,",
+            src,
+        )
+        is not None
+        and not hasattr(S.ConcordancyOperator, "CF_MIN_ENERGY"),
         # the product of [I::Am] :: [I::AmNot] is the [00] (TMC p.16)
         "the self's loop at the [00]": re.search(
             r'if \{x_name, y_name\} == \{"I::Am", "I::AmNot"\}:\s*result_state = TetraState\.NEITHER', src

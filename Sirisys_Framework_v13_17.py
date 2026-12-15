@@ -31,11 +31,10 @@ WHAT THE FIELD IS
 
 ONE CYCLE (run_cycle — the only definition; run(), the server and
 run_report.py all call it):
-  perceive → tetralemma scan → breathe → [::] (from four pools: matured
-  BOTH, energetic conflicts, exchangeable crystals, the unreal) → cussive
-  collapse → UCO erosion (sparing the support of crystals in their first
-  breath) → prune → (narration) → Sombunal approach (on the cycle a breath
-  begins) → tick
+  perceive → tetralemma scan → breathe → [::] (from three pools: matured
+  BOTH, exchangeable crystals, the unreal) → cussive collapse → UCO
+  erosion (sparing the support of crystals in their first breath) → prune
+  → (narration) → Sombunal approach (on the cycle a breath begins) → tick
 
 KEY PRINCIPLES AND THEIR ANCHORS
   No PRNG. Every choice is orient(key): a hash of the ledger head (the whole
@@ -53,9 +52,9 @@ KEY PRINCIPLES AND THEIR ANCHORS
     that "cannot be an apparent" (TMC p.22), stays in the field and enters
     [::] only against another such unit: their NEITHER × NEITHER is the
     conflict, or past the cap the fourth corner. A conflict in NEITHER is an
-    unreal charge too, so it meets the unreal: a deeper conflict, a
-    CONFLICT × CONFLICT synthesis, or past the Adsurdic depth silence
-    (TMC p.41). Which units count as unreal (by their dominant state, the
+    unreal charge too, so it meets the unreal: a deeper conflict, or past
+    the Adsurdic depth silence (TMC p.41). Two conflicts are no exception:
+    their NEITHER × NEITHER reverts like any other. Which units count as unreal (by their dominant state, the
     conflicts among them), and that they share the one orientation draw, are
     Level 3.
   [::] from the key. [::] "may be rendered as the [ALU(arithmetic logic
@@ -2332,8 +2331,8 @@ class LLMIntermediary:
 # (TMC p.22), routed only against each other (TMC p.44), conflicts included.
 # Discordancy is informative: it generates first-class ontological structure.
 #
-# Lifecycle of a conflict: BORN (in NEITHER; a CONFLICT × CONFLICT synthesis, in
-# BOTH) → ROUTED against the unreal while it stays in NEITHER (TMC p.44), deeper
+# Lifecycle of a conflict: BORN (in NEITHER, on UMBRA_0, also of two conflicts)
+# → ROUTED against the unreal while it stays in NEITHER (TMC p.44), deeper
 # up to the Adsurdic depth and silent past it (TMC p.41) → DECAY (pruned). TMC
 # names no maturing of a conflict, and none is coded. A conflict crystallizes
 # only by the rule every unit is asked: an existent dominant state (TMC p.22)
@@ -2384,7 +2383,6 @@ class ConcordancyOperator:
     # from the fifth level reads the exponent of [s⁻⁵]; TMC gives no count for the chasm.
     MAX_CF_DEPTH = 4  # Adsurdic Threshold for conflict recursion
     CF_BASE_WEIGHT = 0.35  # Level 3: base edge weight for new conflict
-    CF_MIN_ENERGY = 0.30  # Level 3: the least umbragiac_score (raised by UCO erosion) for pool C
     MAX_CONFLICTS_PER_CYCLE = 2  # Stop Chasm: prevents combinatorial growth
     # Level 3: a conflict's weight. Each level of depth takes CF_DEPTH_STEP off,
     # each earlier reversion adds CF_REVERSION_STEP (to CF_REVERSION_CAP at most).
@@ -2417,7 +2415,7 @@ class ConcordancyOperator:
     ) -> list[str]:
         """Select this cycle's concordancy pairs and execute [x] :: [y], up to `max_ops` products.
 
-        The pairs come from four pools (_pools) and are taken in the order of
+        The pairs come from three pools (_pools) and are taken in the order of
         their orientation draw (_ordered_pairs); the older operand leads (TMC
         Law 6, p.35). A pair enters a cycle at most once, so the foundational
         pair [I::Am] :: [I::AmNot] concords at most once per cycle.
@@ -2426,13 +2424,12 @@ class ConcordancyOperator:
             The names of the products made, in the order they were made.
         """
         energy = self._energy_map(field)
-        both_cs, conflict_cs, exchange_cs, unreal_cs = self._pools(field, energy)
-        ordered = self._ordered_pairs(field, energy, both_cs, conflict_cs, exchange_cs, unreal_cs)
+        both_cs, exchange_cs, unreal_cs = self._pools(field, energy)
+        ordered = self._ordered_pairs(field, energy, both_cs, exchange_cs, unreal_cs)
 
         telem: dict[str, int] = {
             "cycle": cycle,
             "both_pool_size": len(both_cs),
-            "conflict_pool_size": len(conflict_cs),
             "exchange_pool_size": len(exchange_cs),
             "unreal_pool_size": len(unreal_cs),
             "candidate_pairs": len(ordered),
@@ -2461,13 +2458,11 @@ class ConcordancyOperator:
 
     def _pools(
         self, field: ConcordancyField, energy: dict[str, float]
-    ) -> tuple[list[str], list[str], list[str], list[str]]:
-        """Return the four pools a cycle's pairs are drawn from: B, C, X and U.
+    ) -> tuple[list[str], list[str], list[str]]:
+        """Return the three pools a cycle's pairs are drawn from: B, X and U.
 
         Pool B — constructs, crystals aside, with a BOTH edge that has stayed in
                  BOTH for BOTH_MATURITY_THRESHOLD cycles or more.
-        Pool C — conflict constructs, crystals aside, with umbragiac_score >=
-                 CF_MIN_ENERGY.
         Pool X — EXCHANGEABLE APPARENTS (TMC p.22): crystallized constructs
                  re-enter exchange without losing incontrovertibility. This is
                  where recursion lives: the Marenth Recursive "Echos in Time"
@@ -2480,7 +2475,11 @@ class ConcordancyOperator:
                  them. Unreal charges "can only be routed against each other"
                  (TMC p.44): they pair only among themselves, and their
                  NEITHER × NEITHER is the conflict.
-        Zero Points are in none: they are the Universal apparents.
+        Zero Points are in none: they are the Universal apparents. Conflicts
+        have no pool of their own: one in NEITHER is in U. (The first releases
+        of v13.17 and earlier versions had a pool C, conflicts with an
+        umbragiac score of 0.30 or more, which fed only the CONFLICT × CONFLICT
+        synthesis; it seldom held two conflicts at once.)
         """
         matured: set[str] = set()
         for e in field.edges:
@@ -2491,7 +2490,6 @@ class ConcordancyOperator:
             n: c for n, c in field.constructs.items() if c.layer != Layer.APPARENT and n not in ZERO_POINTS
         }
         both_cs = [n for n in active if n in matured]
-        conflict_cs = [n for n, c in active.items() if c.conflict and c.umbragiac_score >= self.CF_MIN_ENERGY]
         exchange_cs = sorted(
             (n for n, c in field.constructs.items() if c.layer == Layer.APPARENT and n not in ZERO_POINTS),
             key=lambda n: (-energy[n], n),
@@ -2499,14 +2497,13 @@ class ConcordancyOperator:
         candidates = [n for n in active if n not in ANCHORS and not n.startswith("SOMBUNAL::")]
         states = field.dominant_states(candidates)
         unreal_cs = [n for n in candidates if states[n] == TetraState.NEITHER]
-        return both_cs, conflict_cs, exchange_cs, unreal_cs
+        return both_cs, exchange_cs, unreal_cs
 
     def _ordered_pairs(
         self,
         field: ConcordancyField,
         energy: dict[str, float],
         both_cs: list[str],
-        conflict_cs: list[str],
         exchange_cs: list[str],
         unreal_cs: list[str],
     ) -> list[tuple[str, str]]:
@@ -2522,7 +2519,6 @@ class ConcordancyOperator:
         pairs: set[tuple[str, str]] = set()
         for group_a, group_b in (
             (both_cs, both_cs),
-            (conflict_cs, conflict_cs),
             (exchange_cs, both_cs),
             (exchange_cs, exchange_cs),
             (unreal_cs, unreal_cs),
@@ -2622,8 +2618,6 @@ class ConcordancyOperator:
     ) -> str:
         """Make the conflict construct of [x] ⊗ [y] (the reversion path); return its name."""
         x_name, y_name = x.name, y.name
-        # conflict identity from the proof record (Construct.conflict), not the label
-        both_conflicts = is_conflict_construct(x) and is_conflict_construct(y)
 
         # Dynamic weight: f(reversion history, depth attenuation); see CF_DEPTH_STEP.
         rev_count = sum(
@@ -2680,26 +2674,21 @@ class ConcordancyOperator:
             if (e.src == x_name and e.tgt == y_name) or (e.src == y_name and e.tgt == x_name):
                 e.reversion_count += 1
 
-        # CONFLICT × CONFLICT → BOTH synthesis (recognition of shared structure)
-        if both_conflicts:
-            entry_state = TetraState.BOTH
-            cf.layer = Layer.UNIT_1
-            print(
-                f"  [::] CONFLICT×CONFLICT: [{x_name[:20]}] ⊗ [{y_name[:20]}]"
-                f" → SYNTHESIS OF IRRESOLVABILITY (BOTH)"
-            )
-        else:
-            entry_state = TetraState.NEITHER
-
+        # Every conflict is born in NEITHER, also one whose operands are both
+        # conflicts: CONFLICT × CONFLICT is NEITHER × NEITHER, and it reverts
+        # like any other (TMC pp.44, 102). (The first releases of v13.17 and earlier versions made
+        # it a BOTH "synthesis" on UNIT_1, with no anchor; its weight left it
+        # below BOTH_FLOOR, and it never outlived its own cycle.) Level 3: the
+        # conflict hangs from I::AmNot by this one edge.
         field.clock.tick()
         field.add_edge(
             "I::AmNot",
             "::",
             cf_name,
             weight=cf_weight,
-            state=entry_state,
+            state=TetraState.NEITHER,
             src_layer=Layer.UMBRA_0,
-            tgt_layer=cf.layer,
+            tgt_layer=Layer.UMBRA_0,
             concordancy_depth=cf_depth,
             lagrange=LagrangianPoint.L2,
         )
@@ -2716,7 +2705,7 @@ class ConcordancyOperator:
             }
         )
         print(f"  [::] CONFLICT: [{x.shown[:24]}] ⊗ [{y.shown[:24]}]")
-        print(f"       → [{cf.shown[:55]}] (d={cf_depth} w={cf_weight:.3f} {entry_state.value})")
+        print(f"       → [{cf.shown[:55]}] (d={cf_depth} w={cf_weight:.3f} NEITHER)")
         return cf_name
 
     def _materialize_emergent(
@@ -2742,6 +2731,11 @@ class ConcordancyOperator:
             z_label = self.llm.propose_emergent(x.shown, y.shown, x_state.value, y_state.value)
             llm_budget["used"] += 1
 
+        # Level 3: a BOTH product is born on UNIT_1, every other on UMBRA_0, [0],
+        # "the first plane of existence" (TMC p.49). No text decides it, and
+        # the regime rests on it: with every product born on UMBRA_0, crystals
+        # pile up on synthetic streams and lives fail the population and cost
+        # criteria, though on real percepts the field held (measured, 15-12-2026).
         z_layer = Layer.UNIT_1 if result_state == TetraState.BOTH else Layer.UMBRA_0
         field.add_construct(z_name, z_layer)
         z = field.constructs[z_name]
