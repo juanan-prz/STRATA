@@ -42,7 +42,10 @@ KEY PRINCIPLES AND THEIR ANCHORS
     unpredictability from the "Stochastic Unit"; the code uses no such unit.
   Chirality. Each construct has a handedness; with opposite handedness the
     older operand orients the result, so x::y ≠ y::x (TMC Law 6, p.35;
-    first chirality dyad, p.50).
+    first chirality dyad, p.50). It is a law of the canon, not an exception
+    to [::]: "BY DEFINITION a Canonical Ruleset cannot contradict itself",
+    and "Special Cases" make "Near Cannon Canonicals" (TMC p.69, said of the
+    crystalline canons; reading it of [::]'s rules is Level 3).
   The fourth corner. The tetralemma "includes all flawed, erroneous,
     incomplete or otherwise paraconsistencies as valid" (TMC p.17): past the
     conflict cap, NEITHER × NEITHER yields an ordinary NEITHER product.
@@ -84,6 +87,12 @@ KEY PRINCIPLES AND THEIR ANCHORS
     tension it holds to its products (sympatic exchange, TMC p.24), and
     holds at most the tension of its own commitment, whenever it banked it:
     once collapsed it is no "free modulator" (Understanding_TMC p.81).
+    The two types are Law 5's two containers: "A" is a "Local Container of
+    A'ness", while "[+] can be a 'Universal Container of Plus'ness'", a
+    "'Universal' or 'Global' container" (TMC pp.33-34). A Zero Point holds
+    a concept the whole field shares (identity, origin, [::] itself,
+    recursion, apparency); an exchangeable crystal is a local case. Reading
+    p.22 through Law 5 is Level 3.
   Half to Each (TMC pp.110, 114). A cussive event carries one unit of
     orientation, [Ꮠ] (TMC p.24), and "[Ꮠ] = [2Ꮙ]" (TMC p.26): a BOTH channel
     that closes exchanges that unit, one [Ꮙ] to each end. That reading, and
@@ -430,6 +439,8 @@ class ProofObject:
     # When a [::] event produces three correlated proofs (one per participant —
     # x, y, z), the three share op_witness. Grouping by op_witness reconstructs
     # the complete lemniscate: two Ꮙ entangled around a shared "On" state.
+    # TMC p.26 gives each [Ꮙ] "1 In, 1 Out, 1 On"; recording an event as two
+    # intakes and one output is Understanding_TMC's reading (pp.61-63), Level 2.
     # tensate_role marks each proof's position within the Ꮙ:
     #   TENSIN_LEFT  — left intake  (x)
     #   TENSIN_RIGHT — right intake (y)
@@ -1195,6 +1206,8 @@ class ConcordancyEdge:
 # Five primordial coordinates that ground all derivations. Never modified by
 # any operation — not by Sombunal, not by UCO, not by concordancy or collapse.
 # Analogous to Planck units: they stabilize the semantic universe of the field.
+# In TMC's terms they are the "Universal" apparents (p.22), global containers
+# in the sense of Law 5 (pp.33-34; see the module docstring).
 # =============================================================================
 
 ZERO_POINTS: dict[str, Layer] = {
@@ -1290,7 +1303,8 @@ class ConcordancyField:
             if prior is not None:
                 # "Nothing is silently replaced" (Compiler Guide p.203).
                 # The concluded identity stays concluded; this one begins with
-                # that conclusion written into its own history.
+                # that conclusion written into its own history: "We cannot
+                # assume that: All apples are the same apple" (TMC p.33).
                 self.reincarnations += 1
                 c.lineage.append(
                     {
@@ -2733,9 +2747,15 @@ class ConcordancyOperator:
 
         # Level 3: a BOTH product is born on UNIT_1, every other on UMBRA_0, [0],
         # "the first plane of existence" (TMC p.49). No text decides it, and
-        # the regime rests on it: with every product born on UMBRA_0, crystals
-        # pile up on synthetic streams and lives fail the population and cost
-        # criteria, though on real percepts the field held (measured, 15-12-2026).
+        # the regime rests on it (measured, 15 and 16-12-2026). With every
+        # product born on UMBRA_0, crystals held only by the anchors' BOTH
+        # edges, which never age and which the UCO spares, never conclude:
+        # on synthetic streams they pile up and lives fail the population and
+        # cost criteria, though on real percepts the field held. Born by
+        # existence instead (TRUE and BOTH on UNIT_1, TMC p.22), the field
+        # forms 9-24 % more durable crystals and leaves its band. A tension
+        # stays: a would-be BOTH product that chirality turns TRUE (TMC Law 6)
+        # is also born a plane lower.
         z_layer = Layer.UNIT_1 if result_state == TetraState.BOTH else Layer.UMBRA_0
         field.add_construct(z_name, z_layer)
         z = field.constructs[z_name]
@@ -2764,7 +2784,9 @@ class ConcordancyOperator:
         #   y → TENSIN_RIGHT  (intake from right parent)
         #   z → TENSOUT       (emergent stabilized output)
         # TMC pp.25-26: "The shortest distance between any tensate with itself
-        # will always be [0]=[0]" … "They only exist in a pair."
+        # will always be [0]=[0]" … "They only exist in a pair." TMC gives each
+        # [Ꮙ] "1 In, 1 Out, 1 On" (p.26): the two intakes and one output are
+        # the record's reading (Level 2), not TMC's.
         op_witness = witness_of(f"OP::CONCORDANCE::{x.witness}::{y.witness}::c{cycle}::{field.clock.T}")
         tensout = ProofObject.make(
             id=f"concordancy::c{cycle}",
