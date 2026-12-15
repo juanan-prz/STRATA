@@ -356,7 +356,8 @@ with quiet():
                 "first_breath_from",
                 None,
             )
-            for cd in state["constructs"]:  # a state from v13.16 to bd9113d: the passes left of a base breath
+            # a state from v13.16 or an early v13.17: the passes left of a base breath
+            for cd in state["constructs"]:
                 if cd["name"] == "FB::crystal":
                     cd["first_breath_from"], cd["first_breath"] = None, S.BREATH_PERIOD - cyc - 1
             old = S.ConcordancyField.from_dict(state, ff.clock)

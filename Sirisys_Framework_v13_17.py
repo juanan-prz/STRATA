@@ -1854,9 +1854,9 @@ class ConcordancyField:
         field.breaths = d["breaths"]
         field.closure_mean = d.get("closure_mean")  # states before v13.17 have none
         for cd in d["constructs"]:
-            # A state saved from v13.16 up to bd9113d counts the passes left of a
-            # base breath: the crystal is as far into its first breath as those
-            # passes at the base pace.
+            # A state saved by v13.16, or by the first releases of v13.17, counts the
+            # passes left of a base breath: the crystal is as far into its first
+            # breath as those passes at the base pace.
             passes = cd.get("first_breath", 0)
             if passes and cd.get("first_breath_from") is None:
                 back = field.turns - (BREATH_PERIOD - passes) * 2 * np.pi / BREATH_PERIOD
