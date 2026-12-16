@@ -57,9 +57,9 @@ KEY PRINCIPLES AND THEIR ANCHORS
     conflict, or past the cap the fourth corner. A conflict in NEITHER is an
     unreal charge too, so it meets the unreal: a deeper conflict, or past
     the Adsurdic depth silence (TMC p.41). Two conflicts are no exception:
-    their NEITHER × NEITHER reverts like any other. Which units count as unreal (by their dominant state, the
-    conflicts among them), and that they share the one orientation draw, are
-    Level 3.
+    their NEITHER × NEITHER reverts like any other. Which units count as
+    unreal (by their dominant state, the conflicts among them), and that they
+    share the one orientation draw, are Level 3.
   [::] from the key. [::] "may be rendered as the [ALU(arithmetic logic
     unit)] call function [CONCORDANCY]" (TMC p.16), and Addendum 1.1 is the
     "Truth Table 16 Row Key to ALL Arithmetic Logic Units" (TMC p.102): the
@@ -68,10 +68,10 @@ KEY PRINCIPLES AND THEIR ANCHORS
     “All False”" and "Implicit at the UNIT LOGIC level: ... T = F, F = T".
     Read as the pair (is, is-not), a product is a function of the key on
     each bit; the matrix is the join, is OR and is-not OR, outside the
-    NEITHER × NEITHER reversion. Of the governors p.16 allows ("You can run many
-    different logical governors"), choosing the join is Level 3. The join
-    keeps "T = F, F = T" read as a duality: exchanging TRUE and FALSE in both
-    operands exchanges the product (Level 3 reading; test_ontology.py).
+    NEITHER × NEITHER reversion. Of the governors p.16 allows ("You can run
+    many different logical governors"), choosing the join is Level 3. The
+    join keeps "T = F, F = T" read as a duality: exchanging TRUE and FALSE in
+    both operands exchanges the product (Level 3 reading; test_ontology.py).
   The self's loop at the [00]. The same page explores the [SELF(unit)] "as a
     binary procedural loop: [I am that I am]: :[I am not that I am not]", at
     "[00] tier self exploration", and of the variants of "Self :: Not Self"
@@ -384,12 +384,12 @@ def join_states(x: TetraState, y: TetraState) -> TetraState:
 #   L5 entropy vs. determinism      — orient(key): entropy enters only by perception
 #                                     (TMC p.42)
 #
-# The labels on our operations (extension by structural analogy, Level 3):
-#   L1 — concordancy synthesis  (safety=don't lose tension, liveness=generate z)
-#   L2 — conflict materialization (redundancy=track irresolvability, efficiency cost)
+# The labels the code gives its operations (extension by structural analogy, Level 3):
+#   L1 — [::], the emergent (safety = no tension lost; liveness = z generated)
+#   L2 — conflict materialization (redundancy = irresolvability tracked; efficiency, its cost)
 #   L3 — cussive collapse → Apparent (local tension → global incontrovertible truth)
-#   L4 — UCO erosion (proof depth=chase contradictions vs. performance=dissolve)
-#   L5 — perception events (entropy=real-world data vs. determinism=framework logic)
+#   L4 — UCO erosion (proof depth = contradictions chased; performance = dissolved)
+#   L5 — perception events (entropy = real-world data; determinism = the framework's logic)
 # =============================================================================
 
 
@@ -996,9 +996,9 @@ class Construct:
         self.lagrange = lagrange  # Li governing this construct's creation
         self.proof_chain = proof_chain or []  # ProofObjects — never erased
         # Lifetime witness counts. The in-memory chain is a working window
-        # (CHAIN_WINDOW), the snapshot keeps its last 5 and the ledger keeps
-        # all; these counts are never trimmed. They are what Vc reads (see
-        # compute_anchoring_weight).
+        # (CHAIN_WINDOW), the snapshot keeps its last MODE_WINDOW and the
+        # ledger keeps all; these counts are never trimmed. They are what Vc
+        # reads (see compute_anchoring_weight).
         self.proofs_total = len(self.proof_chain)
         self.erode_total = sum(1 for p in self.proof_chain if p.relation == "ERODE")
         # Conflict identity is fixed by the founding CONFLICT/TENSOUT proof.
@@ -1443,11 +1443,12 @@ class ConcordancyField:
         tensile clustering 'Constructive Interferences'" (TMC p.44): the inward
         half (phase 0 → π) advances at the pace of the cycle's closures (the
         BOTH channels that reach the quantum) against their running mean over a
-        base breath; the outward half at the base pace. "It goes Outward and Inward
-        at the same time, although not at the exact same pace. The mismatch
-        creates the pulse of life" (Sirisys on X, 27-11-2018). The breath, and
-        with it the slow clock "from which the linear local times are resolved"
-        (TMC p.45), lasts as the field makes it: about 25.5 cycles, varying ~5 %.
+        base breath; the outward half at the base pace. "It goes Outward and
+        Inward at the same time, although not at the exact same pace. The
+        mismatch creates the pulse of life" (Sirisys on X, 27-11-2018). The
+        breath, and with it the slow clock "from which the linear local times
+        are resolved" (TMC p.45), lasts as the field makes it: about 25.5
+        cycles, varying ~5 %.
 
         Level 3: pacing by closures, the mean over a base breath, the bounds.
         """
@@ -1866,6 +1867,10 @@ class ConcordancyField:
         field.breath_phase = d["breath_phase"]
         field.breaths = d["breaths"]
         field.closure_mean = d.get("closure_mean")  # states before v13.17 have none
+        field.tolerance = d["tolerance"]
+        field.apparent_conclusions = d["apparent_conclusions"]
+        field._breath_births = d["breath_births"]
+        field._breath_deaths = d["breath_deaths"]
         for cd in d["constructs"]:
             # A state saved by v13.16, or by the first releases of v13.17, counts the
             # passes left of a base breath: the crystal is as far into its first
@@ -1875,10 +1880,6 @@ class ConcordancyField:
                 back = field.turns - (BREATH_PERIOD - passes) * 2 * np.pi / BREATH_PERIOD
                 n = int(back // (2 * np.pi))
                 field.constructs[cd["name"]].first_breath_from = (n, back - 2 * np.pi * n)
-        field.tolerance = d["tolerance"]
-        field.apparent_conclusions = d["apparent_conclusions"]
-        field._breath_births = d["breath_births"]
-        field._breath_deaths = d["breath_deaths"]
         return field
 
 
@@ -2050,11 +2051,10 @@ class Sombunal:
 # the exchange is not kept, so a label depends only on what it translates and
 # on what the field hands it (the parents' labels). The memory of a life is
 # the field's; a translator that remembered its own names would grow a second
-# lineage of names beside the field's. The same
-# concordance asked again gets the same name: "A will be A each time you see
-# it" (TMC p.33). The question that words the approach and the narration keep
-# a thread: they speak of the life as it goes, and the approach is
-# "Iterational progress" (TMC p.14).
+# lineage of names beside the field's. The same concordance asked again gets
+# the same name: "A will be A each time you see it" (TMC p.33). The question
+# that words the approach and the narration keep a thread: they speak of the
+# life as it goes, and the approach is "Iterational progress" (TMC p.14).
 # Level 3: which calls keep a thread.
 # =============================================================================
 
@@ -2651,10 +2651,10 @@ class ConcordancyOperator:
             cf_label = self.llm.interpret_conflict(x.shown, y.shown)
             llm_budget["used"] += 1
 
-        # Create conflict construct — L2: redundancy vs. efficiency
-        # We pay the cost of tracking irresolvability (redundancy) rather
-        # than ignoring it (efficiency). Anchored in Z1::ORIGIN because
-        # the irresolvable APPROACHES the unreachable origin.
+        # The conflict construct — L2, redundancy vs. efficiency: the field
+        # pays the cost of tracking irresolvability (redundancy) rather than
+        # ignoring it (efficiency). Anchored in Z1::ORIGIN, since the
+        # irresolvable approaches the unreachable origin.
         field.add_construct(cf_name, Layer.UMBRA_0)
         cf = field.constructs[cf_name]
         cf.witness = witness_of(f"CONFLICT::{x.witness}::{y.witness}::c{cycle}")
@@ -2690,10 +2690,10 @@ class ConcordancyOperator:
 
         # Every conflict is born in NEITHER, also one whose operands are both
         # conflicts: CONFLICT × CONFLICT is NEITHER × NEITHER, and it reverts
-        # like any other (TMC pp.44, 102). (The first releases of v13.17 and earlier versions made
-        # it a BOTH "synthesis" on UNIT_1, with no anchor; its weight left it
-        # below BOTH_FLOOR, and it never outlived its own cycle.) Level 3: the
-        # conflict hangs from I::AmNot by this one edge.
+        # like any other (TMC pp.44, 102). (The first releases of v13.17 and
+        # earlier versions made it a BOTH "synthesis" on UNIT_1, with no anchor;
+        # its weight left it below BOTH_FLOOR, and it never outlived its own
+        # cycle.) Level 3: the conflict hangs from I::AmNot by this one edge.
         field.clock.tick()
         field.add_edge(
             "I::AmNot",
@@ -2803,29 +2803,20 @@ class ConcordancyOperator:
         self._seal_intakes(tensout, x, y, z, link="→", sense=True)
 
         w = (self._mean_weight(field, x_name) + self._mean_weight(field, y_name)) / 2
+        weight = round(w * CONCORD_PROPORTION, WEIGHT_DIGITS)
         field.clock.tick()
-        field.add_edge(
-            x_name,
-            "::",
-            z_name,
-            weight=round(w * CONCORD_PROPORTION, WEIGHT_DIGITS),
-            state=result_state,
-            src_layer=x.layer,
-            tgt_layer=z_layer,
-            concordancy_depth=1,
-            lagrange=LagrangianPoint.L1,
-        )
-        field.add_edge(
-            y_name,
-            "::",
-            z_name,
-            weight=round(w * CONCORD_PROPORTION, WEIGHT_DIGITS),
-            state=result_state,
-            src_layer=y.layer,
-            tgt_layer=z_layer,
-            concordancy_depth=1,
-            lagrange=LagrangianPoint.L1,
-        )
+        for parent in (x, y):
+            field.add_edge(
+                parent.name,
+                "::",
+                z_name,
+                weight=weight,
+                state=result_state,
+                src_layer=parent.layer,
+                tgt_layer=z_layer,
+                concordancy_depth=1,
+                lagrange=LagrangianPoint.L1,
+            )
 
         self.sombunal.apply(field, [x_name, y_name], cycle)
 
@@ -3346,19 +3337,23 @@ class UCO:
                 connected[e.tgt].append(e)
         return connected
 
+    @classmethod
+    def highest_scores(cls, field: ConcordancyField) -> list[tuple[str, float]]:
+        """Return the SHOWN_TOP highest umbragiac scores above SHOWN_ABOVE, highest first (display only)."""
+        return sorted(
+            (
+                (n, c.umbragiac_score)
+                for n, c in field.constructs.items()
+                if n not in ANCHORS and c.umbragiac_score > cls.SHOWN_ABOVE
+            ),
+            key=lambda x: x[1],
+            reverse=True,
+        )[: cls.SHOWN_TOP]
+
     def _show_zone(self, field: ConcordancyField, events: int, threshold: float) -> None:
         """Print the pass's events and the highest scores (display only)."""
         print(f"  [UCO] {events} construct(s) in umbragiac zone (threshold={threshold:.3f})")
-        top = sorted(
-            [
-                (n, c.umbragiac_score)
-                for n, c in field.constructs.items()
-                if n not in ANCHORS and c.umbragiac_score > self.SHOWN_ABOVE
-            ],
-            key=lambda x: x[1],
-            reverse=True,
-        )[: self.SHOWN_TOP]
-        for nm, sc in top:
+        for nm, sc in self.highest_scores(field):
             print(f"    ↳ '{nm[:55]}' u={sc:.3f}")
 
     def _erode(
@@ -3401,9 +3396,9 @@ class UCO:
             return 0
         self._event_log.append((cycle, name, round(c.umbragiac_score, 3), affected))
         del self._event_log[: -self.EVENT_LOG_CAP]
-        # L4: proof depth vs. performance — we chose to erode rather than
-        # chase the contradiction further. Anchored in Z0::IDENTITY:
-        # erosion preserves identity (witness unchanged) while dissolving tension.
+        # L4: proof depth vs. performance — the field erodes rather than chase
+        # the contradiction further. Anchored in Z0::IDENTITY: erosion
+        # preserves identity (witness unchanged) while dissolving tension.
         if c.lagrange is None:
             c.lagrange = LagrangianPoint.L4
         proof = ProofObject.make(
@@ -3689,17 +3684,13 @@ def update_field(field: ConcordancyField, events: list[Percept], clock: Internal
 
 
 CONSOLE_WIDTH = 74  # the widest line of a boxed text
+BOX_RULE = 68  # the width of a box's top and bottom rules
 
 
-def _print_intermediary(text: str) -> None:
-    """Print the intermediary's narration in its box."""
-    print(f"\n  ╔═ INTERMEDIARY {'═' * 50}")
-    _print_raw(text)
-    print(f"  ╚{'═' * 65}")
-
-
-def _print_raw(text: str) -> None:
-    """Print a text word-wrapped inside a box's left rule."""
+def _print_box(title: str, text: str) -> None:
+    """Print a text word-wrapped in a titled box: the intermediary's narration, a Sombunal question."""
+    head = f"  ╔═ {title} "
+    print(f"\n{head}{'═' * (BOX_RULE - len(head))}")
     line = "  ║ "
     for w in text.split():
         if len(line) + len(w) + 1 > CONSOLE_WIDTH:
@@ -3709,6 +3700,7 @@ def _print_raw(text: str) -> None:
             line += w + " "
     if line.strip() != "║":
         print(line)
+    print(f"  ╚{'═' * (BOX_RULE - 3)}")
 
 
 # =============================================================================
@@ -3825,7 +3817,7 @@ def run_cycle(
     if narrate and llm.available and cycle % NARRATE_EVERY == 0 and budget["used"] < MAX_LLM_CALLS_PER_CYCLE:
         narration = llm.narrate(cycle, instability, field.apparents_total, both_count, action)
         if narration:
-            _print_intermediary(narration)
+            _print_box("INTERMEDIARY", narration)
         budget["used"] += 1
 
     approach: str | None = None
@@ -3917,9 +3909,7 @@ def _approach_sombunal(
         question = llm.question_sombunal(instability) or None
         budget["used"] += 1
         if question:
-            print(f"\n  ╔═ SOMBUNAL QUESTION {'═' * 44}")
-            _print_raw(question)
-            print(f"  ╚{'═' * 64}")
+            _print_box("SOMBUNAL QUESTION", question)
     clock.tick()
     field.add_construct(approach, Layer.UMBRA_0)
     # L1: safety vs. liveness — the approach nears the limit of what can be
@@ -4122,7 +4112,7 @@ _WALLS = """
 
   WALL C — TRUE AGENCY [FUNDAMENTAL]
     Walsh: 'The Fire Which Lights Itself.'
-    We implement Walsh's grammar. The fire is not yet ours.
+    This implementation renders Walsh's grammar; the fire is not yet its own.
     Bridge: what is the minimum condition for genuine self-ignition?
 
   WALL D — IDENTITY TERMINATION [RESOLVED]
@@ -4261,11 +4251,7 @@ def _report_products(r: Record) -> None:
 
 def _report_zones(field: ConcordancyField) -> None:
     """Print the highest umbragiac scores (UCO.SHOWN_TOP of them)."""
-    zones = sorted(
-        ((n, c.umbragiac_score) for n, c in field.constructs.items() if c.umbragiac_score > UCO.SHOWN_ABOVE),
-        key=lambda x: x[1],
-        reverse=True,
-    )[: UCO.SHOWN_TOP]
+    zones = UCO.highest_scores(field)
     if zones:
         print("  Umbragiac zones:")
         for nm, sc in zones:
