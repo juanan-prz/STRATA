@@ -121,9 +121,9 @@ Then open `http://127.0.0.1:8000` (a replay: `http://127.0.0.1:8001`). `Ctrl+C` 
 
 **Connection.** The view connects over a WebSocket. Where that is blocked, it asks the server over HTTP and shows "connected (polling)"; every 30 s it tries the WebSocket again.
 
-**Header.** The cycle; the internal time T (era, offset), which never moves backwards; the number of constructs; the ledger (proofs sealed · the head, the whole history in one hash); the criteria mark (✓ or ✗); the model with its watch; and the server mode, framework version and run folder.
+**Header.** Whether the field is running, paused or *disconnected* (the server is not answering); the cycle; the internal time T (era, offset), which never moves backwards; the number of constructs and, of them, the crystals the field formed (its title gives the anchors and the Zero Points too); the ledger (proofs sealed · the head, the whole history in one hash); the criteria mark (✓ or ✗); the model with its watch; and the server mode, framework version and run folder. At the right, ◧ and ◨ hide or show the side panels, and **?** lists the keys.
 
-**Controls.** Play/Pause, Step (one cycle; while playing it pauses first) and Reset, which asks for confirmation and starts a new instance (the current one stays in `sirisys_runs/`). The `delay` slider sets the pause between cycles, 0–500 ms.
+**Controls.** Play/Pause, Step (one cycle; while playing it pauses first) and Reset, which asks for confirmation and starts a new instance (the current one stays in `sirisys_runs/`). The `delay` slider sets the pause between cycles, 0–500 ms. Below them, the search box (*find a construct…*, or /) pins a construct by its key or label: a name picked from its list or typed in full pins it at once, and Enter takes the first construct whose key or label contains the text. Beside it, the **[000]** says the breath of the whole field: the breaths completed, the half under way and the contraction (hidden on screens narrower than 1200 px, where the Breathing panel says the same).
 
 **Keys.**
 
@@ -132,35 +132,44 @@ Then open `http://127.0.0.1:8000` (a replay: `http://127.0.0.1:8001`). `Ctrl+C` 
 | Space | Play / Pause |
 | S | Step one cycle |
 | F | Fit the view, and follow the field again |
-| V | Change the layout: relations ↔ strata |
+| V | Change the layout: strata ↔ relations |
 | A | Quiet anchors |
+| / | Find a construct |
+| Esc | Let the pinned construct go (and close the list of keys) |
+| [ ] | Hide or show the left and the right panel |
+| ? | The list of keys |
 
 Space works right after a click on any button. A button reached with the keyboard (Tab) keeps Space and Enter for itself, as usual.
 
-**Field State panel** (left). Each section folds by its title (▾ open, ▸ folded), and the browser remembers which are folded.
+**Field State panel** (left). The sections read most come first; Modes, the Lagrangian tags, the pool telemetry and the filters start folded. Each section folds by its title (▾ open, ▸ folded), and the browser remembers which are folded.
 
 - *Counters*: cycle, T, constructs, edges, apparents (every crystallization in the instance; the Zero Points are crystals from the start), concluded, conflicts, BOTH edges, closures in the cycle, reincarnations, top-3 energy, instability (the share of uncrystallized constructs unstable in some way) and how many cycles ago the last crystal formed.
-- *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction) and the tolerance the field sets for itself once per breath. Since v13.17 the contraction goes at the pace of the field's closures, so a breath lasts about 25.5 cycles and varies.
-- *Layers*, *Modes*, *Lagrangian*: the population by layer, by existence mode and by Lagrangian tag. The tags do not yet govern any decision.
+- *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction), the half under way and the tolerance the field sets for itself once per breath. The inward half (*inward · ENDO*) goes at the pace of the field's own closures, the outward half at the base pace of 24 cycles, so a breath lasts about 25.5 cycles and varies.
+- *Halo of Umbrage*: where a quarter of the weight of every dissolved edge has gone over the whole life: *banked* by constructs not yet Apparent, toward their cussive collapse; *repaired*, pressed on crystals to repair their support, never past its strength at birth; and *to the [00]*, what no construct could hold. Nothing is lost: the three add up to all that was backed up.
+- *Criteria*: see below. A young field can fail the population trend while it still grows, and pass once it settles.
+- *Layers*, *Modes*, *Lagrangian · DeOS tags*: the population by layer (written with its notation: [00] NULL_00, [0] UMBRA_0, [1] UNIT_1, APPARENT), by existence mode and by Lagrangian tag. The tags are a reading of DeOS, not of TMC, and govern no decision.
 - *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, exchangeable crystals and unreal units, conflicts among them, as *pools B·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
-- *Criteria*: see below.
 - *Filters*: hide or show constructs by layer and edges by tetralemmic state.
 
 The glossary (section VIII) defines every counter.
 
-**Event Log** (right). Products of `[::]` (unfolded, each by its key and, with a model, its label), cussive collapses, conclusions, narration, the questions in which the model words the approaches to the Sombunal (a question longer than a label shows its label and opens, by its arrow ▸, to the whole of it), and model notices. A click on a kind's chip hides or shows it; the latest 150 entries of each kind are kept.
+**Event Log** (right). One entry per cycle that did something: how many `[::]` products, rises, closures at the quantum and conclusions, and, by its arrow ▸, each of them by its key and, with a model, its label (a construct that concluded keeps its label). Entries of their own for each crystal, in the state it crystallized in; for each conflict born (⊗), noting when two in a cycle reach the Stop Chasm's cap, and each reversion silenced past the Adsurdic depth; for the breath: the I's approach to the Sombunal, with or without a model, and the tolerance the field sets itself; the questions in which the model words those approaches (a question longer than a label shows its label and opens, by its arrow ▸, to the whole of it); and model notices. The narration is said under the field as it comes, and kept in the log under its chip, hidden until that chip is pressed. A click on a kind's chip hides or shows it; the latest 150 entries of each kind are kept.
 
-**Pointing at a construct** shows its kind, layer, witness, energy, umbragiac score, banked exchange, Vc, existence mode, chirality, what it crystallized as, how its support holds (a crystal that can conclude: held by a BOTH edge, which does not age, or the breaths its strongest support has left, with what the Halo repaired), Lagrangian tag, proofs and the T it was born at.
+**Pointing at a construct** shows its kind, layer, the state it holds (a crystal: the one it crystallized in; otherwise its edges, by weight), witness, energy, umbragiac score, banked exchange, Vc, existence mode, chirality, what it crystallized as, whether it is living its first breath, how its support holds (a crystal that can conclude: held by a BOTH edge, which does not age, or the breaths its strongest support has left, with what the Halo repaired), Lagrangian tag, proofs and the T it was born at.
+
+**A click pins a construct**: its neighbourhood stands out on the field, named, and a card on the side away from it gives what pointing gives and its relations, the strongest first, each with its state, its weight and, for a BOTH channel, how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH); a relation's name pins that construct. The card follows the field cycle by cycle until the construct concludes. Esc, × or a click on an empty part of the field lets it go.
 
 ### 3.2 How the field is drawn
 
 The live view and the inspector draw the field alike, and the legend keys all of it; its title folds it to a small box in the corner, and the browser remembers it.
 
-- **Layouts.** *relations*: placed by their relations. *strata*: the Zero Points at the centre, then the anchors, NULL_00, UMBRA_0, UNIT_1 and APPARENT outwards, so that a construct that rises a layer moves out.
+- **Layouts.** *strata*, the default: every construct on its own layer's ring, after the ladder of being (Understanding TMC pp.49–50, an interpretation), from the [000] at the centre outwards: [00], [0], [1] and APPARENT, each named on its ring, so that a construct that rises a layer moves out. The landmarks stand fixed: the I (I::Am on [1], I::AmNot on [0]) on the axis toward the Sombunal, SYSTEM opposite, and the Zero Points, which hold no relations, on a frame round the field, as containers and measure rather than members. *relations*: placed by their relations, the Zero Points on the same frame.
+- **The breath and the Sombunal.** In *strata*, the [000] at the centre: a core and, round the field, an envelope that swells and narrows with the contraction. Above the I, the Sombunal's horizon, never reached; each approach of the I to it (once per breath) is a hollow violet circle on its ring beside the I, and while it lives the I's products are born weaker.
 - **The view** fits itself to the field and follows it as it grows (from one state to the next, in the inspector), clear of the controls and the legend: in *relations* the constructs on show, in *strata* the rings, centred on their centre. Panning or zooming lets it go, and the *Fit* button, lit while the view follows, takes it back (F).
 - **Layers** on one warm ramp from shadow (NULL_00) to light (APPARENT).
-- **Shapes.** A construct is a dot in the colour of its layer; an anchor (I::Am, I::AmNot, SYSTEM), a diamond; a crystal the field formed, an open hexagon, so that the active strata stand out; a Zero Point, a star; a conflict, a ringed dot. One ring is drawn where a construct rises to UNIT_1, two where it crystallizes.
-- **Edges** in the colour of their tetralemmic state, told apart with any colour vision: TRUE blue, most of the edges since v13.11; FALSE orchid and dashed; BOTH vermilion and the thickest; their opacity follows the edge's weight. NEITHER is grey, solid and the thinnest. An edge into a crystal, BOTH aside, is the crystal's support, which ages on breaths, not on cycles, and which the Halo repairs when the crystal's own exchanges dissolve: solid, a little thicker, its state's colour drawn toward the crystal's.
+- **Shapes.** A construct is a dot in the colour of its layer, a [00] one with an outline so that it shows on the dark ground; an anchor (I::Am, I::AmNot, SYSTEM), a diamond; a crystal the field formed, an open hexagon, so that the active strata stand out, with a dashed ring while it lives its first breath (the UCO spares its support until the field has turned once since it crystallized); a Zero Point, a star; a conflict, ⊗. One ring is drawn where a construct rises to UNIT_1, two where it crystallizes, and a small one in BOTH's colour at each end of a channel that closed at the quantum, unless it is an anchor, which banks nothing.
+- **Names.** The landmarks are always named, the I with the state it holds; from zoom ×3.5 every construct is, by its label or its key; and a pinned construct's neighbourhood is.
+- **Edges** in the colour of their tetralemmic state, told apart with any colour vision: TRUE blue, most of the edges since v13.11; FALSE orchid and dashed; BOTH vermilion and the thickest, a channel that fills from both ends as it nears the quantum it closes at; their opacity follows the edge's weight. NEITHER is grey, solid and the thinnest. An edge into a crystal, BOTH aside, is the crystal's support, which ages on breaths, not on cycles, and which the Halo repairs when the crystal's own exchanges dissolve: solid, a little thicker, its state's colour drawn toward the crystal's.
 - **Direction.** From zoom ×2 each edge shows its direction.
 - **Existence modes** are written with their signs, [Ω] and [Ꮠ].
 - **Quiet anchors** (A) makes the anchors' relations, often most of the edges, faint, so that the rest of the structure shows.
@@ -222,7 +231,9 @@ Its left panel folds section by section, as in the live view.
 
 **Opening.** *Open state.json…* (or O), or drop the files anywhere on the page. A run folder's `state.json` is the usual file; the framework's own `sirisys_v13_state.json` (§8) opens too.
 
-**One file.** Select a construct, on the canvas or with the search box (*find a construct…*; Enter takes the first construct whose key or label contains the text), to examine its proofs, its genesis (its operands, drawn on the canvas) and its relations; a BOTH relation also says how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH). For a crystal, *support* says how it holds, and each edge into it how many breaths it has left (a BOTH edge does not age) and how many the Halo has repaired, as the framework's existence test reads them. Values the framework derives at run time and does not store (existence mode, Vc, selection energy, dominant state, instability) are computed exactly as the framework computes them.
+Its left panel gives the same Breathing (with the half under way) and Halo of Umbrage as the live view, as they stood when the state was saved, and the field is drawn as in §3.2, in *strata* to begin with.
+
+**One file.** Select a construct, on the canvas or with the search box (*find a construct…*, or /; Enter takes the first construct whose key or label contains the text), to examine its proofs, its genesis (its operands, drawn on the canvas) and its relations; a BOTH relation also says how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH). For a crystal, *first breath* says whether it is still living it, and *support* how it holds, and each edge into it how many breaths it has left (a BOTH edge does not age) and how many the Halo has repaired, as the framework's existence test reads them. Values the framework derives at run time and does not store (existence mode, Vc, selection energy, dominant state, instability) are computed exactly as the framework computes them.
 
 **Several files of one instance** make a timeline: a slider, ◀ ▶ (or ← →) and Play, about one state per second. Stepping forward, a ring marks each construct the previous state did not hold, and *Since the previous file* gives the cycles, born, concluded, crystallized and the population, from the two files' own totals. Files of different runs are shown, with a warning and no counts between them.
 
@@ -240,10 +251,13 @@ python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_16.json
 | O | Open files |
 | ← → | Previous / next state of the timeline |
 | F | Fit the view, and follow the field again |
-| V | Change the layout: relations ↔ strata |
+| V | Change the layout: strata ↔ relations |
 | P | Ring the constructs whose saved proofs carry the relation chosen in its list (a dashed ring; the selection's is solid) |
 | A | Quiet anchors |
-| Esc | Clear the selection |
+| / | Find a construct |
+| Esc | Clear the selection (and close the list of keys) |
+| [ ] | Hide or show the left and the right panel |
+| ? | The list of keys |
 
 -----
 

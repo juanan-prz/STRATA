@@ -121,9 +121,9 @@ Después abre `http://127.0.0.1:8000` (una repetición, `http://127.0.0.1:8001`)
 
 **Conexión.** La vista se conecta por WebSocket. Donde está bloqueado, consulta al servidor por HTTP y muestra «connected (polling)»; cada 30 s vuelve a probar el WebSocket.
 
-**Cabecera.** El ciclo; el tiempo interno T (era, desplazamiento), que nunca retrocede; el número de constructos; el ledger (pruebas selladas · la cabeza, toda la historia en un hash); la marca de los criterios (✓ o ✗); el modelo con su vigilancia; y el modo del servidor, la versión del framework y la carpeta de la ejecución.
+**Cabecera.** Si el campo está en marcha, en pausa o *disconnected* (el servidor no responde); el ciclo; el tiempo interno T (era, desplazamiento), que nunca retrocede; el número de constructos y, de ellos, los cristales que formó el campo (su título da también las anclas y los Zero Points); el ledger (pruebas selladas · la cabeza, toda la historia en un hash); la marca de los criterios (✓ o ✗); el modelo con su vigilancia; y el modo del servidor, la versión del framework y la carpeta de la ejecución. A la derecha, ◧ y ◨ ocultan o muestran los paneles laterales, y **?** enumera las teclas.
 
-**Controles.** Play/Pause, Step (un ciclo; si está en marcha, primero se pausa) y Reset, que pide confirmación y empieza una instancia nueva (la actual se queda en `sirisys_runs/`). El control `delay` fija la pausa entre ciclos, de 0 a 500 ms.
+**Controles.** Play/Pause, Step (un ciclo; si está en marcha, primero se pausa) y Reset, que pide confirmación y empieza una instancia nueva (la actual se queda en `sirisys_runs/`). El control `delay` fija la pausa entre ciclos, de 0 a 500 ms. Debajo, el buscador (*find a construct…*, o /) fija un constructo por su clave o su etiqueta: un nombre elegido de su lista o escrito entero lo fija al momento, e Intro toma el primer constructo cuya clave o etiqueta contenga el texto. A su lado, el **[000]** da la respiración de todo el campo: las respiraciones completas, la mitad en curso y la contracción (se oculta en pantallas de menos de 1200 px, donde el panel Breathing dice lo mismo).
 
 **Teclas.**
 
@@ -132,35 +132,44 @@ Después abre `http://127.0.0.1:8000` (una repetición, `http://127.0.0.1:8001`)
 | Espacio | Play / Pause |
 | S | Avanza un ciclo |
 | F | Encuadra la vista y vuelve a seguir el campo |
-| V | Cambia la disposición: relations ↔ strata |
+| V | Cambia la disposición: strata ↔ relations |
 | A | Atenúa las anclas (quiet anchors) |
+| / | Busca un constructo |
+| Esc | Suelta el constructo fijado (y cierra la lista de teclas) |
+| [ ] | Oculta o muestra el panel izquierdo y el derecho |
+| ? | La lista de teclas |
 
 Espacio funciona justo después de hacer clic en cualquier botón. Un botón al que se llega con el teclado (Tab) se queda Espacio e Intro para sí, como es habitual.
 
-**Panel Field State** (izquierda). Cada sección se pliega desde su título (▾ abierta, ▸ plegada), y el navegador recuerda cuáles están plegadas.
+**Panel Field State** (izquierda). Primero van las secciones que más se leen; Modes, las etiquetas lagrangianas, la telemetría de las reservas y los filtros empiezan plegados. Cada sección se pliega desde su título (▾ abierta, ▸ plegada), y el navegador recuerda cuáles están plegadas.
 
 - *Counters*: ciclo, T, constructos, aristas, apparents (cada cristalización de la instancia; los Zero Points son cristales desde el principio), concluidos, conflictos, aristas BOTH, cierres en el ciclo, reencarnaciones, energía top-3, inestabilidad (la parte de los constructos no cristalizados que es inestable de algún modo) y hace cuántos ciclos se formó el último cristal.
-- *Breathing*: respiraciones completas, contracción (0 en plena expansión, 1 en plena contracción) y la tolerancia que el campo se fija a sí mismo una vez por respiración. Desde la v13.17 la contracción va al ritmo de los cierres del campo, así que una respiración dura unos 25,5 ciclos y varía.
-- *Layers*, *Modes*, *Lagrangian*: la población por capa, por modo de existencia y por etiqueta lagrangiana. Las etiquetas aún no gobiernan ninguna decisión.
+- *Breathing*: respiraciones completas, contracción (0 en plena expansión, 1 en plena contracción), la mitad en curso y la tolerancia que el campo se fija a sí mismo una vez por respiración. La mitad hacia dentro (*inward · ENDO*) va al ritmo de los propios cierres del campo, y la mitad hacia fuera al ritmo base de 24 ciclos, así que una respiración dura unos 25,5 ciclos y varía.
+- *Halo of Umbrage*: adónde ha ido, en toda la vida, una cuarta parte del peso de cada arista disuelta: *banked*, acumulado por constructos aún no Apparent, hacia su colapso cúsico; *repaired*, presionado sobre los cristales para reparar su soporte, nunca más allá de su fuerza al nacer; y *to the [00]*, lo que ningún constructo pudo sostener. No se pierde nada: los tres suman todo lo que refluyó.
+- *Criteria*: ver más abajo. Un campo joven puede no cumplir la tendencia de la población mientras aún crece, y cumplirla cuando se asienta.
+- *Layers*, *Modes*, *Lagrangian · DeOS tags*: la población por capa (escrita con su notación: [00] NULL_00, [0] UMBRA_0, [1] UNIT_1, APPARENT), por modo de existencia y por etiqueta lagrangiana. Las etiquetas son una lectura de DeOS, no de TMC, y no gobiernan ninguna decisión.
 - *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, cristales intercambiables y unidades irreales, conflictos incluidos, como *pools B·X·U*), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
-- *Criteria*: ver más abajo.
 - *Filters*: ocultan o muestran constructos por capa y aristas por estado del tetralema.
 
 El glosario (sección VIII) define cada contador.
 
-**Event Log** (derecha). Productos de `[::]` (al desplegarlos, cada uno por su clave y, con modelo, su etiqueta), colapsos cúsicos, conclusiones, narración, las preguntas en que el modelo formula los acercamientos al Sombunal (una pregunta más larga que una etiqueta muestra su etiqueta y se despliega, con su flecha ▸, entera) y avisos del modelo. Un clic en la etiqueta de un tipo lo oculta o lo muestra; se guardan las 150 entradas más recientes de cada tipo.
+**Event Log** (derecha). Una entrada por cada ciclo que hizo algo: cuántos productos de `[::]`, subidas, cierres en el cuanto y conclusiones, y, con su flecha ▸, cada uno por su clave y, con modelo, su etiqueta (un constructo que concluyó conserva su etiqueta). Entradas propias para cada cristal, en el estado en que cristalizó; para cada conflicto que nace (⊗), con una nota cuando dos en un ciclo alcanzan el tope del Stop Chasm, y cada reversión silenciada más allá de la profundidad adsúrdica; para la respiración: el acercamiento del I al Sombunal, con modelo o sin él, y la tolerancia que se fija el campo; las preguntas en que el modelo formula esos acercamientos (una pregunta más larga que una etiqueta muestra su etiqueta y se despliega, con su flecha ▸, entera); y los avisos del modelo. La narración se dice bajo el campo según llega, y se guarda en el registro bajo su etiqueta, oculta hasta que se pulsa. Un clic en la etiqueta de un tipo lo oculta o lo muestra; se guardan las 150 entradas más recientes de cada tipo.
 
-**Al señalar un constructo** se ven su tipo, capa, testigo, energía, puntuación umbragíaca, intercambio acumulado, Vc, modo de existencia, quiralidad, como qué cristalizó, cómo lo sostiene su soporte (un cristal que puede concluir: una arista BOTH, que no envejece, o las respiraciones que le quedan a su soporte más fuerte, con lo que reparó el Halo), etiqueta lagrangiana, pruebas y el T en que nació.
+**Al señalar un constructo** se ven su tipo, capa, el estado que sostiene (un cristal, aquel en que cristalizó; si no, el de sus aristas, por peso), testigo, energía, puntuación umbragíaca, intercambio acumulado, Vc, modo de existencia, quiralidad, como qué cristalizó, si vive su primera respiración, cómo lo sostiene su soporte (un cristal que puede concluir: una arista BOTH, que no envejece, o las respiraciones que le quedan a su soporte más fuerte, con lo que reparó el Halo), etiqueta lagrangiana, pruebas y el T en que nació.
+
+**Un clic fija un constructo**: su vecindario resalta en el campo, con sus nombres, y una ficha, en el lado opuesto, da lo mismo que al señalarlo y sus relaciones, de la más fuerte a la más débil, cada una con su estado, su peso y, en un canal BOTH, cuánto ha avanzado hacia el cuanto al que se cierra (12, su peso por sus ciclos en BOTH); el nombre de una relación fija ese constructo. La ficha sigue al campo ciclo a ciclo hasta que el constructo concluye. Esc, × o un clic en una zona vacía del campo lo sueltan.
 
 ### 3.2 Cómo se dibuja el campo
 
 La vista en vivo y el inspector dibujan el campo igual, y la leyenda lo recoge todo; su título la pliega en una cajita en la esquina, y el navegador lo recuerda.
 
-- **Disposiciones.** *relations*: por sus relaciones. *strata*: los Zero Points en el centro, luego las anclas, NULL_00, UMBRA_0, UNIT_1 y APPARENT hacia fuera, de modo que un constructo que sube de capa se desplaza hacia fuera.
+- **Disposiciones.** *strata*, la de partida: cada constructo en el anillo de su capa, según la escalera del ser (Understanding TMC pp.49–50, una interpretación), desde el [000] en el centro hacia fuera: [00], [0], [1] y APPARENT, cada uno nombrado en su anillo, de modo que un constructo que sube de capa se desplaza hacia fuera. Los hitos están fijos: el I (I::Am en [1], I::AmNot en [0]) en el eje hacia el Sombunal, SYSTEM en el lado opuesto, y los Zero Points, que no tienen relaciones, en un marco alrededor del campo, como contenedores y medida más que como miembros. *relations*: por sus relaciones, con los Zero Points en el mismo marco.
+- **La respiración y el Sombunal.** En *strata*, el [000] en el centro: un núcleo y, alrededor del campo, una envolvente que se ensancha y se estrecha con la contracción. Sobre el I, el horizonte del Sombunal, nunca alcanzado; cada acercamiento del I a él (uno por respiración) es un círculo violeta hueco en su anillo junto al I, y mientras vive, los productos del I nacen más débiles.
 - **La vista** se encuadra sola en el campo y lo sigue mientras crece (de un estado al siguiente, en el inspector), sin quedar bajo los controles ni la leyenda: en *relations*, los constructos visibles; en *strata*, los anillos, centrados en su centro. Desplazar o hacer zoom la suelta, y el botón *Fit*, iluminado mientras la vista sigue al campo, la recupera (F).
 - **Capas** en una sola rampa cálida, de la sombra (NULL_00) a la luz (APPARENT).
-- **Formas.** Un constructo es un punto del color de su capa; un ancla (I::Am, I::AmNot, SYSTEM), un rombo; un cristal que formó el campo, un hexágono abierto, para que destaquen los estratos activos; un Zero Point, una estrella; un conflicto, un punto con anillo. Se dibuja un anillo donde un constructo sube a UNIT_1 y dos donde cristaliza.
-- **Aristas** del color de su estado del tetralema, distinguibles con cualquier visión del color: TRUE azul, la mayoría desde la v13.11; FALSE orquídea y discontinua; BOTH bermellón y la más gruesa; su opacidad sigue al peso de la arista. NEITHER es gris, sólida y la más fina. Una arista hacia un cristal, salvo BOTH, es el soporte del cristal, que envejece por respiraciones, no por ciclos, y que el Halo repara cuando se disuelven los intercambios del propio cristal: sólida, algo más gruesa y con el color de su estado llevado hacia el del cristal.
+- **Formas.** Un constructo es un punto del color de su capa, con contorno si es de [00] para que se vea sobre el fondo oscuro; un ancla (I::Am, I::AmNot, SYSTEM), un rombo; un cristal que formó el campo, un hexágono abierto, para que destaquen los estratos activos, con un anillo discontinuo mientras vive su primera respiración (el UCO respeta su soporte hasta que el campo ha dado una vuelta desde que cristalizó); un Zero Point, una estrella; un conflicto, ⊗. Se dibuja un anillo donde un constructo sube a UNIT_1, dos donde cristaliza, y uno pequeño del color de BOTH en cada extremo de un canal que se cerró en el cuanto, salvo si es un ancla, que no acumula nada.
+- **Nombres.** Los hitos siempre llevan su nombre, el I con el estado que sostiene; desde el zoom ×3,5, todos los constructos, por su etiqueta o su clave; y el vecindario de un constructo fijado.
+- **Aristas** del color de su estado del tetralema, distinguibles con cualquier visión del color: TRUE azul, la mayoría desde la v13.11; FALSE orquídea y discontinua; BOTH bermellón y la más gruesa, un canal que se llena desde los dos extremos a medida que se acerca al cuanto en que se cierra; su opacidad sigue al peso de la arista. NEITHER es gris, sólida y la más fina. Una arista hacia un cristal, salvo BOTH, es el soporte del cristal, que envejece por respiraciones, no por ciclos, y que el Halo repara cuando se disuelven los intercambios del propio cristal: sólida, algo más gruesa y con el color de su estado llevado hacia el del cristal.
 - **Dirección.** Desde el zoom ×2, cada arista muestra su dirección.
 - **Los modos de existencia** se escriben con su signo, [Ω] y [Ꮠ].
 - **Quiet anchors** (A) atenúa las relaciones de las anclas, a menudo la mayoría de las aristas, para que se vea el resto de la estructura.
@@ -222,7 +231,9 @@ Su panel izquierdo se pliega sección a sección, como en la vista en vivo.
 
 **Abrir.** *Open state.json…* (u O), o suelta los archivos en cualquier punto de la página. Lo habitual es el `state.json` de una carpeta de ejecución; también se abre el `sirisys_v13_state.json` del propio framework (§8).
 
-**Un archivo.** Selecciona un constructo, en el lienzo o con el buscador (*find a construct…*; Intro toma el primer constructo cuya clave o etiqueta contenga el texto), para examinar sus pruebas, su génesis (sus operandos, dibujados en el lienzo) y sus relaciones; una relación BOTH dice además cuánto ha avanzado hacia el cuanto al que se cierra (12, su peso por sus ciclos en BOTH). En un cristal, *support* dice cómo se sostiene, y cada arista que llega a él, cuántas respiraciones le quedan (una arista BOTH no envejece) y cuántas le ha reparado el Halo, tal como las lee la prueba de existencia del framework. Los valores que el framework deriva al ejecutarse y no guarda (modo de existencia, Vc, energía de selección, estado dominante, inestabilidad) se calculan exactamente como los calcula el framework.
+Su panel izquierdo da los mismos Breathing (con la mitad en curso) y Halo of Umbrage que la vista en vivo, tal como estaban al guardarse el estado, y el campo se dibuja como en §3.2, en *strata* para empezar.
+
+**Un archivo.** Selecciona un constructo, en el lienzo o con el buscador (*find a construct…*, o /; Intro toma el primer constructo cuya clave o etiqueta contenga el texto), para examinar sus pruebas, su génesis (sus operandos, dibujados en el lienzo) y sus relaciones; una relación BOTH dice además cuánto ha avanzado hacia el cuanto al que se cierra (12, su peso por sus ciclos en BOTH). En un cristal, *first breath* dice si aún la vive, y *support* cómo se sostiene, y cada arista que llega a él, cuántas respiraciones le quedan (una arista BOTH no envejece) y cuántas le ha reparado el Halo, tal como las lee la prueba de existencia del framework. Los valores que el framework deriva al ejecutarse y no guarda (modo de existencia, Vc, energía de selección, estado dominante, inestabilidad) se calculan exactamente como los calcula el framework.
 
 **Varios archivos de una misma instancia** forman una línea de tiempo: un deslizador, ◀ ▶ (o ← →) y Play, a un estado por segundo aproximadamente. Al avanzar, un anillo marca cada constructo que el estado anterior no tenía, y *Since the previous file* da los ciclos, nacidos, concluidos, cristalizados y la población, a partir de los totales de los dos archivos. Los archivos de ejecuciones distintas se muestran, con un aviso y sin cuentas entre ellos.
 
@@ -240,10 +251,13 @@ python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_16.json
 | O | Abre archivos |
 | ← → | Estado anterior / siguiente de la línea de tiempo |
 | F | Encuadra la vista y vuelve a seguir el campo |
-| V | Cambia la disposición: relations ↔ strata |
+| V | Cambia la disposición: strata ↔ relations |
 | P | Rodea los constructos cuyas pruebas guardadas llevan la relación elegida en su lista (con un anillo discontinuo; el de la selección es continuo) |
 | A | Atenúa las anclas (quiet anchors) |
-| Esc | Quita la selección |
+| / | Busca un constructo |
+| Esc | Quita la selección (y cierra la lista de teclas) |
+| [ ] | Oculta o muestra el panel izquierdo y el derecho |
+| ? | La lista de teclas |
 
 -----
 

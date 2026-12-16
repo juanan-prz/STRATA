@@ -87,6 +87,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
+  @media (max-width: 1200px) { body { --left: 240px; --right: 270px; } }
   :focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 
   /* ───── Layout: header across, field state · field · event log ───── */
@@ -100,7 +101,8 @@
   }
   body {
     display: grid;
-    grid-template-columns: 280px 1fr 320px;
+    --left: 280px; --right: 320px;
+    grid-template-columns: var(--left) 1fr var(--right);
     grid-template-rows: 48px 1fr;
     grid-template-areas:
       "header header header"
@@ -384,6 +386,7 @@
   @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
   .shape-legend {                              /* a title that folds it, then two rows of five */
     position: absolute; bottom: var(--sp-3); right: var(--sp-3); z-index: 10;
+    max-width: calc(100% - 270px);
     display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
     padding: 6px var(--sp-3) 7px;
     font-family: var(--font-mono); font-size: 10px; letter-spacing: var(--ls-wide);
@@ -495,17 +498,16 @@
   .log-entry .names { margin: 2px 0 0 var(--sp-3); color: var(--text-muted); font-size: 10px; }
   details.log-entry[open] .cut { display: none; }       /* a question: its label closed, the whole of it open */
   .log-entry .whole { margin: 2px 0 0 var(--sp-3); white-space: pre-wrap; }
-  .log-entry .names .label { color: var(--text); }   /* a model's label; then the field's key, as the line goes on */
-  .log-entry.cussive { border-left-color: var(--layer-UNIT_1); color: var(--layer-UNIT_1); }
-  .log-entry.cussive.crystal { border-left-color: var(--layer-APPARENT); background: var(--apparent-soft); color: var(--layer-APPARENT); }
-  .log-entry.terminate { border-left-color: var(--concluded); color: var(--text-muted); }
+  .log-entry .names .group { margin-top: 3px; color: var(--text-dim); font-size: 9.5px; letter-spacing: var(--ls-wide); text-transform: uppercase; }
+  .log-entry.crystal { border-left-color: var(--layer-APPARENT); background: var(--apparent-soft); color: var(--layer-APPARENT); }
+  .log-entry.conflict { border-left-color: var(--text-bright); color: var(--text-bright); }
   .log-entry.narration { border-left-color: var(--text-dim); color: var(--text-muted); font-style: italic; }
   .log-entry.sombunal { border-left-color: var(--sombunal); background: var(--sombunal-soft); color: var(--sombunal-text); }
   .log-entry.model { border-left-color: var(--err); background: var(--err-soft); color: var(--err); }
   .log-entry.replay { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .log-entry.replay.warn { border-left-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
-  .log-list.hide-event .log-entry.event, .log-list.hide-cussive .log-entry.cussive,
-  .log-list.hide-terminate .log-entry.terminate, .log-list.hide-narration .log-entry.narration,
+  .log-list.hide-event .log-entry.event, .log-list.hide-crystal .log-entry.crystal,
+  .log-list.hide-conflict .log-entry.conflict, .log-list.hide-narration .log-entry.narration,
   .log-list.hide-sombunal .log-entry.sombunal, .log-list.hide-model .log-entry.model { display: none; }
   .cycle-tag { margin-right: var(--sp-2); font-size: 9.5px; color: var(--text-dim); }
   .log-empty {
@@ -515,6 +517,96 @@
     color: var(--text-dim);
   }
   .log-empty .faint { opacity: 0.5; }
+
+  /* ───── The breath, over the field ───── */
+  .breath-chip {
+    padding: 6px var(--sp-3);
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: var(--ls-wide); color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .breath-chip strong { color: var(--text-bright); font-weight: 600; }
+  /* ───── The header's tools: the side panels, and the keys ───── */
+  .header-tools { display: flex; gap: 4px; flex-shrink: 0; }
+  .tool {
+    min-width: 24px; height: 22px; padding: 0 6px;
+    font-family: var(--font-mono); font-size: 11px; line-height: 1;
+    color: var(--text-muted); background: var(--bg-2);
+    border: 1px solid var(--border-hi); border-radius: var(--r-sm); cursor: pointer;
+  }
+  .tool:hover { color: var(--text-bright); border-color: var(--border-focus); }
+  .tool[aria-pressed="false"] { opacity: 0.45; }
+  body.no-left { --left: 0px; }
+  body.no-right { --right: 0px; }
+  body.no-left .panel.left, body.no-right .panel.right { display: none; }
+  .help {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(7, 8, 10, 0.62);
+  }
+  .help[hidden] { display: none; }
+  .help-box {
+    max-width: 480px; padding: var(--sp-4) 20px;
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.9; color: var(--text);
+  }
+  .help-box h2 {
+    margin: 0 0 var(--sp-2); font-size: 10px; font-weight: 600;
+    letter-spacing: var(--ls-wider); text-transform: uppercase; color: var(--text-bright);
+  }
+  .help-box kbd {
+    display: inline-block; min-width: 18px; margin-right: var(--sp-2); padding: 0 5px; text-align: center;
+    color: var(--accent); background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: var(--r-sm);
+  }
+  .help-box .faint { color: var(--text-dim); }
+  .search {
+    width: 190px; padding: 6px var(--sp-3);
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-bright); background: var(--bg-2);
+    border: 1px solid var(--border-hi); border-radius: var(--r-sm);
+  }
+  .search::placeholder { color: var(--text-dim); }
+  .search[aria-invalid="true"] { border-color: var(--warn); }
+  /* ───── The construct a click pins: its card, over the field ───── */
+  .card {
+    position: absolute; top: 64px; right: var(--sp-3); z-index: 20;
+    width: 300px; max-height: calc(100% - 160px); overflow-y: auto;
+    padding: var(--sp-3) 14px;
+    font-family: var(--font-mono); font-size: 10.5px;
+    scrollbar-width: thin; scrollbar-color: var(--border-hi) transparent;
+  }
+  .card[hidden] { display: none; }
+  .card.left { right: auto; left: var(--sp-3); }   /* on the side away from its construct */
+  .card-head {
+    display: flex; align-items: flex-start; gap: var(--sp-2);
+    margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--border-hi);
+  }
+  .card-head .tt-layer-dot { margin-top: 3px; }
+  .card-close { all: unset; cursor: pointer; padding: 0 2px; color: var(--text-muted); }
+  .card-close:hover { color: var(--text-bright); }
+  .card h4 {
+    margin: var(--sp-3) 0 var(--sp-1); font-size: 9.5px; font-weight: 600;
+    letter-spacing: var(--ls-wider); text-transform: uppercase; color: var(--text-muted);
+  }
+  .relation { display: flex; gap: var(--sp-2); padding: 3px 0; border-bottom: 1px solid var(--border); }
+  .relation:last-child { border-bottom: none; }
+  .relation .dir { width: 12px; flex-shrink: 0; color: var(--text-muted); }
+  .relation .body { flex: 1; min-width: 0; }
+  .relation .meta, .card .more { color: var(--text-dim); font-size: 10px; }
+  .link { all: unset; cursor: pointer; color: var(--text); overflow-wrap: anywhere; }
+  .link:hover, .link:focus-visible { color: var(--accent); text-decoration: underline; }
+  /* ───── The model's narration, under the field as it is said ───── */
+  .voice {
+    flex: none; display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0;
+    padding: 4px var(--sp-3);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted);
+    background: var(--bg-1); border-top: 1px solid var(--border);
+  }
+  .voice[hidden] { display: none; }
+  .voice-tag { flex-shrink: 0; font-size: 9.5px; letter-spacing: var(--ls-wider); text-transform: uppercase; color: var(--text-dim); }
+  .voice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: italic; }
+  @media (max-width: 1200px) {
+    .breath-chip { display: none; }   /* the Breathing panel says the same, at the left */
+    .search { width: 150px; }
+  }
 </style>
 </head>
 <body>
@@ -525,11 +617,16 @@
     <div class="running-indicator" id="header-running"><span class="ind-dot"></span><span id="header-run-text">paused</span></div>
     <span class="stat-inline">cycle<strong id="header-cycle">—</strong></span>
     <span class="stat-inline" title="internal time (era, offset): it never moves backwards">T<strong id="header-T">—</strong></span>
-    <span class="stat-inline" title="constructs (◆ anchors · ✦ Zero Points · ⬢ crystals the field formed)">n<strong id="header-n">—</strong></span>
+    <span class="stat-inline" id="header-n-box" title="constructs: the anchors, the Zero Points, and the crystals the field formed">n<strong id="header-n">—</strong></span>
     <span class="stat-inline" title="proofs sealed in this instance's ledger · the ledger head (the whole history in one hash)">ledger<strong id="header-ledger">—</strong></span>
     <span class="stat-inline" id="header-criteria" title="the self-adjustment criteria of Phase 3: see Criteria in the left panel">criteria<strong id="header-criteria-mark">—</strong></span>
     <span class="stat-inline" id="header-model">—</span>
     <span class="stat-inline run-info" id="header-run-info" title="server mode · framework version · run folder in sirisys_runs/">—</span>
+  </div>
+  <div class="header-tools">
+    <button class="tool" id="btn-left" type="button" aria-pressed="true" title="Show or hide the left panel ([)">◧</button>
+    <button class="tool" id="btn-right" type="button" aria-pressed="true" title="Show or hide the right panel (])">◨</button>
+    <button class="tool" id="btn-help" type="button" title="The keys (?)">?</button>
   </div>
 </header>
 
@@ -559,25 +656,32 @@
       <div class="stat-row" title="completed breaths: the slow clock a crystal's support ages on"><span class="stat-key">breath</span><span class="stat-val" id="b-breath">—</span></div>
       <div class="stat-row" title="0 at full expansion, 1 at full contraction"><span class="stat-key">contraction</span><span class="stat-val accent" id="b-contraction">—</span></div>
       <div class="bar-track"><div class="bar-fill" id="b-bar"></div></div>
-      <div class="stat-row spaced" title="set by the field once per breath, so that crystals formed track crystals concluded"><span class="stat-key">tolerance</span><span class="stat-val" id="b-tolerance">—</span></div>
+      <div class="stat-row spaced" title="the half of the breath under way: inward (contracting) at the pace of the field's own closures (ENDO), outward (expanding) at the base pace of 24 cycles"><span class="stat-key">half</span><span class="stat-val" id="b-half">—</span></div>
+      <div class="stat-row" title="set by the field once per breath, so that crystals formed track crystals concluded"><span class="stat-key">tolerance</span><span class="stat-val" id="b-tolerance">—</span></div>
     </div>
-    <div class="panel-section"><h3>Layers</h3><div id="layers-list"></div></div>
-    <div class="panel-section"><h3 title="existence mode, read from each construct's last five proofs">Modes</h3><div id="modes-list"></div></div>
-    <div class="panel-section"><h3 title="tags on constructs and proofs (DeOS Compiler Guide pp.77–80); they do not yet govern any decision">Lagrangian</h3><div id="lagrangian-list"></div></div>
     <div class="panel-section">
-      <h3 title="the candidates for [::] this cycle, and what was done with them">Pool telemetry</h3>
-      <div class="stat-row" title="matured BOTH · exchangeable crystals (the 12 most energetic) · unreal units (dominant NEITHER, conflicts included; they pair only among themselves)"><span class="stat-key">pools B·X·U</span><span class="stat-val" id="t-pool">—</span></div>
-      <div class="stat-row" title="[::] operations that gave a product, of those tried"><span class="stat-key">[::] ok/tried</span><span class="stat-val" id="t-exec">—</span></div>
-      <div class="stat-row" title="products with I::Am or I::AmNot as an operand · with a crystal as an operand"><span class="stat-key">foundational · exchange</span><span class="stat-val" id="t-ops">—</span></div>
-      <canvas id="telem-chart"></canvas>
+      <h3 title="where a quarter of the weight of every dissolved edge goes, over the whole life: nothing is lost (TMC p.59: there can be no leftovers not accounted for)">Halo of Umbrage</h3>
+      <div class="stat-row" title="banked by constructs not yet Apparent, toward their cussive collapse"><span class="stat-key">banked</span><span class="stat-val" id="h-banked">—</span></div>
+      <div class="stat-row" title="pressed on crystals from all sides, repairing their support, never past its birth (TMC pp.14, 55)"><span class="stat-key">repaired</span><span class="stat-val" id="h-repaired">—</span></div>
+      <div class="stat-row" title="what no construct could hold, backed up to the [00], the Real Null (TMC p.45)"><span class="stat-key">to the [00]</span><span class="stat-val" id="h-null">—</span></div>
     </div>
     <div class="panel-section">
       <h3 title="the self-adjustment criteria of Phase 3, measured on this instance as run_report.py measures a run (sirisys_measures.LifeCriteria)">Criteria</h3>
       <div class="criteria-verdict" id="criteria-verdict">—</div>
       <div id="criteria-list"></div>
     </div>
-    <div class="panel-section"><h3>Filters · layer</h3><div id="filter-layer"></div></div>
-    <div class="panel-section"><h3>Filters · edge state</h3><div id="filter-edge"></div></div>
+    <div class="panel-section"><h3>Layers</h3><div id="layers-list"></div></div>
+    <div class="panel-section" data-folded><h3 title="existence mode, read from each construct's last five proofs">Modes</h3><div id="modes-list"></div></div>
+    <div class="panel-section" data-folded><h3 title="tags on constructs and proofs (DeOS Compiler Guide pp.77–80): a reading of DeOS, not of TMC; they govern no decision">Lagrangian · DeOS tags</h3><div id="lagrangian-list"></div></div>
+    <div class="panel-section" data-folded>
+      <h3 title="the candidates for [::] this cycle, and what was done with them">Pool telemetry</h3>
+      <div class="stat-row" title="matured BOTH · exchangeable crystals (the 12 most energetic) · unreal units (dominant NEITHER, conflicts included; they pair only among themselves)"><span class="stat-key">pools B·X·U</span><span class="stat-val" id="t-pool">—</span></div>
+      <div class="stat-row" title="[::] operations that gave a product, of those tried"><span class="stat-key">[::] ok/tried</span><span class="stat-val" id="t-exec">—</span></div>
+      <div class="stat-row" title="products with I::Am or I::AmNot as an operand · with a crystal as an operand"><span class="stat-key">foundational · exchange</span><span class="stat-val" id="t-ops">—</span></div>
+      <canvas id="telem-chart"></canvas>
+    </div>
+    <div class="panel-section" data-folded><h3>Filters · layer</h3><div id="filter-layer"></div></div>
+    <div class="panel-section" data-folded><h3>Filters · edge state</h3><div id="filter-edge"></div></div>
   </div>
 </div>
 
@@ -596,13 +700,18 @@
       <span class="val" id="speed-val">80ms</span>
     </div>
     <div class="ctrl-group floating" role="group" aria-label="layout">
-      <button class="btn" id="btn-relations" aria-pressed="true" title="Placed by their relations (V)">relations</button>
-      <button class="btn" id="btn-strata" aria-pressed="false" title="Placed by stratum: Zero Points at the centre, then the anchors, then UMBRA_0, UNIT_1 and APPARENT outwards; a construct that rises a layer moves out (V)">strata</button>
+      <button class="btn" id="btn-strata" aria-pressed="true" title="Placed by stratum: the [000] at the centre, then [00], [0], [1] and APPARENT outwards, every construct on its own layer's ring, and one that rises a layer moves out; the I on the axis toward the Sombunal's horizon, SYSTEM opposite, the Zero Points on a frame (V)">strata</button>
+      <button class="btn" id="btn-relations" aria-pressed="false" title="Placed by their relations; the Zero Points, which hold none, on a frame round them (V)">relations</button>
     </div>
     <div class="ctrl-group floating">
       <button class="btn" id="btn-anchors" aria-pressed="false" title="The relations of the anchors, often most of the edges: faint, so that the rest of the structure shows (A)">quiet anchors</button>
       <button class="btn" id="btn-fit" aria-pressed="true" title="Fit the view and keep it fitted as the field grows: in relations to the constructs on show, in strata to the rings. Panning or zooming lets it go (F)">Fit</button>
     </div>
+    <div class="ctrl-group floating">
+      <input class="search" id="search" list="names" placeholder="find a construct… (/)" aria-label="find a construct by key or label" autocomplete="off">
+      <datalist id="names"></datalist>
+    </div>
+    <div class="breath-chip floating" id="breath-chip" title="the [000]: the breath of the whole field, its half (inward at the pace of the closures, ENDO; outward at the base pace) and its contraction, 0 at full expansion and 1 at full contraction">[000]</div>
   </div>
 
   <canvas id="canvas" role="img" aria-label="The field: each construct coloured by its layer, each relation by its tetralemmic state"></canvas>
@@ -618,6 +727,7 @@
     <div class="tt-row" id="tt-key-row" hidden><span class="k">key</span><span class="v" id="tt-key"></span></div>
     <div class="tt-row" id="tt-kind-row"><span class="k">kind</span><span class="v" id="tt-kind"></span></div>
     <div class="tt-row"><span class="k">layer</span><span class="v" id="tt-layer"></span></div>
+    <div class="tt-row" title="a crystal: the state it crystallized in; otherwise its edges, by weight"><span class="k">state</span><span class="v" id="tt-state"></span></div>
     <div class="tt-row"><span class="k">witness</span><span class="v" id="tt-witness"></span></div>
     <div class="tt-row"><span class="k">energy</span><span class="v" id="tt-energy"></span></div>
     <div class="tt-row"><span class="k">umbragiac</span><span class="v" id="tt-umbragiac"></span></div>
@@ -626,11 +736,14 @@
     <div class="tt-row"><span class="k">mode</span><span class="v" id="tt-mode"></span></div>
     <div class="tt-row"><span class="k">chirality</span><span class="v" id="tt-chirality"></span></div>
     <div class="tt-row"><span class="k">crystallized as</span><span class="v" id="tt-crystal"></span></div>
+    <div class="tt-row" id="tt-young-row" hidden title="a new crystal lives its first breath: the UCO spares its support until the field has turned once since it crystallized"><span class="k">first breath</span><span class="v">under way</span></div>
     <div class="tt-row" id="tt-support-row" hidden title="how long the edges into it hold it: a BOTH edge does not age; any other ages on breaths, less what the Halo repaired"><span class="k">support</span><span class="v" id="tt-support"></span></div>
     <div class="tt-row"><span class="k">lagrange</span><span class="v" id="tt-lagrange"></span></div>
     <div class="tt-row"><span class="k">proofs</span><span class="v" id="tt-proofs"></span></div>
     <div class="tt-row"><span class="k">born at T</span><span class="v" id="tt-born"></span></div>
   </div>
+
+  <div id="card" class="card floating" hidden></div>
 
   <div class="conn-status floating">
     <div class="dot connecting" id="conn-dot"></div>
@@ -645,7 +758,7 @@
         <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" style="fill: var(--layer-UNIT_1)"/></svg>
         <span>construct</span>
       </div>
-      <div class="item" title="I::Am, I::AmNot and SYSTEM: never promoted, never pruned (the Zero Points are anchors too)">
+      <div class="item" title="I::Am, I::AmNot and SYSTEM, named on the field, the I with the state it holds: never promoted, never pruned (the Zero Points are anchors too). In strata the I stands on the axis toward the Sombunal, SYSTEM opposite">
         <svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,7 7,13 1,7" style="fill: var(--layer-UNIT_1); stroke: var(--text-bright)" stroke-width="0.8"/></svg>
         <span>anchor</span>
       </div>
@@ -657,7 +770,7 @@
         <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3.5" style="fill: var(--layer-UMBRA_0)"/><circle cx="7" cy="7" r="5.5" fill="none" style="stroke: var(--text-bright)" stroke-width="0.9"/><path d="M3.1 3.1 L10.9 10.9 M10.9 3.1 L3.1 10.9" style="stroke: var(--text-bright)" stroke-width="0.9"/></svg>
         <span>conflict</span>
       </div>
-      <div class="item" title="the five immutable anchors; four of them universal apparents from the start">
+      <div class="item" title="the five Zero Points, named: the universal Apparents, global containers of what the whole field shares (TMC pp.22, 33–34; Z1::ORIGIN in [00]). They hold no relation: fixed on a frame round the field, a standard rather than a currency">
         <svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 9.5,5.5 14,6 10.5,9 11.5,14 8,11.5 4.5,14 5.5,9 2,6 6.5,5.5" style="fill: var(--layer-APPARENT); stroke: var(--text-bright)" stroke-width="0.6"/></svg>
         <span>zero point</span>
       </div>
@@ -666,8 +779,33 @@
       <div class="item" id="support-legend" title="an edge into a crystal, BOTH aside: it ages on breaths, not on ticks, and the Halo repairs it when the crystal's own exchanges dissolve; a little thicker, its state's colour drawn toward the crystal's">
         <span>crystal support</span>
       </div>
+      <div class="break"></div>
+      <div class="item" title="the I's approach to the Sombunal, once per breath: hollow, never a crystal. While it lives, the I's products are born weaker (the Null Recursion Apparent Limit, TMC p.14)">
+        <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" style="fill: var(--bg-0); stroke: var(--sombunal)" stroke-width="1.3"/></svg>
+        <span>approach</span>
+      </div>
+      <div class="item" title="in strata, the Sombunal: no construct, never reached; a horizon beyond the frame, above the I (TMC p.14: the attempt will encounter boundary/field)">
+        <svg width="18" height="10" viewBox="0 0 18 10"><path d="M2 8 A9 9 0 0 1 16 8" fill="none" style="stroke: var(--sombunal)" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+        <span>Sombunal</span>
+      </div>
+      <div class="item" title="in strata, the [000] at the centre, the breath of the whole field, and an envelope round the crystals that draws in as the field contracts">
+        <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="2.5" style="fill: var(--text-muted)"/><circle cx="7" cy="7" r="5.5" fill="none" style="stroke: var(--text-muted)" stroke-width="0.8"/></svg>
+        <span>[000]</span>
+      </div>
+      <div class="item" title="a BOTH channel fills from both ends as it exchanges (weight × age against the quantum, 12); it closes where they meet, and each end that is not an anchor banks half a unit (Half to Each)">
+        <svg width="18" height="8" viewBox="0 0 18 8"><line x1="1" y1="4" x2="17" y2="4" style="stroke: var(--col-BOTH)" stroke-width="1.4"/><line x1="1" y1="4" x2="6" y2="4" style="stroke: var(--col-BOTH)" stroke-width="4"/><line x1="12" y1="4" x2="17" y2="4" style="stroke: var(--col-BOTH)" stroke-width="4"/></svg>
+        <span>channel</span>
+      </div>
+      <div class="item" title="a crystal in its first breath: the UCO spares its support until the field has turned once since it crystallized">
+        <svg width="16" height="16" viewBox="0 0 16 16"><polygon points="12,8 10,11.5 6,11.5 4,8 6,4.5 10,4.5" style="fill: var(--layer-APPARENT); fill-opacity: 0.55; stroke: var(--layer-APPARENT)" stroke-width="1"/><circle cx="8" cy="8" r="7" fill="none" style="stroke: var(--layer-APPARENT)" stroke-width="0.8" stroke-dasharray="2 2"/></svg>
+        <span>first breath</span>
+      </div>
     </div>
   </div>
+ </div>
+
+ <div class="voice" id="voice" hidden title="the model's narration, as it is said (the event log keeps it, by its chip)">
+  <span class="voice-tag">narration</span><span class="voice-text" id="voice-text"></span>
  </div>
 
  <section class="metabolism">
@@ -696,7 +834,20 @@
   </div>
 </div>
 
-<template id="log-placeholder"><div class="log-empty" id="log-empty">waiting for events...<br><span class="faint">[::] products · cussive collapses · conclusions</span></div></template>
+<template id="log-placeholder"><div class="log-empty" id="log-empty">waiting for events...<br><span class="faint">each cycle · crystals · conflicts · the breath</span></div></template>
+
+<div class="help" id="help" hidden>
+  <div class="help-box floating" role="dialog" aria-label="the keys">
+    <h2>Keys</h2>
+    <div><kbd>Space</kbd>play or pause · <kbd>S</kbd>one cycle</div>
+    <div><kbd>V</kbd>strata or relations</div>
+    <div><kbd>F</kbd>fit the view, and keep it fitted as the field grows</div>
+    <div><kbd>A</kbd>quiet the anchors' relations</div>
+    <div><kbd>/</kbd>find a construct · <kbd>Esc</kbd>let the pinned one go</div>
+    <div><kbd>[</kbd><kbd>]</kbd>hide or show the left and the right panel</div>
+    <div class="faint">a click pins a construct, with its relations; drag to pan, the wheel zooms</div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -752,13 +903,64 @@ const EDGE_STYLE = {
 // line, and its state's colour drawn a little toward the crystal's
 const SUPPORT = { extra: 0.2, tint: 0.2 };
 
+// ═══ The corpus on the canvas: written alike in the live view and the inspector ═════
+
+// TetralemmaEngine.EXCHANGE_QUANTUM: a BOTH channel closes once weight × both_age reaches it
+const EXCHANGE_QUANTUM = 12;
+// PHASE_EPSILON: how close to a turn of the breath counts as the turn (radians)
+const PHASE_EPSILON = 1e-9;
+// The key of the I's approach to the Sombunal, once per breath
+const APPROACH = 'SOMBUNAL::approach@';
+// The layers by the corpus's own signs beside the framework's names: the [00], the [0] and the
+// [1] of the ladder (Understanding TMC pp.49–51), and the crystal
+const LAYER_NOTATION = { NULL_00: '[00]', UMBRA_0: '[0]', UNIT_1: '[1]', APPARENT: '' };
+const layerText = name => (LAYER_NOTATION[name] ? LAYER_NOTATION[name] + ' ' : '') + name;
+// Strata: the distance from the centre of each stratum, after the ladder of being, inwards to
+// outwards (Understanding TMC pp.49–50: an interpretation, not TMC's own text). Every construct
+// stands on its own layer's ring, the anchors too; the Zero Points, the universal Apparents,
+// global containers of what the whole field shares (TMC pp.22, 33–34), on a frame round it:
+// fixed, a standard rather than a currency (a design choice)
+const RINGS = { NULL_00: 50, UMBRA_0: 115, UNIT_1: 185, APPARENT: 265, universal: 335 };
+// The [000] at the centre, the breath of the whole field (TMC p.44): a core, and an envelope
+// round the crystals that draws in a little as the field contracts. The swing is drawn, not
+// measured: the rings never move, so that a distance always says a layer
+const BREATH_DRAWN = { core: 6, envelope: 300, swing: 0.05 };
+// The Sombunal, which the I approaches once per breath and never reaches, is no construct and is
+// never drawn as one: a horizon beyond the frame, above the I ("Attempted tracee will encounter
+// boundàry/fièld", TMC p.14)
+const HORIZON = { r: 385, half: 0.42 };
+// Where the landmarks stand, as angles (radians, clockwise from the right): the I on the axis
+// toward the horizon, "[Sombunal] :: [I] :: [Absolute]" (TMC p.27), I::Am on its ring and
+// I::AmNot on its own beside it; SYSTEM, the machine the field perceives, opposite; the Zero
+// Points as a pentagon clear of the axis (a design choice)
+const LANDMARKS = {
+  'I::Am': -Math.PI / 2, 'I::AmNot': -Math.PI / 2 - 0.12, SYSTEM: Math.PI / 2,
+  'Z0::IDENTITY': -0.3 * Math.PI, 'Z1::ORIGIN': 0.1 * Math.PI, 'Z2::CONCORDANCY': 0.5 * Math.PI,
+  'Z3::RECURSION': 0.9 * Math.PI, 'Z4::APPARENCY': 1.3 * Math.PI,
+};
+const APPROACH_ANGLE = -Math.PI / 2 + 0.12;     // each approach to the Sombunal, on its ring beside the I
+const LABEL_ZOOM = 3.5;           // every name is written from this zoom on; a selection's always
+// How far a BOTH channel has gone toward the quantum it closes at (0 to 1); null for any other edge
+const channelProgress = e => e.state === 'BOTH' && e.both_age != null
+  ? Math.min(1, e.weight * e.both_age / EXCHANGE_QUANTUM) : null;
+// The half of the breath under way: inward below π, at the pace of the field's own closures
+// (ENDO), outward from π, at the base pace (ConcordancyField.breathe)
+const breathHalf = phase => phase == null ? null : phase < Math.PI - PHASE_EPSILON ? 'inward' : 'outward';
+// What a landmark is called on the canvas: the I with the state it holds
+const landmarkName = (name, state) => (name === 'I::Am' || name === 'I::AmNot') && state ? `${name} · ${state}` : name;
+// A landmark's angle, or null: the anchors and the Zero Points, and each approach to the Sombunal
+const landmarkAngle = name => LANDMARKS[name] ?? (name.startsWith(APPROACH) ? APPROACH_ANGLE : null);
+
 // ═══ Settings ═══════════════════════════════════════════════════════════════
 
-// The kinds of entry in the event log: the label of each chip, and its colour
+// The kinds of entry in the event log: the label of each chip, and its colour. A cycle is one
+// entry that opens on what it did; crystals, conflicts and the breath have entries of their own
 const LOG_KINDS = {
-  event: ['[::]', '--accent'], cussive: ['cussive', '--layer-UNIT_1'], terminate: ['concluded', '--concluded'],
-  narration: ['narration', '--text-dim'], sombunal: ['Sombunal', '--sombunal'], model: ['model', '--err'],
+  event: ['cycle', '--accent'], crystal: ['crystal', '--layer-APPARENT'], conflict: ['conflict', '--text-bright'],
+  sombunal: ['breath · Sombunal', '--sombunal'], narration: ['narration', '--text-dim'], model: ['model', '--err'],
 };
+const LOG_HIDDEN = new Set(['narration']);    // said under the field as it comes; in the log by its chip
+const CARD_RELATIONS = 24;        // the relations a pinned construct's card lists, the strongest first
 const LOG_KEPT = 150;             // event log entries of each kind
 const TELEMETRY_KEPT = 200;       // cycles in the telemetry chart
 const PULSE_MS = 1100;            // the rings drawn where a construct rises a layer
@@ -770,10 +972,6 @@ const FIT_MARGIN = 0.08;          // a fitted view leaves this share of the free
 const FIT_MIN_SPAN = 240;         // and shows at least this much of the field, so a young one is not blown up
 const FOLLOW_EASE = 0.2;          // while the view follows the field, the share of the way it moves per frame
 const MARK_ZOOM = 2;              // the zoom the legend's edge marks are drawn at, a usual one
-// Strata: the distance from the centre of each stratum, after the ladder of being, inwards
-// to outwards (Understanding TMC pp.49–50: an interpretation, not TMC's own text); the
-// Zero Points at the centre, as origin and anchor (a design choice). As in the inspector.
-const RINGS = { zero: 0, anchor: 60, NULL_00: 110, UMBRA_0: 170, UNIT_1: 240, APPARENT: 330 };
 const HISTORY_KEPT = 2048;        // metabolism records before the oldest are merged in pairs (as the server)
 const METAB_BAR_PX = 12;          // the widest bar of the metabolism
 const METAB_MIN_BAR_PX = 2;       // and the narrowest: more breaths than fit are merged into one bar
@@ -797,6 +995,7 @@ const COLOR = {
   accent: css('--accent'), dim: css('--text-dim'), muted: css('--text-muted'), bright: css('--text-bright'),
   ground: css('--bg-0'),                          // the field's background
   border: css('--border-hi'), raised: css('--bg-3'), born: css('--born'), concluded: css('--concluded'),
+  sombunal: css('--sombunal'),
 };
 COLOR.support = Object.fromEntries(STATES.map(s => [s, mix(COLOR.state[s], COLOR.layer.APPARENT, SUPPORT.tint)]));
 const FONT_MONO = css('--font-mono');
@@ -850,21 +1049,45 @@ function resizeCanvas() {
 }
 
 const isShown = n => FILTERS.layer[n.c.layer];
+// On show: its layer is, or it is the pinned construct, which the filters never hide
+const onShow = (name, n) => isShown(n) || name === selected;
+let selected = null;              // the construct a click pinned: its card, and its neighbourhood on the field
 function shapeOf(name, layer) {
   if (ZERO_POINTS.has(name)) return 'star';
   if (ANCHORS.has(name)) return 'diamond';
+  if (name.startsWith(APPROACH)) return 'approach';
   if (layer === APPARENT) return 'hexagon';
   return 'circle';
 }
 // The size a construct is drawn at: by layer, a little larger for the pointed shapes
-const SHAPE_GROWTH = { circle: 0, diamond: 2, hexagon: 0, star: 3 };
-const sizeOf = (name, n) => ([3, 4, 5, 7][n.c.layer] ?? 3) + SHAPE_GROWTH[shapeOf(name, n.c.layer)];
+const SHAPE_GROWTH = { circle: 0, diamond: 2, hexagon: 0, star: 3, approach: 1 };
+const sizeOf = (name, layer) => ([3, 4, 5, 7][layer] ?? 3) + SHAPE_GROWTH[shapeOf(name, layer)];
 
-let layout = 'relations';         // 'relations' | 'strata'
+let layout = 'strata';            // 'strata' | 'relations'
+// Whether a crystal is in its first breath, the one in which the UCO spares its support: until
+// the carrier has turned once since its crystallization, from the (breaths, phase) mark the
+// field kept then (ConcordancyField.turned_since, as UmbragiacCollapseOperator reads it)
+function inFirstBreath(c, breaths, phase) {
+  const mark = c.first_breath_from;
+  if (c.layer !== APPARENT || !mark || breaths == null || phase == null) return false;
+  return 2 * Math.PI * (breaths - mark[0]) + phase - mark[1] < 2 * Math.PI - PHASE_EPSILON;
+}
 function stratumOf(name, layer) {
-  if (ZERO_POINTS.has(name)) return 'zero';
-  if (ANCHORS.has(name)) return 'anchor';
-  return LAYERS[layer];
+  return ZERO_POINTS.has(name) ? 'universal' : LAYERS[layer];
+}
+// Where a landmark stands: in strata on its stratum's ring, at its angle; in relations only the
+// Zero Points, which hold no relation, on a frame round the field (of radius rim)
+function pinnedAt(name, layer, rim) {
+  const angle = landmarkAngle(name);
+  const r = angle == null ? null : layout === 'strata' ? RINGS[stratumOf(name, layer)]
+    : ZERO_POINTS.has(name) ? rim : null;
+  return r == null ? null : { x: r * Math.cos(angle), y: r * Math.sin(angle) };
+}
+// The frame of the relations layout: clear of every construct that is not a Zero Point
+function frameRadius(points) {
+  let r = 0;
+  for (const p of points) r = Math.max(r, Math.hypot(p.x, p.y));
+  return Math.max(160, r + 60);
 }
 
 // A new construct starts at a place fixed by its name (FNV-1a hash), not by a
@@ -899,10 +1122,12 @@ function relaxLayout(steps) {
   const arr = Array.from(nodes.values());
   const many = Math.min(arr.length, 500);
   const rings = layout === 'strata' ? Array.from(nodes, ([name, n]) => RINGS[stratumOf(name, n.c.layer)]) : null;
+  // In strata the landmarks stand fixed, and their relations, most of the field's, pull nobody
+  const pinned = rings ? new Set(Array.from(nodes.keys()).filter(name => landmarkAngle(name) != null)) : null;
   for (let s = 0; s < steps; s++) {
     for (const e of edges) {
       const a = nodes.get(e.src), b = nodes.get(e.tgt);
-      if (!a || !b) continue;
+      if (!a || !b || (pinned && (pinned.has(e.src) || pinned.has(e.tgt)))) continue;
       const dx = b.x - a.x, dy = b.y - a.y;
       const dist = Math.sqrt(dx * dx + dy * dy) + 0.01;
       const force = (dist - 60) * 0.015 * (e.weight || 0.5);
@@ -926,6 +1151,16 @@ function relaxLayout(steps) {
       n.vx *= 0.6; n.vy *= 0.6;
       n.x += n.vx; n.y += n.vy;
     });
+    pinLandmarks();
+  }
+  pinLandmarks();
+}
+// The landmarks back in their places (pinnedAt) after each step of the forces
+function pinLandmarks() {
+  const rim = frameRadius(Array.from(nodes).filter(([name]) => !ZERO_POINTS.has(name)).map(([, n]) => n));
+  for (const [name, n] of nodes) {
+    const at = pinnedAt(name, n.c.layer, rim);
+    if (at) { n.x = at.x; n.y = at.y; n.vx = n.vy = 0; }
   }
 }
 
@@ -994,17 +1229,104 @@ function drawRelation(a, b, e, { dim = 1, emphasis = false, support = false, arr
   line(a, b, color, strength * dim, width, style.dash);
   if (arrowGap != null && a !== b) arrowhead(a, b, { gap: arrowGap, len: 5 }, color, Math.min(1, strength * dim * 1.15));
 }
-
-// In strata, the rings that hold someone, each named at its upper left (as in the inspector)
-function drawStrata(px) {
-  const held = new Set(Array.from(nodes, ([name, n]) => stratumOf(name, n.c.layer)));
-  ctx.font = `${9 * px}px ${FONT_MONO}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+// The [000] at the centre and the envelope round the crystals, by the breath's phase
+function drawBreath(phase, px) {
+  const k = phase == null ? 0 : (1 - Math.cos(phase)) / 2;
+  ring(0, 0, BREATH_DRAWN.envelope * (1 - BREATH_DRAWN.swing * k), COLOR.muted, 0.22, px, [6 * px, 5 * px]);
+  ctx.beginPath(); ctx.arc(0, 0, BREATH_DRAWN.core * (0.8 + 0.2 * k), 0, Math.PI * 2);
+  ctx.globalAlpha = 0.5 + 0.4 * k; ctx.fillStyle = COLOR.muted; ctx.fill();
+  ring(0, 0, BREATH_DRAWN.core + 4 * px, COLOR.muted, 0.45, px);
+  ctx.font = `${9 * px}px ${FONT_MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.globalAlpha = 0.6; ctx.fillStyle = COLOR.muted;
+  ctx.fillText('[000]', 0, BREATH_DRAWN.core + 7 * px);
+}
+// The Sombunal's horizon, beyond the frame, above the I: an arc, named, with nothing on it to reach
+function drawHorizon(px) {
+  ctx.beginPath();
+  ctx.arc(0, 0, HORIZON.r, -Math.PI / 2 - HORIZON.half, -Math.PI / 2 + HORIZON.half);
+  ctx.setLineDash([7 * px, 6 * px]);
+  ctx.strokeStyle = COLOR.sombunal; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.2 * px;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = `${10 * px}px ${FONT_MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.globalAlpha = 0.8; ctx.fillStyle = COLOR.sombunal;
+  ctx.fillText('Sombunal', 0, -HORIZON.r - 6 * px);
+}
+// In strata: the rings that hold someone, the [000] at the centre and the Sombunal's horizon
+// (held: the strata of the constructs on screen)
+function drawStrata(px, held, phase) {
   for (const [stratum, r] of Object.entries(RINGS)) {
-    if (!r || !held.has(stratum)) continue;
-    ring(0, 0, r, COLOR.layer[stratum] || COLOR.muted, 0.22, px, [4 * px, 4 * px]);
-    ctx.globalAlpha = 0.6; ctx.fillStyle = COLOR.muted;
-    ctx.fillText(stratum === 'anchor' ? 'anchors' : stratum, -r * Math.SQRT1_2 - 4 * px, -r * Math.SQRT1_2);
+    if (held.has(stratum)) ring(0, 0, r, COLOR.layer[stratum] || COLOR.muted, 0.22, px, [4 * px, 4 * px]);
   }
+  drawBreath(phase, px);
+  drawHorizon(px);
+}
+// Each layer's name on its ring, as a map names a contour: to the right, over the relations and
+// under the constructs, in its notation ([00], [0], [1]); the Zero Points are named one by one
+function drawStrataNames(px, held) {
+  ctx.font = `${9 * px}px ${FONT_MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4 * px; ctx.strokeStyle = COLOR.ground;
+  let room = Infinity;                              // outwards to inwards: the outer names first, none on another
+  for (const [stratum, r] of Object.entries(RINGS).reverse()) {
+    if (!held.has(stratum) || stratum === 'universal') continue;
+    const text = LAYER_NOTATION[stratum] || stratum, half = ctx.measureText(text).width / 2;
+    if (r + half + 4 * px > room) continue;
+    room = r - half;
+    ctx.globalAlpha = 0.9; ctx.strokeText(text, r, 0);
+    ctx.globalAlpha = 0.75; ctx.fillStyle = COLOR.layer[stratum] || COLOR.muted; ctx.fillText(text, r, 0);
+  }
+}
+// A BOTH channel's way toward its closure, drawn from both ends toward the middle, as the exchange
+// runs both ways (sympatic); they meet where it closes, and each end that is not an anchor banks
+// half a unit (Half to Each, TMC pp.24–26)
+function drawChannel(a, b, e, dim) {
+  const p = channelProgress(e);
+  if (!p || a === b) return;
+  const towards = (from, to) => ({ x: from.x + (to.x - from.x) * p / 2, y: from.y + (to.y - from.y) * p / 2 });
+  line(a, towards(a, b), COLOR.state.BOTH, 0.9 * dim, EDGE_STYLE.BOTH.width + 1.4);
+  line(b, towards(b, a), COLOR.state.BOTH, 0.9 * dim, EDGE_STYLE.BOTH.width + 1.4);
+}
+// A construct as the canvas draws it: its shape in its layer's colour; a crystal drawn open, the
+// I's approach to the Sombunal hollow, the [00] outlined against the ground; ⊗ on a conflict, and
+// a dashed ring round a crystal in its first breath (young)
+function drawConstruct(name, c, x, y, { dim = 1, young = false, px = 1 } = {}) {
+  const color = COLOR.layer[LAYERS[c.layer]] || '#888';
+  const shape = shapeOf(name, c.layer), size = sizeOf(name, c.layer);
+  ctx.beginPath();
+  traceShape(shape, x, y, size);
+  if (shape === 'hexagon') {                          // a crystal, drawn open: the active strata stand out
+    ctx.globalAlpha = dim; ctx.fillStyle = COLOR.ground; ctx.fill();       // over the edges behind it
+    ctx.globalAlpha = 0.55 * dim; ctx.fillStyle = color; ctx.fill();
+    ctx.globalAlpha = dim; ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.stroke();
+  } else if (shape === 'approach') {                  // it "Cannot be observed or expressed as Apparent" (Understanding TMC p.70)
+    ctx.globalAlpha = dim; ctx.fillStyle = COLOR.ground; ctx.fill();
+    ctx.strokeStyle = COLOR.sombunal; ctx.lineWidth = 1.3; ctx.stroke();
+  } else {
+    ctx.globalAlpha = dim; ctx.fillStyle = color; ctx.fill();
+    if (shape !== 'circle' || c.layer === 0) {        // the pointed shapes, and the [00], dark on the ground
+      ctx.strokeStyle = COLOR.bright; ctx.globalAlpha = (shape === 'circle' ? 0.35 : 0.6) * dim; ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+  if (c.conflict) {                                   // ⊗: a conflict, a structure of its own
+    const k = size + 2, d = k * Math.SQRT1_2;
+    ctx.beginPath();
+    ctx.arc(x, y, k, 0, Math.PI * 2);
+    ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d);
+    ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d);
+    ctx.strokeStyle = COLOR.bright; ctx.globalAlpha = 0.7 * dim; ctx.lineWidth = 0.9;
+    ctx.stroke();
+  }
+  if (young) ring(x, y, size + 4 * px, COLOR.layer.APPARENT, 0.8 * dim, px, [2 * px, 2 * px]);
+}
+// A name under a construct, cut to fit (color and alpha: how strongly)
+function drawName(text, x, y, size, px, color, alpha) {
+  const shown = text.length > 26 ? text.slice(0, 24) + '…' : text, at = y + size + 3 * px;
+  ctx.font = `${9 * px}px ${FONT_MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 3 * px; ctx.strokeStyle = COLOR.ground; ctx.globalAlpha = 0.85;
+  ctx.strokeText(shown, x, at);                     // a rim of the ground round it, over the lines beneath
+  ctx.fillStyle = color; ctx.globalAlpha = alpha;
+  ctx.fillText(shown, x, at);
 }
 
 function render(now) {
@@ -1013,64 +1335,79 @@ function render(now) {
   ctx.save();
   ctx.translate(viewX + W / 2, viewY + H / 2);
   ctx.scale(viewK, viewK);
-  if (layout === 'strata') drawStrata(1 / viewK);
+  const px = 1 / viewK;                             // one screen pixel, in field units
+  const snap = lastSnapshot, focus = selected && nodes.has(selected) ? selected : null;
+  const near = focus ? new Set([focus, ...edges.filter(e => e.src === focus || e.tgt === focus).flatMap(e => [e.src, e.tgt])]) : null;
+  const held = layout === 'strata' ? new Set(Array.from(nodes, ([name, n]) => stratumOf(name, n.c.layer))) : null;
+  if (held) drawStrata(px, held, snap ? snap.breath_phase : null);
 
   const arrows = viewK >= ARROW_ZOOM;
-  for (const e of edges) {
+  const drawEdge = (e, emphasis) => {
     const a = nodes.get(e.src), b = nodes.get(e.tgt);
-    if (!a || !b || !FILTERS.edgeState[e.state] || !isShown(a) || !isShown(b)) continue;
-    const dim = quietAnchors && (ANCHORS.has(e.src) || ANCHORS.has(e.tgt)) ? QUIET : 1;
+    if (!a || !b || !FILTERS.edgeState[e.state] || !onShow(e.src, a) || !onShow(e.tgt, b)) return;
+    const quiet = quietAnchors && (ANCHORS.has(e.src) || ANCHORS.has(e.tgt)) ? QUIET : 1;
+    const dim = emphasis ? 1 : (near ? 0.25 : 1) * quiet;
     // A crystal's support (an edge into it) ages on breaths, not on ticks; a BOTH edge faces
     // its fixed floor instead, into a crystal or not
     const support = b.c.layer === APPARENT && e.state !== 'BOTH';
-    drawRelation(a, b, e, { dim, support, arrowGap: arrows ? sizeOf(e.tgt, b) + 2 : null });
-  }
+    drawRelation(a, b, e, { dim, emphasis, support, arrowGap: emphasis || arrows ? sizeOf(e.tgt, b.c.layer) + 2 : null });
+    if (e.state === 'BOTH') drawChannel(a, b, e, dim);
+  };
+  for (const e of edges) if (!focus || (e.src !== focus && e.tgt !== focus)) drawEdge(e, false);
+  if (focus) for (const e of edges) if (e.src === focus || e.tgt === focus) drawEdge(e, true);   // its relations, on top
+  if (held) drawStrataNames(px, held);
 
   for (const [name, n] of nodes) {
-    if (!isShown(n)) continue;
-    const color = COLOR.layer[LAYERS[n.c.layer]] || '#888';
-    const shape = shapeOf(name, n.c.layer), size = sizeOf(name, n);
-    ctx.beginPath();
-    traceShape(shape, n.x, n.y, size);
-    if (shape === 'hexagon') {                          // a crystal, drawn open: the active strata stand out
-      ctx.globalAlpha = 1; ctx.fillStyle = COLOR.ground; ctx.fill();       // over the edges behind it
-      ctx.globalAlpha = 0.55; ctx.fillStyle = color; ctx.fill();
-      ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.stroke();
-    } else {
-      ctx.globalAlpha = 1; ctx.fillStyle = color; ctx.fill();
-      if (shape !== 'circle') { ctx.strokeStyle = COLOR.bright; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.stroke(); }
-    }
-    if (n.c.conflict) {                                 // ⊗: a conflict, a structure of its own
-      const k = size + 2, d = k * Math.SQRT1_2;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, k, 0, Math.PI * 2);
-      ctx.moveTo(n.x - d, n.y - d); ctx.lineTo(n.x + d, n.y + d);
-      ctx.moveTo(n.x + d, n.y - d); ctx.lineTo(n.x - d, n.y + d);
-      ctx.strokeStyle = COLOR.bright; ctx.globalAlpha = 0.7; ctx.lineWidth = 0.9;
-      ctx.stroke();
-    }
+    if (!onShow(name, n)) continue;
+    drawConstruct(name, n.c, n.x, n.y, { dim: near && !near.has(name) ? 0.3 : 1,
+                                         young: !!snap && inFirstBreath(n.c, snap.breath, snap.breath_phase), px });
   }
+  if (focus) {
+    const n = nodes.get(focus);
+    ring(n.x, n.y, sizeOf(focus, n.c.layer) + 9 * px, COLOR.bright, 0.9, 1.5 * px);
+  }
+  if (viewK >= LABEL_ZOOM || near) drawLabels(px, viewK >= LABEL_ZOOM ? null : near);
+  drawLandmarkNames(px);
 
-  // Cussive collapse, following the construct as it moves, the same size at any zoom:
-  // one ring where it rose to UNIT_1, two where it crystallized, each in its layer's colour
-  const px = 1 / viewK;
+  // The pulses, following the construct as it moves, the same size at any zoom: one ring where
+  // it rose to UNIT_1, two where it crystallized, each in its layer's colour; a small one in
+  // BOTH's colour at each end of a channel that closed and banked half a unit there (Half to Each)
   for (const p of pulses) {
     const t = (now - p.start) / PULSE_MS;
     if (t < 0 || t > 1) continue;
     const node = nodes.get(p.name), x = node ? node.x : p.x, y = node ? node.y : p.y;
-    if (!p.crystal) {
+    if (p.kind === 'closure') {
+      ring(x, y, (5 + t * 16) * px, COLOR.state.BOTH, (1 - t) * 0.8, 1.4 * px);
+    } else if (p.kind === 'rise') {
       ring(x, y, (6 + t * 20) * px, COLOR.layer.UNIT_1, (1 - t) * 0.6, 1.2 * px);
-      continue;
+    } else {
+      ring(x, y, (8 + t * 42) * px, COLOR.layer.APPARENT, (1 - t) * 0.85, 2 * px);
+      if (t > 0.15) ring(x, y, (8 + (t - 0.15) * 38) * px, COLOR.layer.APPARENT, (1 - (t - 0.15)) * 0.45, 1.5 * px);
     }
-    ring(x, y, (8 + t * 42) * px, COLOR.layer.APPARENT, (1 - t) * 0.85, 2 * px);
-    if (t > 0.15) ring(x, y, (8 + (t - 0.15) * 38) * px, COLOR.layer.APPARENT, (1 - (t - 0.15)) * 0.45, 1.5 * px);
   }
   ctx.globalAlpha = 1;
   ctx.restore();
 }
 
+// The names: every construct's from LABEL_ZOOM on, else the pinned one's neighbourhood (only);
+// a model's name where it gave one, the field's key otherwise
+function drawLabels(px, only) {
+  for (const [name, n] of nodes) {
+    if (!onShow(name, n) || (only && !only.has(name)) || name in LANDMARKS) continue;
+    drawName(n.c.label || name, n.x, n.y, sizeOf(name, n.c.layer), px, COLOR.muted, 0.85);
+  }
+}
+// The landmarks are always named: the I with the state it holds
+function drawLandmarkNames(px) {
+  for (const name of Object.keys(LANDMARKS)) {
+    const n = nodes.get(name);
+    if (!n || !onShow(name, n)) continue;
+    drawName(landmarkName(name, n.c.dominant), n.x, n.y, sizeOf(name, n.c.layer), px, COLOR.bright, 0.8);
+  }
+}
+
 // One frame draws whatever changed: the field, its rings while they last, the charts
-const pulses = [];                // { name, crystal, x, y, start }
+const pulses = [];                // { name, kind: 'rise' | 'crystal' | 'closure', x, y, start }
 let framePending = false, chartStale = false, metabStale = false;
 function requestDraw() {
   if (!framePending) { framePending = true; requestAnimationFrame(frame); }
@@ -1084,10 +1421,10 @@ function frame(now) {
   if (metabStale) { metabStale = false; drawMetabolism(); }
   if (pulses.length || steering) requestDraw();
 }
-function pulse(name, crystal) {
+function pulse(name, kind) {
   const n = nodes.get(name);
   if (!n) return;
-  pulses.push({ name, crystal, x: n.x, y: n.y, start: performance.now() });
+  pulses.push({ name, kind, x: n.x, y: n.y, start: performance.now() });
   requestDraw();
 }
 
@@ -1099,14 +1436,14 @@ function fieldBounds() {
   const all = Array.from(nodes);
   if (!all.length) return null;
   if (layout === 'strata') {
-    let r = 0;
-    for (const [name, n] of all) r = Math.max(r, RINGS[stratumOf(name, n.c.layer)], Math.hypot(n.x, n.y) + sizeOf(name, n));
+    let r = HORIZON.r + 24;                          // the Sombunal's horizon, and its name
+    for (const [name, n] of all) r = Math.max(r, RINGS[stratumOf(name, n.c.layer)], Math.hypot(n.x, n.y) + sizeOf(name, n.c.layer));
     return { x: 0, y: 0, w: 2 * r, h: 2 * r };
   }
   const shown = all.filter(([, n]) => isShown(n));
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const [name, n] of shown.length ? shown : all) {
-    const r = sizeOf(name, n);
+    const r = sizeOf(name, n.c.layer);
     minX = Math.min(minX, n.x - r); maxX = Math.max(maxX, n.x + r);
     minY = Math.min(minY, n.y - r); maxY = Math.max(maxY, n.y + r);
   }
@@ -1164,22 +1501,25 @@ function constructAt(clientX, clientY) {
   const wy = (clientY - rect.top - rect.height / 2 - viewY) / viewK;
   let found = null, nearest = Infinity;
   for (const [name, n] of nodes) {
-    if (!isShown(n)) continue;
+    if (!onShow(name, n)) continue;
     const d = Math.hypot(wx - n.x, wy - n.y);
-    if (d <= Math.max(sizeOf(name, n), HOVER_PX / viewK) && d < nearest) { found = name; nearest = d; }
+    if (d <= Math.max(sizeOf(name, n.c.layer), HOVER_PX / viewK) && d < nearest) { found = name; nearest = d; }
   }
   return found;
 }
 
-// Pan by dragging, zoom with the wheel around the pointer, a tooltip on hover. A drag of
-// more than a few pixels, or a zoom, lets the view go from the field.
+// Pan by dragging, zoom with the wheel around the pointer, a tooltip on hover, and a click pins
+// a construct. A drag of more than a few pixels, or a zoom, lets the view go from the field.
 let drag = null;                  // { x, y, viewX, viewY, moved } where the drag began
 let pointer = null;               // { x, y } while the pointer is over the field
 canvas.addEventListener('mousedown', e => {
   drag = { x: e.clientX, y: e.clientY, viewX, viewY, moved: false };
   hideTooltip();
 });
-window.addEventListener('mouseup', () => { drag = null; });
+window.addEventListener('mouseup', e => {
+  if (drag && !drag.moved && e.target === canvas) select(constructAt(e.clientX, e.clientY));
+  drag = null;
+});
 canvas.addEventListener('mousemove', e => {
   pointer = { x: e.clientX, y: e.clientY };
   if (drag) {
@@ -1209,8 +1549,6 @@ canvas.addEventListener('wheel', e => {
 // ═══ The tooltip ════════════════════════════════════════════════════════════
 
 const tooltip = $('tooltip');
-const APPROACH = 'SOMBUNAL::approach@';   // the key of the I's approach to the Sombunal, once per breath
-
 // What a construct is, beyond its layer: a Zero Point, an anchor, a conflict, a
 // Sombunal approach, and for a crystal, Universal (the Zero Points) or Exchangeable (TMC p.22)
 function kindOf(name, c) {
@@ -1218,7 +1556,7 @@ function kindOf(name, c) {
   if (ZERO_POINTS.has(name)) kind.push('zero point');
   else if (ANCHORS.has(name)) kind.push(name === 'SYSTEM' ? 'anchor · perception channel' : 'anchor');
   if (c.conflict) kind.push('conflict');                      // typed by its proof chain
-  if (name.startsWith(APPROACH)) kind.push('Sombunal approach');
+  if (name.startsWith(APPROACH)) kind.push('Sombunal approach: while it lives, the I\'s products are born weaker');
   if (c.layer === APPARENT) kind.push(ZERO_POINTS.has(name) ? 'universal' : 'exchangeable');
   return kind.join(' · ');
 }
@@ -1238,7 +1576,9 @@ function showTooltip(name, c, mx, my) {
   setText('tt-key', name);
   $('tt-kind-row').hidden = !kind;
   setText('tt-kind', kind);
-  setText('tt-layer', layer);
+  setText('tt-layer', layerText(layer));
+  setText('tt-state', c.dominant || '—');
+  $('tt-young-row').hidden = !(lastSnapshot && inFirstBreath(c, lastSnapshot.breath, lastSnapshot.breath_phase));
   $('tt-layer-dot').style.background = COLOR.layer[layer] || '#888';
   setText('tt-witness', (c.witness || '').slice(0, 16));
   setText('tt-energy', fixed(c.energy, 3));                   // what [::] selection weighs
@@ -1264,6 +1604,114 @@ function showTooltip(name, c, mx, my) {
   tooltip.style.top = y + 'px';
 }
 function hideTooltip() { tooltip.classList.remove('visible'); }
+
+// The construct a click pins: what the tooltip says, then its relations, the strongest first, and
+// how far each channel has gone; it follows the field cycle by cycle until it concludes
+function constructRows(name, c) {
+  const snap = lastSnapshot, kind = kindOf(name, c);
+  return [
+    c.label && ['key', name],
+    kind && ['kind', kind],
+    ['layer', layerText(LAYERS[c.layer] || '?')],
+    ['state', c.dominant || '—', 'a crystal: the state it crystallized in; otherwise its edges, by weight'],
+    snap && inFirstBreath(c, snap.breath, snap.breath_phase)
+      && ['first breath', 'under way: the UCO spares its support', 'until the field has turned once since it crystallized'],
+    c.support && ['support', supportText(c.support), 'how long the edges into it hold it: a BOTH edge does not age; '
+                                                     + 'any other ages on breaths, less what the Halo repaired'],
+    ['energy', fixed(c.energy, 3), 'what [::] selection weighs'],
+    ['umbragiac', fixed(c.umbragiac_score, 3), 'contradiction stress, accumulated by the UCO'],
+    ['banked', fixed(c.banked, 2), 'tension banked toward crystallization'],
+    ['Vc', fixed(c.vc, 3), 'anchoring weight: Vc = (τ · σth · αm)^(1/3) (Understanding DeOS p.65)'],
+    ['mode', modeText(c.mode)],
+    ['chirality', c.chirality === 1 ? '+1' : c.chirality === -1 ? '−1' : '—'],
+    ['crystallized as', c.crystal || '—'],
+    ['lagrange', lagrangeText(c.lagrange)],
+    ['proofs', String(c.proof_chain ?? '—')],
+    ['born at T', c.born_at ? `(${c.born_at[0]},${c.born_at[1]})` : '—'],
+  ].filter(Boolean);
+}
+function renderCard() {
+  const card = $('card'), n = selected && nodes.get(selected);
+  if (!n) { card.hidden = true; return; }
+  const name = selected, c = n.c;
+  const head = el('div', 'card-head'), dot = el('span', 'tt-layer-dot'), close = el('button', 'card-close', '×');
+  dot.style.background = COLOR.layer[LAYERS[c.layer]] || '#888';
+  close.type = 'button'; close.title = 'let it go (Esc)'; close.onclick = () => select(null);
+  head.append(dot, el('span', 'tt-name', (c.conflict ? '⊗ ' : '') + (c.label || name)), close);
+  const rows = constructRows(name, c).map(([k, v, title]) => {
+    const row = el('div', 'tt-row');
+    if (title) row.title = title;
+    row.append(el('span', 'k', k), el('span', 'v', v));
+    return row;
+  });
+  const mine = edges.filter(e => e.src === name || e.tgt === name).sort((a, b) => b.weight - a.weight);
+  const relations = mine.slice(0, CARD_RELATIONS).map(e => {
+    const out = e.src === name, other = out ? e.tgt : e.src, row = el('div', 'relation'), body = el('div', 'body');
+    const link = el('button', 'link', nodes.get(other)?.c.label || other), meta = el('div', 'meta');
+    link.type = 'button';
+    link.onclick = () => select(other, true);
+    const progress = channelProgress(e);
+    meta.append(edgeMark(e.state), ` ${e.state} · w ${fixed(e.weight, 2)}`
+      + (progress != null ? ` · ${(Math.floor(e.weight * e.both_age * 10) / 10).toFixed(1)} of ${EXCHANGE_QUANTUM} to close` : ''));
+    body.append(link, meta);
+    row.append(el('span', 'dir', out ? '→' : '←'), body);
+    return row;
+  });
+  const more = mine.length > CARD_RELATIONS ? [el('div', 'more', `and ${mine.length - CARD_RELATIONS} more, weaker`)] : [];
+  card.replaceChildren(head, ...rows, el('h4', null, `relations (${mine.length})`), ...relations, ...more);
+  card.style.top = Math.round(freeArea().top + 8) + 'px';
+  card.classList.toggle('left', n.x * viewK + viewX > 0);
+  card.hidden = false;
+}
+function select(name, center) {
+  selected = name && nodes.has(name) ? name : null;
+  if (!selected) { search.value = ''; search.removeAttribute('aria-invalid'); }
+  renderCard();
+  if (selected && center) {
+    const n = nodes.get(selected), W = canvas.width / DPR, H = canvas.height / DPR;
+    if (Math.abs(n.x * viewK + viewX) > W / 2 - 40 || Math.abs(n.y * viewK + viewY) > H / 2 - 40) {
+      setFollow(false);
+      viewX = -n.x * viewK; viewY = -n.y * viewK;
+    }
+  }
+  requestDraw();
+}
+
+// Find: a key picked from the list or typed in full pins it at once; Enter finds the first
+// construct whose key or label contains what was typed, and says so when none does
+const search = /** @type {HTMLInputElement} */ ($('search'));
+function find() {
+  const text = search.value.trim();
+  if (!text) return;
+  const sought = text.toLowerCase();
+  const found = nodes.has(text) ? text
+    : Array.from(nodes).find(([name, n]) => `${name} ${n.c.label || ''}`.toLowerCase().includes(sought))?.[0];
+  search.setAttribute('aria-invalid', String(!found));
+  search.title = found ? '' : 'no construct on the field has this in its key or label';
+  if (found) select(found, true);
+}
+search.addEventListener('input', () => {
+  search.removeAttribute('aria-invalid'); search.title = '';
+  if (nodes.has(search.value)) select(search.value, true);
+});
+search.addEventListener('keydown', e => {
+  if (e.key === 'Enter') find();
+  if (e.key === 'Escape') search.blur();
+});
+// The names the search offers: those on the field, refreshed while the box is not in use
+let offered = '';
+function offerNames() {
+  if (document.activeElement === search) return;
+  const names = Array.from(nodes.keys()).sort(), key = names.join('\n');
+  if (key === offered) return;
+  offered = key;
+  $('names').replaceChildren(...names.map(name => {
+    const option = el('option'), label = nodes.get(name).c.label;
+    option.value = name;
+    if (label) option.label = label;
+    return option;
+  }));
+}
 
 
 // ═══ The header ═════════════════════════════════════════════════════════════
@@ -1328,7 +1776,7 @@ function renderModel(watch) {
   box.className = ('stat-inline ' + tone).trim();
 }
 
-// n, then how many of each shape (◆ anchors, ✦ Zero Points, ⬢ crystals the field formed)
+// n, then the crystals the field formed; the title says the rest
 function renderShapeCount(constructs) {
   let diamonds = 0, stars = 0, hexagons = 0;
   for (const c of constructs) {
@@ -1336,8 +1784,9 @@ function renderShapeCount(constructs) {
     else if (ANCHORS.has(c.name)) diamonds++;
     else if (c.layer === APPARENT) hexagons++;
   }
-  $('header-n').replaceChildren(constructs.length + ' ',
-    el('span', 'n-breakdown', `(${diamonds}◆·${stars}✦·${hexagons}⬢)`));
+  $('header-n').replaceChildren(constructs.length + ' ', el('span', 'n-breakdown', `· ${hexagons} crystals`));
+  $('header-n-box').title = `${constructs.length} constructs: ${diamonds} anchors (I::Am, I::AmNot, SYSTEM), `
+    + `${stars} Zero Points, ${hexagons} crystals the field formed, and the rest still in tension`;
 }
 
 
@@ -1397,7 +1846,7 @@ function buildFilters() {
   $('filter-layer').replaceChildren(...LAYERS.map((name, i) => {
     const swatch = el('span', 'swatch');
     swatch.style.background = COLOR.layer[name];
-    const [row, count] = filterSwitch(name, swatch,
+    const [row, count] = filterSwitch(layerText(name), swatch,
       () => FILTERS.layer[i], () => { FILTERS.layer[i] = !FILTERS.layer[i]; });
     filterCounts.layer[name] = count;
     return row;
@@ -1427,9 +1876,9 @@ function drawTelemetry() {
   tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   tctx.clearRect(0, 0, W, H);
   if (telemetry.length < 2) return;
-  const pad = 4;
+  const pad = 4, top = 15;                         // the key at the top, clear of the lines
   const xAt = i => i / (telemetry.length - 1) * (W - 2 * pad) + pad;
-  const yAt = v => H - pad - v * (H - 2 * pad);
+  const yAt = v => H - pad - v * (H - pad - top);
   const plot = (values, color, width) => {
     tctx.strokeStyle = color; tctx.lineWidth = width;
     tctx.beginPath();
@@ -1692,8 +2141,9 @@ function renderCriteria(c) {
   mark.textContent = c.verdict === true ? '✓' : c.verdict === false ? '✗' : '…';
   $('header-criteria').className = 'stat-inline' + (c.verdict === false ? ' err' : '');
   $('header-criteria').title = `the self-adjustment criteria of Phase 3: ${said}, at cycle ${c.cycles}`;
-  const row = (state, name, value, rule) => {
+  const row = (state, name, value, rule, title) => {
     const div = el('div', 'crit-row' + (state ? ' ' + state : ''));
+    if (title) div.title = title;
     div.append(...spaced([el('span', 'mark', state === 'holds' ? '✓' : state === 'fails' ? '✗' : '·'),
                           el('span', 'name', name), el('span', 'value', value)]), el('span', 'rule', rule));
     return div;
@@ -1702,7 +2152,9 @@ function renderCriteria(c) {
   // Each criterion marked only once the rule can judge: before, its value alone
   const judged = k => c.verdict == null || c.checks[k] == null ? null : c.checks[k] ? 'holds' : 'fails';
   $('criteria-list').replaceChildren(
-    ...CRITERIA.map(([k, name, value]) => row(judged(k), name, value(r), (c.rules || {})[k] || '')),
+    ...CRITERIA.map(([k, name, value]) => row(judged(k), name, value(r), (c.rules || {})[k] || '', k === 'population'
+      ? 'the recent population against the earlier: early in a life, while the field still grows, it can fail before it settles'
+      : '')),
     row(null, 'new crystals', r.new_per_200 ? `${lowest} · ${mean} · ${highest}` : '—',
         `per 200 cycles: least · mean · most; ${r.zero_windows} of ${r.windows} windows with none`),
     row(null, 'tolerance', r.tolerance_first_last ? `${r.tolerance_first_last[0]} → ${r.tolerance_first_last[1]}` : '—',
@@ -1718,7 +2170,8 @@ $('log-filters').replaceChildren(...Object.entries(LOG_KINDS).map(([kind, [label
   const chip = el('button', 'log-chip', label);
   chip.type = 'button';
   chip.style.setProperty('--chip', `var(${color})`);
-  chip.setAttribute('aria-pressed', 'true');
+  logList.classList.toggle('hide-' + kind, LOG_HIDDEN.has(kind));
+  chip.setAttribute('aria-pressed', String(!LOG_HIDDEN.has(kind)));
   chip.onclick = () => {
     const shown = !logList.classList.toggle('hide-' + kind);
     chip.setAttribute('aria-pressed', String(shown));
@@ -1742,24 +2195,28 @@ function addEntry(entry, cycle, content, kind, into = entry) {
   while (ofKind.length > LOG_KEPT) ofKind[0].remove();
   if (following) logBox.scrollTop = logBox.scrollHeight;
 }
-// A cycle's [::] products and cussive collapses; the products open beneath it, each
-// by its key and, with a model, its label (one that concluded within the cycle, by its key)
-function logCycle(snap, crystallized) {
-  let summary = `[::] ${snap.events}`;
-  if (snap.promoted > 0) summary += ` · cussive ${snap.promoted}`;
-  if (crystallized.length) summary += ` · crystallized ${crystallized.length}`;
-  const names = snap.emergent_names || [];
-  if (!names.length) { log(snap.cycle, summary, 'event'); return; }
-  const labels = new Map(snap.field.constructs.filter(c => c.label).map(c => [c.name, c.label]));
+// A cycle, one entry: what it made, raised, closed and concluded, each opening beneath it, by
+// the model's name where it gave one and by the field's key
+function logCycle(snap, named, rises, closures, closed) {
+  const parts = [];
+  if (snap.events) parts.push(`[::] ${snap.events}`);
+  if (rises.length) parts.push(`rose ${rises.length}`);
+  if (closures) parts.push(`closed ${closures}`);
+  if (snap.concluded.length) parts.push(`concluded ${snap.concluded.length}`);
   const entry = el('details', 'log-entry event'), head = el('summary'), list = el('div', 'names');
-  for (const n of names) {
-    const row = el('div');
-    if (labels.has(n)) row.append(el('span', 'label', labels.get(n)), ' · ');
-    row.append(n);
-    list.append(row);
-  }
+  const group = (title, rows) => {
+    if (!rows.length) return;
+    list.append(el('div', 'group', title), ...rows.map(text => el('div', null, text)));
+  };
+  group('[::] products', (snap.emergent_names || []).map(named));
+  group('rose a layer', rises.map(said => said.trim().replace(/^\[CUSSIVE\]\s*/, '')));
+  const unseen = closures - closed.length;
+  group('closed at the quantum · half a unit to each end that is not an anchor',
+        [...closed.map(e => `${named(e.src)}  ↔  ${named(e.tgt)}`), ...(unseen > 0 ? [`${unseen} more, not on screen`] : [])]);
+  group('concluded, each with its TERMINATE proof', snap.concluded.map(c =>
+    `${named(c.name)} · ${c.layer || '?'} · ${c.mode || '?'}${c.vc != null ? ' · Vc ' + Number(c.vc).toFixed(3) : ''}`));
   entry.append(head, list);
-  addEntry(entry, snap.cycle, summary, 'event', head);
+  addEntry(entry, snap.cycle, parts.join(' · '), 'event', head);
 }
 // The question that words the I's approach to the Sombunal. Its label is cut to a construct
 // label's length; when the model said more, the entry opens, by its arrow, to the whole of it.
@@ -1771,32 +2228,67 @@ function logQuestion(snap) {
   entry.append(head, el('div', 'whole', whole.trim()));
   addEntry(entry, snap.cycle, text, 'sombunal', head);
 }
-function logSnapshot(snap, crystallized) {
-  if (snap.events > 0 || snap.promoted > 0) logCycle(snap, crystallized);
-  // From the framework's console: each cussive collapse, and what went wrong with the model
-  for (const said of snap.log) {
-    if (said.includes('[CUSSIVE]')) log(snap.cycle, said.trim(), 'cussive', said.includes('→ APPARENT') ? 'crystal' : '');
-    else if (said.includes('[LLM]')) log(snap.cycle, said.trim(), 'model');
+// The model's names of the constructs the previous snapshot held: those concluded since keep theirs
+let labelsBefore = new Map();
+let approaches = new Set();       // the I's approaches to the Sombunal on the field, each logged once
+let toleranceBefore = null;
+function logSnapshot(snap, crystallized, closed) {
+  const said = snap.log || [], cycle = snap.cycle;
+  const labels = new Map(snap.field.constructs.filter(c => c.label).map(c => [c.name, c.label]));
+  const named = name => { const label = labels.get(name) || labelsBefore.get(name); return label ? `${label} · ${name}` : name; };
+  const rises = said.filter(text => text.includes('[CUSSIVE]') && !text.includes('→ APPARENT'));
+  const closures = closedAtQuantum(said);
+  if (snap.events > 0 || rises.length || closures || snap.concluded.length) logCycle(snap, named, rises, closures, closed);
+  // Each crystal, in the state it crystallized in
+  const states = new Map(snap.field.constructs.map(c => [c.name, c.crystal]));
+  for (const name of crystallized) log(cycle, `crystal  ${named(name)}${states.get(name) ? ' · as ' + states.get(name) : ''}`, 'crystal');
+  // A conflict born (NEITHER × NEITHER, unreal against unreal), a reversion past the Adsurdic
+  // depth silenced, and what went wrong with the model: from the framework's console
+  let born = 0;
+  for (const text of said) {
+    if (text.includes('[::] CONFLICT:')) {
+      born++;
+      log(cycle, '⊗ conflict born  ' + text.split('[::] CONFLICT:')[1].trim()
+        + (born === STOP_CHASM ? ` · ${STOP_CHASM} this cycle, the Stop Chasm's cap` : ''), 'conflict');
+    } else if (text.includes('[::] SILENCE:')) {
+      log(cycle, 'Adsurdic silence  ' + text.split('[::] SILENCE:')[1].trim().replace(/\s*—\s*/, ' · '), 'conflict');
+    } else if (text.includes('[LLM]')) {
+      log(cycle, text.trim(), 'model');
+    }
   }
-  // Every construct that concluded, from its TERMINATE proof (Compiler Guide
-  // pp.203-204: an identity never vanishes silently)
-  for (const c of snap.concluded) {
-    const vc = c.vc != null ? ' · Vc ' + Number(c.vc).toFixed(3) : '';
-    log(snap.cycle, `TERMINATE ${c.name} · ${c.layer || '?'} · ${c.mode || '?'}${vc}`, 'terminate');
+  // The breath: the I's approach to the Sombunal, with or without a model, and the tolerance the
+  // field sets itself once per breath
+  const tolerance = snap.tolerance != null ? Number(snap.tolerance).toFixed(2) : null;
+  const changed = toleranceBefore != null && tolerance != null && tolerance !== toleranceBefore
+    ? `tolerance ${toleranceBefore} → ${tolerance}` : null;
+  const present = new Set(snap.field.constructs.filter(c => c.name.startsWith(APPROACH)).map(c => c.name));
+  const fresh = [...present].filter(name => !approaches.has(name));
+  if (fresh.length) {
+    log(cycle, [`breath ${snap.breath} · the I approaches the Sombunal`, changed].filter(Boolean).join(' · '), 'sombunal');
+  } else if (changed) {
+    log(cycle, changed + ' · crystals formed against those concluded this breath', 'sombunal');
   }
-  // With a model: the Intermediary's narration (every 2nd cycle) and the question
-  // in which it words the I's approach to the Sombunal (once per breath)
-  if (snap.narration) log(snap.cycle, 'narration  ' + snap.narration, 'narration');
+  approaches = present;
+  if (tolerance != null) toleranceBefore = tolerance;
+  // With a model: the question in which it words the approach, and its narration, also said
+  // under the field as it comes (every 2nd cycle)
   if (snap.question) logQuestion(snap);
+  if (snap.narration) {
+    log(cycle, 'narration  ' + snap.narration, 'narration');
+    setText('voice-text', snap.narration);
+    $('voice-text').title = snap.narration;
+    $('voice').hidden = false;
+  }
   const watch = snap.model_watch;
   if (watch && watch.tripped && !watchReported) {
     watchReported = true;
-    log(snap.cycle, snap.replay
+    log(cycle, snap.replay
       ? `model watch tripped, as in the run: ${watch.reason}; the constructs without labels while the model failed.`
       : `model watch tripped: ${watch.reason}. The server paused; Play goes on, `
         + 'the constructs without labels while the model fails.', 'model');
   }
-  if (snap.replay) logReplay(snap.cycle, snap.replay);
+  if (snap.replay) logReplay(cycle, snap.replay);
+  labelsBefore = labels;
 }
 
 // A replay says once, in the log, what it could not show as the run went, where its ledger
@@ -1831,6 +2323,7 @@ let lastCrystalCycle = null;
 let watchReported = false;        // a tripped model watch, said once in the log
 const replayNoted = new Set();    // what the log has said of this play of a replay (logReplay)
 
+const STOP_CHASM = 2;             // ConcordancyOperator.MAX_CONFLICTS_PER_CYCLE: the Stop Chasm's cap
 // The BOTH channels the tetralemmic scan closed at the exchange quantum, as the framework
 // reports them ([EVENTUALITY] N), those that re-arm in the same scan included: the same
 // count as the `closures` of run_cycle.
@@ -1840,6 +2333,22 @@ function closedAtQuantum(lines) {
     const m = /\[EVENTUALITY\] (\d+)/.exec(said);
     if (m) closed += Number(m[1]);
   }
+  return closed;
+}
+
+// The channels on screen that closed since the previous snapshot: a BOTH edge now TRUE, or one
+// that re-armed in the same scan (its age in BOTH started again). A channel that closed and
+// dissolved within the cycle is not on screen; the count, from the framework, is exact
+let channels = new Map();         // 'src→tgt' → the edge as the previous snapshot held it
+function closedChannels(now) {
+  const closed = [], held = new Map();
+  for (const e of now) {
+    const key = e.src + '→' + e.tgt, before = channels.get(key);
+    held.set(key, e);
+    if (before && before.state === 'BOTH'
+        && (e.state === 'TRUE' || (e.state === 'BOTH' && e.both_age != null && e.both_age < before.both_age))) closed.push(e);
+  }
+  channels = held;
   return closed;
 }
 
@@ -1872,6 +2381,14 @@ function renderBreathing(snap) {
   setText('b-contraction', fixed(snap.contraction, 2));
   $('b-bar').style.width = (snap.contraction || 0) * 100 + '%';
   setText('b-tolerance', fixed(snap.tolerance, 2));
+  const half = breathHalf(snap.breath_phase);
+  setText('b-half', half === 'inward' ? 'inward · ENDO' : half || '—');
+  $('breath-chip').replaceChildren('[000] · breath ', el('strong', null, String(snap.breath ?? '—')),
+    ` · ${half || '—'} · ${fixed(snap.contraction, 2)}`);
+  const halo = snap.halo || {};
+  setText('h-banked', fixed(halo.banked, 2));
+  setText('h-repaired', fixed(halo.repaired, 2));
+  setText('h-null', fixed(halo.to_null, 2));
 }
 
 function renderPoolTelemetry(snap) {
@@ -1893,8 +2410,10 @@ function applySnapshot(snap) {
   currentRun = snap.run || currentRun;
   lastSnapshot = snap;
   if (snap.replay) replay = snap.replay;
+  const closed = closedChannels(snap.field.edges);
   syncNodes(snap.field);
   relaxLayout(4);
+  if (selected && !nodes.has(selected)) selected = null;     // it concluded: its card goes
 
   // Cussive collapse: every construct that rose a layer, and which of them crystallized
   const crystallized = snap.crystallized ?? snap.promoted_names.filter(name => nodes.get(name)?.c.layer === APPARENT);
@@ -1911,16 +2430,19 @@ function applySnapshot(snap) {
   renderBreakdown('modes-list', MODES.map(m => ({
     label: m, count: snap.modes[m] || 0, sign: MODE_SIGN[m], title: MODE_MEANING[m] })));
   renderBreakdown('layers-list', Object.entries(snap.layers).map(([k, v]) => ({
-    label: k, count: v, color: COLOR.layer[k] || '#888' })));
+    label: layerText(k), count: v, color: COLOR.layer[k] || '#888' })));
   renderLagrangian(snap.field.constructs);
   updateFilterCounts(snap);
   renderPoolTelemetry(snap);
   renderEmptyState();
 
   recordCycle(snap);
-  logSnapshot(snap, crystallized);
-  snap.promoted_names.forEach(name => pulse(name, crystals.has(name)));
+  logSnapshot(snap, crystallized, closed);
+  snap.promoted_names.forEach(name => pulse(name, crystals.has(name) ? 'crystal' : 'rise'));
+  for (const e of closed) for (const end of [e.src, e.tgt]) if (!ANCHORS.has(end)) pulse(end, 'closure');
   refreshTooltip();
+  renderCard();
+  offerNames();
   requestDraw();
 }
 
@@ -1930,9 +2452,13 @@ function clearField() {
   metabolism = freshMetabolism(null); metabHover = null; metabStale = true;
   lastSnapshot = null; currentRun = null; lastCrystalCycle = null; watchReported = false;
   replayNoted.clear();
+  channels = new Map(); approaches = new Set(); labelsBefore = new Map(); toleranceBefore = null;
+  selected = null; renderCard(); offered = '';
+  $('voice').hidden = true; setText('breath-chip', '[000]');
   for (const id of ['s-cycle', 's-T', 's-constructs', 's-edges', 's-apparents', 's-concluded', 's-conflicts',
                     's-both', 's-closures', 's-reinc', 's-energy3', 's-instability', 's-crystal-ago',
-                    'b-breath', 'b-contraction', 'b-tolerance', 't-pool', 't-exec', 't-ops',
+                    'b-breath', 'b-contraction', 'b-half', 'b-tolerance', 'h-banked', 'h-repaired', 'h-null',
+                    't-pool', 't-exec', 't-ops',
                     'header-cycle', 'header-T', 'header-n', 'header-ledger']) setText(id, '—');
   for (const id of ['inst-bar', 'b-bar']) $(id).style.width = '0%';
   for (const id of ['modes-list', 'layers-list', 'lagrangian-list']) $(id).replaceChildren();
@@ -1965,6 +2491,10 @@ function applySafely(snap) {
 
 function setConnStatus(state) {
   $('conn-dot').className = 'dot ' + state;
+  if (state === 'offline') {                    // until the server answers again, no field runs here
+    $('header-running').classList.remove('active');
+    setText('header-run-text', 'disconnected');
+  }
   setText('conn-text', state === 'online' ? (transport === 'ws' ? 'connected' : 'connected (polling)')
     : { offline: 'disconnected - retrying', connecting: 'connecting...' }[state] || state);
 }
@@ -2123,7 +2653,8 @@ slider.oninput = () => setText('speed-val', slider.value + 'ms');
 slider.onchange = () => send('speed', { cycle_delay_ms: parseInt(slider.value, 10) });   // once, on release
 
 // Space plays or pauses, S steps, F fits the view and follows the field again, V changes the
-// layout, A quiets the anchors' relations. The slider keeps its arrows. A button reached with the
+// layout, A quiets the anchors' relations, / finds a construct, Esc lets the pinned one go,
+// [ and ] hide the side panels, ? shows the keys. The slider keeps its arrows. A button reached with the
 // keyboard (or a summary) keeps Space and Enter, which press it; a button clicked with the pointer
 // hands the focus back, so Space still plays or pauses right after a click on Step, Reset or a title.
 document.addEventListener('click', e => {
@@ -2131,26 +2662,32 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !(e.target instanceof Element)) return;
+  if (e.key === 'Escape') { toggleHelp(false); select(null); return; }
   if (e.target.closest('input, textarea, select')) return;
   if (e.target.closest('button, summary') && (e.key === ' ' || e.key === 'Enter')) return;
   const act = {
     ' ': () => $('btn-play').click(), s: () => $('btn-step').click(), f: fitView,
     v: () => setLayout(layout === 'relations' ? 'strata' : 'relations'),
-    a: () => setQuietAnchors(!quietAnchors),
+    a: () => setQuietAnchors(!quietAnchors), '/': () => search.focus(),
+    '[': () => $('btn-left').click(), ']': () => $('btn-right').click(), '?': () => toggleHelp(),
   }[e.key.toLowerCase()];
   if (act) { e.preventDefault(); act(); }
 });
-window.addEventListener('resize', () => { resizeCanvas(); chartStale = metabStale = true; requestDraw(); });
+// The canvas follows its box, whatever changes it: the window, a side panel, the narration's line
+new ResizeObserver(() => { resizeCanvas(); chartStale = metabStale = true; requestDraw(); }).observe(canvas);
 
 // Each section of the left panel folds by its title. Which ones are folded is remembered in
 // this browser, as a convenience: without storage every section simply opens unfolded
 function foldableSections(key, onUnfold) {
   const folded = new Set();          // the titles of the folded sections, in the order they were folded
-  try { JSON.parse(localStorage.getItem(key) || '[]').forEach(name => folded.add(name)); } catch { folded.clear(); }
+  let stored = null;                 // until a section is folded or unfolded here, those marked data-folded are
+  try { stored = localStorage.getItem(key); } catch { stored = null; }
+  try { JSON.parse(stored || '[]').forEach(name => folded.add(name)); } catch { folded.clear(); }
   for (const section of document.querySelectorAll('.panel.left .panel-section')) {
     const title = section.firstElementChild;
     if (!title || title.tagName !== 'H3') continue;
     const name = title.textContent.trim(), button = el('button', 'section-toggle');
+    if (stored == null && section.hasAttribute('data-folded')) folded.add(name);
     button.type = 'button';
     button.append(...title.childNodes);
     title.append(button);
@@ -2167,6 +2704,30 @@ function foldableSections(key, onUnfold) {
       if (open && onUnfold) onUnfold();
     };
   }
+}
+
+// The side panels hide by their buttons in the header, or by [ and ]; this browser remembers it
+// (a convenience). The field takes the room they leave.
+function panelToggles(key) {
+  const sides = { left: $('btn-left'), right: $('btn-right') };
+  let hidden = [];
+  try { hidden = JSON.parse(localStorage.getItem(key) || '[]'); } catch { hidden = []; }
+  const reveal = (side, on) => {
+    document.body.classList.toggle('no-' + side, !on);
+    sides[side].setAttribute('aria-pressed', String(on));
+  };
+  for (const side of Object.keys(sides)) {
+    reveal(side, !hidden.includes(side));
+    sides[side].onclick = () => {
+      reveal(side, document.body.classList.contains('no-' + side));
+      const off = Object.keys(sides).filter(s => document.body.classList.contains('no-' + s));
+      try { localStorage.setItem(key, JSON.stringify(off)); } catch { /* private mode */ }
+    };
+  }
+}
+// The keys, over the page: by ? or its button; Esc or a click closes them
+function toggleHelp(open) {
+  $('help').hidden = !(open ?? $('help').hidden);
 }
 
 // The legend folds to its title in the corner; this browser remembers it (a convenience)
@@ -2193,8 +2754,11 @@ $('edge-legend').replaceChildren(...STATES.map(s => {
 }));
 $('support-legend').prepend(edgeMark('NEITHER', true));
 logList.replaceChildren($('log-placeholder').content.cloneNode(true));
-foldableSections('sirisys.folded.live', () => { chartStale = true; requestDraw(); });   // the telemetry chart redraws
+foldableSections('sirisys.panels.live', () => { chartStale = true; requestDraw(); });   // the telemetry chart redraws
 foldableLegend('sirisys.legend.live');
+panelToggles('sirisys.sides.live');
+$('btn-help').onclick = () => toggleHelp(true);
+$('help').onclick = () => toggleHelp(false);
 resizeCanvas();
 metabStale = true;
 requestDraw();

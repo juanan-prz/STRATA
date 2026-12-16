@@ -126,6 +126,8 @@ expected = {
     "layers",
     "action",
     "breath",
+    "breath_phase",
+    "halo",
     "crystallized",
     "model_watch",
     "metabolism",
@@ -171,6 +173,27 @@ check(
     f"{len(snapshots)} snapshots; {crystal_cards} crystals with their support",
 )
 check("snapshot is JSON-serializable", bool(json.dumps(snapshots[-1])))
+last, field_now = snapshots[-1], engine.ss.field
+halo_now = {
+    "banked": field_now.halo_total,
+    "repaired": field_now.halo_repaired,
+    "to_null": field_now.halo_to_null,
+}
+by_name = {c["name"]: c for c in last["field"]["constructs"]}
+marks = {
+    n: list(c.first_breath_from) if c.first_breath_from else None for n, c in field_now.constructs.items()
+}
+check(
+    "each snapshot carries the breath's phase, the Halo's account and, for each construct, its dominant "
+    "state and the mark of its first breath, as the framework holds them",
+    last.get("breath_phase") == field_now.breath_phase
+    and last.get("halo") == halo_now
+    and all(by_name[n].get("dominant") == field_now.dominant_state(n).name for n in field_now.constructs)
+    and all(by_name[n].get("first_breath_from", "absent") == marks[n] for n in field_now.constructs)
+    and any(marks.values()),
+    f"phase {last.get('breath_phase', float('nan')):.2f}; "
+    f"{sum(1 for m in marks.values() if m)} crystals with their first breath marked",
+)
 crystallized = sum(len(s["crystallized"]) for s in snapshots)
 check(
     "a snapshot says which of the cycle's promotions crystallized, from the field's own record",
@@ -1641,6 +1664,7 @@ constants = {
     "DECAY": S.InternalClock.DECAY,
     "VC_UNSTABLE": S.Sombunal.VC_THRESHOLD,
     "EXCHANGE_QUANTUM": S.TetralemmaEngine.EXCHANGE_QUANTUM,
+    "PHASE_EPSILON": S.PHASE_EPSILON,
     "APPARENT_FLOOR": S.APPARENT_FLOOR,
     "BOTH_FLOOR": S.BOTH_FLOOR,
 }
@@ -1655,7 +1679,8 @@ if (
     drift.append("PROOF_RELATIONS")
 check(
     "the inspector's constants are the framework's: the clock, the Vc threshold, the exchange quantum, "
-    "the support floors, the relations of each existence mode, the relations a construct's proofs can carry",
+    "how close to a turn of the breath counts as the turn, the support floors, the relations of each "
+    "existence mode, the relations a construct's proofs can carry",
     not drift,
     ", ".join(drift) or f"{len(constants) + 3} constants agree",
 )
@@ -1663,10 +1688,26 @@ check(
 live_tokens, inspector_tokens = tokens(views["live"]), tokens(inspector)
 shared = set(live_tokens) & set(inspector_tokens)
 differ = sorted(t for t in shared if live_tokens[t] != inspector_tokens[t])
-# Written once in each file, alike: the strata, how an edge state and a mode are drawn and written,
-# how a view is fitted
+# Written once in each file, alike: the strata and the landmarks, the breath, the Sombunal's horizon,
+# how an edge state, a channel and a mode are drawn and written, how a view is fitted
 SHARED = (
+    "EXCHANGE_QUANTUM",
+    "PHASE_EPSILON",
+    "APPROACH",
+    "LAYER_NOTATION",
+    "layerText",
     "RINGS",
+    "BREATH_DRAWN",
+    "HORIZON",
+    "LANDMARKS",
+    "APPROACH_ANGLE",
+    "LABEL_ZOOM",
+    "channelProgress",
+    "breathHalf",
+    "landmarkName",
+    "landmarkAngle",
+    "SHAPE_GROWTH",
+    "sizeOf",
     "EDGE_STYLE",
     "SUPPORT",
     "weightAlpha",
@@ -1719,6 +1760,17 @@ def function(html: str, name: str) -> str:
 DRAWN_ALIKE = (
     "mix",
     "shapeOf",
+    "inFirstBreath",
+    "stratumOf",
+    "pinnedAt",
+    "frameRadius",
+    "drawBreath",
+    "drawHorizon",
+    "drawStrata",
+    "drawStrataNames",
+    "drawChannel",
+    "drawConstruct",
+    "drawName",
     "supportText",
     "tracePolygon",
     "traceShape",
@@ -1735,6 +1787,8 @@ DRAWN_ALIKE = (
     "buildFilters",
     "foldableSections",
     "foldableLegend",
+    "panelToggles",
+    "toggleHelp",
 )
 unlike += [
     f"{name}()"
@@ -1742,12 +1796,58 @@ unlike += [
     if not function(views["live"], name) or function(views["live"], name) != function(inspector, name)
 ]
 check(
-    "the two views agree with each other and the live view with its server: the strata rings, how each "
-    "edge state and mode is drawn and written, the functions they draw, fit and fold with, every colour "
-    "token both define, the history kept",
+    "the two views agree with each other and the live view with its server: the strata, the landmarks, "
+    "the breath and the horizon, how each edge state, channel and mode is drawn and written, the functions "
+    "they draw, fit, fold and hide panels with, every colour token both define, the history kept",
     not unlike and len(shared) > 20 and not differ,
     ", ".join(unlike + differ)
     or f"{len(SHARED)} declarations, {len(DRAWN_ALIKE)} functions and {len(shared)} colour tokens alike",
+)
+# A crystal's first breath, as the views mark it, is the framework's: the turn of the carrier since its
+# mark (ConcordancyField.turned_since), short of a full turn by more than PHASE_EPSILON (the UCO's rule)
+uco_source = inspect.getsource(S.UCO.apply)
+check(
+    "both views mark a crystal's first breath as the UCO spares it: while the carrier has turned less than "
+    "a full turn since it crystallized",
+    "2 * Math.PI * (breaths - mark[0]) + phase - mark[1] < 2 * Math.PI - PHASE_EPSILON"
+    in function(inspector, "inFirstBreath")
+    and "2 * np.pi * (self.breaths - mark[0]) + self.breath_phase - mark[1]"
+    in inspect.getsource(S.ConcordancyField.turned_since)
+    and "field.turned_since(c.first_breath_from) < 2 * np.pi - PHASE_EPSILON" in uco_source,
+)
+check(
+    "both views draw how far a BOTH channel has gone toward its closure as the tetralemma closes it: its "
+    "weight times its age in BOTH, against the exchange quantum",
+    "e.weight * e.both_age / EXCHANGE_QUANTUM" in declared(inspector, "channelProgress")
+    and "e.weight * e.both_age < self.EXCHANGE_QUANTUM" in inspect.getsource(S.TetralemmaEngine),
+)
+live = views["live"]
+log_kinds = set(re.findall(r"^\s*(\w+): \[", declared(live, "LOG_KINDS"), re.MULTILINE)) | set(
+    re.findall(r"(?:\{|, )(\w+): \[", declared(live, "LOG_KINDS"))
+)
+on_snapshot = function(live, "logSnapshot")
+check(
+    "the live log gives one entry to a cycle, its conclusions in it, and entries of their own to crystals, "
+    "conflicts and the breath; the narration is said under the field and hidden in the log until asked for; "
+    "the Stop Chasm's cap is the framework's",
+    log_kinds == {"event", "crystal", "conflict", "sombunal", "narration", "model"}
+    and quoted(declared(live, "LOG_HIDDEN")) == ["narration"]
+    and "snap.concluded.map(" in function(live, "logCycle")
+    and "'terminate'" not in live
+    and "setText('voice-text', snap.narration)" in on_snapshot
+    and declared(live, "STOP_CHASM") == str(S.ConcordancyOperator.MAX_CONFLICTS_PER_CYCLE),
+    f"kinds {sorted(log_kinds)}",
+)
+closing = function(live, "closedChannels")
+check(
+    "the live view flashes a channel that closed since the previous snapshot as the framework closes it: "
+    "BOTH turned TRUE, or BOTH again with its age started over (re-armed in the same scan); never on an "
+    "anchor, which banks nothing",
+    "before.state === 'BOTH'" in closing
+    and "e.state === 'TRUE'" in closing
+    and "e.both_age < before.both_age" in closing
+    and "if (!ANCHORS.has(end)) pulse(end, 'closure')" in function(live, "applySnapshot")
+    and "endpoint in ANCHORS" in inspect.getsource(S.TetralemmaEngine._bank_quo),
 )
 on_status = function(views["live"], "updateStatus")
 another = "if (st.run && currentRun && st.run !== currentRun && st.run !== discardedRun) clearField();"

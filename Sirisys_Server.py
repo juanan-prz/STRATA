@@ -499,7 +499,8 @@ class ExperimentEngine:
 
         Returns:
             The cycle (type "cycle"): its counts, events, words, metabolism and
-            criteria, and the whole field, construct by construct and edge by edge.
+            criteria, the breath's phase and the Halo's account, and the whole
+            field, construct by construct and edge by edge.
         """
         f = self.ss.field
         new = f.terminations_total - self._terminations_seen
@@ -515,6 +516,8 @@ class ExperimentEngine:
         into: dict[str, list[ConcordancyEdge]] = {}
         for e in f.edges:
             into.setdefault(e.tgt, []).append(e)
+        # the state each construct holds, as the framework reads it
+        dominant = f.dominant_states(f.constructs)
         for c in f.constructs.values():
             mode = f.compute_existence_mode(c)
             modes[mode] += 1
@@ -536,6 +539,9 @@ class ExperimentEngine:
                     "banked": round(c.recursion_exchanged, 3),
                     "chirality": c.chirality,
                     "crystal": c.crystal_state.name if c.crystal_state else None,
+                    "dominant": dominant[c.name].name,
+                    # (breaths, phase) at its crystallization: its first breath lasts one turn of the carrier
+                    "first_breath_from": list(c.first_breath_from) if c.first_breath_from else None,
                     # a crystal's support: how long it holds (anchors never conclude)
                     "support": (
                         _support(into.get(c.name, []), f.breaths)
@@ -588,7 +594,11 @@ class ExperimentEngine:
             "question": r["question"],
             "question_full": question_full,
             "breath": f.breaths,
+            "breath_phase": f.breath_phase,  # radians: the inward half (ENDO) below π, the outward above
             "contraction": r["contraction"],
+            # the Halo of Umbrage over the life: banked toward crystallization, support repaired on
+            # crystals, and what no construct could hold, backed up to the [00]; nothing else is lost
+            "halo": {"banked": f.halo_total, "repaired": f.halo_repaired, "to_null": f.halo_to_null},
             "tolerance": round(f.tolerance, 3),
             "concluded": concluded,
             "metabolism": self._metabolism(before, concluded, r["promoted"], crystallized),
