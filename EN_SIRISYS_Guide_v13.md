@@ -42,6 +42,7 @@ Keep every file in one folder, with no subfolders: each program finds the others
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
 | `EN_SIRISYS_Concepts_v13.pdf`, `ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and every counter the views show (English, Spanish) |
+| `EN_SIRISYS_Dossier_v13.pdf`, `ES_SIRISYS_Dossier_v13.pdf` | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons (English, Spanish) |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----

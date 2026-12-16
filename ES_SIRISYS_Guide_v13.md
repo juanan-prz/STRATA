@@ -42,6 +42,7 @@ Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busc
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
 | `EN_SIRISYS_Concepts_v13.pdf`, `ES_SIRISYS_Concepts_v13.pdf` | Glosario técnico: cada concepto con su fuente y cómo lo implementa el código, y cada contador que muestran las vistas (inglés, español) |
+| `EN_SIRISYS_Dossier_v13.pdf`, `ES_SIRISYS_Dossier_v13.pdf` | Dosier de implementación: qué de TMC está implementado y cómo, qué se midió, y las paredes que el software no puede cruzar, con sus motivos (inglés, español) |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----
