@@ -2058,6 +2058,9 @@ function updateStatus(st) {
   if (st.mode || st.framework_version) runInfo = [st.mode, st.framework_version && 'v' + st.framework_version];
   replay = st.mode === 'replay' ? st.replay : null;
   renderReplay();
+  // Another instance than the one on screen (the server was restarted with the page open, or reset
+  // from elsewhere): nothing of the previous one stays, even before the new one runs a cycle
+  if (st.run && currentRun && st.run !== currentRun && st.run !== discardedRun) clearField();
   statusRun = st.run || statusRun;
   if (st.run && st.run !== metabolism.run && st.run !== discardedRun && !lastSnapshot) {
     metabolism = freshMetabolism(st.run);       // an instance that already ran: its history before any cycle

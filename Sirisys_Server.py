@@ -23,7 +23,8 @@ USAGE
   Options: --delay-ms (pause between cycles, default 80), --host (default
   127.0.0.1: this machine only), --port (default 8000; 8001 for a replay).
   The model: SIRISYS_LLM_BACKEND=anthropic|ollama|none, SIRISYS_LLM_MODEL,
-  OLLAMA_HOST, ANTHROPIC_API_KEY.
+  OLLAMA_HOST, ANTHROPIC_API_KEY. A model asked for that is not available is
+  said at start (degraded mode), and the field runs without it.
 
 INTERFACE (what the visualizer uses)
     GET  /                       the visualizer
@@ -150,6 +151,12 @@ LAYER_NAMES = ("NULL_00", "UMBRA_0", "UNIT_1", "APPARENT")
 FLOWS = ("born", "unseen", "risen", "crystallized")  # what a cycle adds to the metabolism
 EVERY_INTERFACE = frozenset({"0.0.0.0", "::", ""})  # noqa: S104 — compared, to print a usable address
 DEFAULT_DELAY_MS = 80
+# What to do when the model asked for is not available; the framework says why
+# while its output is discarded, so the server says it at start (model_notice)
+MODEL_HINTS = {
+    "anthropic": "export ANTHROPIC_API_KEY=... in this terminal (and pip3 install anthropic)",
+    "ollama": "start Ollama and pull a model (ollama pull <model>), or point OLLAMA_HOST at it",
+}
 log = logging.getLogger("sirisys")
 
 
@@ -1324,6 +1331,24 @@ def make_engine(args: argparse.Namespace) -> ExperimentEngine:
     return ExperimentEngine(args.stream, args.delay_ms, runs, args.profile or "standard")
 
 
+def model_notice(llm: "S.LLMIntermediary") -> str:
+    """Return what to say at start of a model asked for that is not available.
+
+    Returns:
+        The notice, for the start of the experiment mode; "" when the model
+        answers or none was asked for (SIRISYS_LLM_BACKEND=none).
+    """
+    if llm.available or llm.backend not in MODEL_HINTS:
+        return ""
+    asked = llm.backend if llm.model is None else f"{llm.backend} · {llm.model}"
+    return (
+        f"\n  no model: {asked} is not available (degraded mode). The field runs the same without"
+        f"\n  it (the model only translates), but with no readable names, narration nor questions in words."
+        f"\n  To use it: {MODEL_HINTS[llm.backend]}."
+        f"\n  To run without one, and without this notice: SIRISYS_LLM_BACKEND=none"
+    )
+
+
 def serve(args: argparse.Namespace) -> None:
     """Create the engine and serve it until Ctrl+C."""
     missing = [name for name in ("fastapi", "uvicorn") if not find_spec(name)]
@@ -1337,13 +1362,14 @@ def serve(args: argparse.Namespace) -> None:
     app = create_app(engine)
     port = args.port or PORTS[engine.MODE]
     shown = "127.0.0.1" if args.host in EVERY_INTERFACE else args.host
-    if isinstance(engine, ReplayEngine):
-        about = f"replay of {engine.source.name} · {len(engine.recorded)} cycles recorded, {engine.words}"
+    if isinstance(engine, ReplayEngine):  # a replay asks no model: it plays the answers the run recorded
+        recorded = f"{len(engine.recorded)} cycles recorded, {engine.words}"
+        about, notice = f"replay of {engine.source.name} · {recorded}", ""
     else:
-        about = f"run {engine.run_dir.name}"
+        about, notice = f"run {engine.run_dir.name}", model_notice(engine.ss.llm)
     print(
         f"\n  SIRISYS — {engine.MODE} · http://{shown}:{port}"
-        f"\n  framework {FRAMEWORK.file} · {about}"
+        f"\n  framework {FRAMEWORK.file} · {about}{notice}"
         f"\n  {'cycling' if engine.running else 'paused — press Play'} · Ctrl+C to stop\n"
     )
     uvicorn.run(app, host=args.host, port=port, log_level="warning")

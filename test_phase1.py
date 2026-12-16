@@ -404,6 +404,20 @@ check(
     claude._client.messages.request["temperature"] == 1.0,
 )
 check("unknown backend refused", raises(lambda: S.LLMIntermediary(backend="openai"), ValueError))
+with quiet(), environment(ANTHROPIC_API_KEY=""):
+    keyless = S.LLMIntermediary(backend="anthropic")
+    unreachable = S.LLMIntermediary(backend="ollama", host="http://127.0.0.1:9")  # nothing listens there
+notices = [server.model_notice(x) for x in (keyless, unreachable, nobody, llm)]
+check(
+    "the experiment mode says at start when the model asked for is not available (degraded mode), and how to "
+    "give it one or run without; nothing when none is asked for or it answers",
+    all("degraded mode" in n and "SIRISYS_LLM_BACKEND=none" in n for n in notices[:2])
+    and "ANTHROPIC_API_KEY" in notices[0]
+    and "ollama pull" in notices[1]
+    and notices[2:] == ["", ""]
+    and llm.available,
+    " · ".join(n.split("\n")[1].strip()[:40] if n else "—" for n in notices),
+)
 
 
 def ledger_of_life(llm: Any, cycles: int = 60, stream: int = 0) -> str:  # noqa: ANN401 — an intermediary
@@ -1734,6 +1748,13 @@ check(
     not unlike and len(shared) > 20 and not differ,
     ", ".join(unlike + differ)
     or f"{len(SHARED)} declarations, {len(DRAWN_ALIKE)} functions and {len(shared)} colour tokens alike",
+)
+on_status = function(views["live"], "updateStatus")
+another = "if (st.run && currentRun && st.run !== currentRun && st.run !== discardedRun) clearField();"
+check(
+    "the live view clears the field as soon as the server's status names another instance than the one on "
+    "screen (a server restarted with the page open), and then asks for that instance's history",
+    another in on_status and on_status.index(another) < on_status.index("fetchHistory()"),
 )
 
 check.finish()
