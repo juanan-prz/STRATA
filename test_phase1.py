@@ -1789,6 +1789,8 @@ DRAWN_ALIKE = (
     "foldableLegend",
     "panelToggles",
     "toggleHelp",
+    "placeTooltip",
+    "hideTooltip",
 )
 unlike += [
     f"{name}()"
@@ -1798,7 +1800,8 @@ unlike += [
 check(
     "the two views agree with each other and the live view with its server: the strata, the landmarks, "
     "the breath and the horizon, how each edge state, channel and mode is drawn and written, the functions "
-    "they draw, fit, fold and hide panels with, every colour token both define, the history kept",
+    "they draw, fit, fold and hide panels and place the tooltip with, every colour token both define, the "
+    "history kept",
     not unlike and len(shared) > 20 and not differ,
     ", ".join(unlike + differ)
     or f"{len(SHARED)} declarations, {len(DRAWN_ALIKE)} functions and {len(shared)} colour tokens alike",
@@ -1834,7 +1837,9 @@ check(
     and quoted(declared(live, "LOG_HIDDEN")) == ["narration"]
     and "snap.concluded.map(" in function(live, "logCycle")
     and "'terminate'" not in live
-    and "setText('voice-text', snap.narration)" in on_snapshot
+    and "log(cycle, 'narration  ' + snap.narration, 'narration')" in on_snapshot
+    and "renderVoice(snap.narration)" in function(live, "applySnapshot")
+    and "setText('voice-text', text)" in function(live, "renderVoice")
     and declared(live, "STOP_CHASM") == str(S.ConcordancyOperator.MAX_CONFLICTS_PER_CYCLE),
     f"kinds {sorted(log_kinds)}",
 )

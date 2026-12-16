@@ -47,8 +47,6 @@
     --accent-strong: rgba(74, 240, 196, 0.28);
     --warn: #f0a832;
     --sombunal: #9b87f5;
-    --sombunal-soft: rgba(155, 135, 245, 0.10);
-    --sombunal-text: #c9bfff;
 
     /* Ontological layers: one warm hue from shadow to light, in the order of the layers
        (lightness rises with the layer); no other colour on the page is of this hue */
@@ -106,7 +104,9 @@
     height: 100vh;
   }
   button { font: inherit; }
-  @media (max-width: 1200px) { body { --left: 240px; --right: 280px; } }
+  body.no-left { --left: 0px; }                /* a side panel hidden: the field takes its room */
+  body.no-right { --right: 0px; }
+  body.no-left .panel.left, body.no-right .panel.right { display: none; }
 
   /* ───── Header ───── */
   .top-header {
@@ -138,6 +138,15 @@
     overflow: hidden; text-overflow: ellipsis;
   }
   .n-breakdown { color: var(--text-dim); font-size: 10px; }
+  .header-tools { display: flex; gap: 4px; flex-shrink: 0; }
+  .tool {
+    min-width: 24px; height: 22px; padding: 0 6px;
+    font-family: var(--font-mono); font-size: 11px; line-height: 1;
+    color: var(--text-muted); background: var(--bg-2);
+    border: 1px solid var(--border-hi); border-radius: var(--r-sm); cursor: pointer;
+  }
+  .tool:hover { color: var(--text-bright); border-color: var(--border-focus); }
+  .tool[aria-pressed="false"] { opacity: 0.45; }
 
   /* ───── Side panels ───── */
   .panel {
@@ -287,6 +296,8 @@
   #canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   #canvas:active { cursor: grabbing; }
   #canvas.over-construct { cursor: pointer; }
+
+  /* ───── The controls over the field ───── */
   .floating {                                   /* the boxes over the field */
     background: var(--bg-elevated);
     border: 1px solid var(--border-hi); border-radius: var(--r-md);
@@ -323,7 +334,15 @@
   }
   .search::placeholder { color: var(--text-dim); }
   .search[aria-invalid="true"] { border-color: var(--warn); }
-  .legend {                                    /* the legend: a title that folds it, then two rows of five */
+  .breath-chip {
+    padding: 6px var(--sp-3);
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: var(--ls-wide); color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .breath-chip strong { color: var(--text-bright); font-weight: 600; }
+
+  /* ───── The legend, and the proofs overlay ───── */
+  .legend {                                    /* the legend: a title that folds it, then rows of up to five */
     position: absolute; bottom: var(--sp-3); right: var(--sp-3); z-index: 10;
     max-width: calc(100% - 2 * var(--sp-3));
     display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
@@ -366,6 +385,7 @@
   .rel-choice .count { color: var(--text-bright); }
   @media (max-width: 1100px) { .legend:not(.proofs) { display: none; } }
 
+  /* ───── Over the field: the empty state, and the construct under the pointer ───── */
   .empty-state {                                /* until a state is loaded */
     position: absolute; inset: 0; z-index: 5;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -401,46 +421,6 @@
   #tooltip.visible { opacity: 1; }
   .tt-name { margin-bottom: 3px; font-size: 11px; font-weight: 600; color: var(--text-bright); word-break: break-all; }
   .tt-line { color: var(--text-muted); }
-
-  /* ───── The breath, over the field ───── */
-  .breath-chip {
-    padding: 6px var(--sp-3);
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: var(--ls-wide); color: var(--text-muted);
-    white-space: nowrap;
-  }
-  .breath-chip strong { color: var(--text-bright); font-weight: 600; }
-  /* ───── The header's tools: the side panels, and the keys ───── */
-  .header-tools { display: flex; gap: 4px; flex-shrink: 0; }
-  .tool {
-    min-width: 24px; height: 22px; padding: 0 6px;
-    font-family: var(--font-mono); font-size: 11px; line-height: 1;
-    color: var(--text-muted); background: var(--bg-2);
-    border: 1px solid var(--border-hi); border-radius: var(--r-sm); cursor: pointer;
-  }
-  .tool:hover { color: var(--text-bright); border-color: var(--border-focus); }
-  .tool[aria-pressed="false"] { opacity: 0.45; }
-  body.no-left { --left: 0px; }
-  body.no-right { --right: 0px; }
-  body.no-left .panel.left, body.no-right .panel.right { display: none; }
-  .help {
-    position: fixed; inset: 0; z-index: 300;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(7, 8, 10, 0.62);
-  }
-  .help[hidden] { display: none; }
-  .help-box {
-    max-width: 480px; padding: var(--sp-4) 20px;
-    font-family: var(--font-mono); font-size: 11px; line-height: 1.9; color: var(--text);
-  }
-  .help-box h2 {
-    margin: 0 0 var(--sp-2); font-size: 10px; font-weight: 600;
-    letter-spacing: var(--ls-wider); text-transform: uppercase; color: var(--text-bright);
-  }
-  .help-box kbd {
-    display: inline-block; min-width: 18px; margin-right: var(--sp-2); padding: 0 5px; text-align: center;
-    color: var(--accent); background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: var(--r-sm);
-  }
-  .help-box .faint { color: var(--text-dim); }
 
   /* ───── The construct (inspector) ───── */
   .inspector { padding: var(--sp-3) var(--sp-4) var(--sp-4); font-family: var(--font-mono); font-size: 11px; }
@@ -491,7 +471,31 @@
   .list-entry { padding: 3px 0; border-bottom: 1px solid var(--border); }
   .list-entry:last-child { border-bottom: none; }
   .list-entry .meta { color: var(--text-dim); font-size: 10px; }
+
+  /* ───── The keys, over the page ───── */
+  .help {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(7, 8, 10, 0.62);
+  }
+  .help[hidden] { display: none; }
+  .help-box {
+    max-width: 480px; padding: var(--sp-4) 20px;
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.9; color: var(--text);
+  }
+  .help-box h2 {
+    margin: 0 0 var(--sp-2); font-size: 10px; font-weight: 600;
+    letter-spacing: var(--ls-wider); text-transform: uppercase; color: var(--text-bright);
+  }
+  .help-box kbd {
+    display: inline-block; min-width: 18px; margin-right: var(--sp-2); padding: 0 5px; text-align: center;
+    color: var(--accent); background: var(--bg-2); border: 1px solid var(--border-hi); border-radius: var(--r-sm);
+  }
+  .help-box .faint { color: var(--text-dim); }
+
+  /* ───── Narrow screens: narrower side panels, the breath in its panel only ───── */
   @media (max-width: 1200px) {
+    body { --left: 240px; --right: 280px; }
     .breath-chip { display: none; }   /* the Breathing panel says the same, at the left */
     .search { width: 150px; }
   }
@@ -531,7 +535,7 @@
       <input type="range" id="tl-slider" min="0" max="0" value="0" aria-label="state in the timeline">
       <div class="ctrl-row">
         <button class="btn" id="btn-prev" title="Previous state (←)">◀</button>
-        <button class="btn" id="btn-play" title="Play the timeline">Play</button>
+        <button class="btn" id="btn-play" aria-pressed="false" title="Play the timeline">Play</button>
         <button class="btn" id="btn-next" title="Next state (→)">▶</button>
       </div>
       <p class="note">a ring marks each construct the field did not hold in the previous state</p>
@@ -743,7 +747,8 @@ function supportText(s) {
   return `≈ ${Math.max(0, Math.floor(s.breaths_left))} breaths left` + halo;
 }
 // The relations a construct's proofs can carry, each with the sign of the mode it counts toward
-const PROOF_RELATIONS = ['CONCORDANCE', 'COLLAPSE', 'PERCEIVE', 'CONFLICT', 'INTENSIFY', 'ERODE', 'REINCARNATE'];   // INTENSIFY: instances saved before v13.14
+// (INTENSIFY only in instances saved before v13.14)
+const PROOF_RELATIONS = ['CONCORDANCE', 'COLLAPSE', 'PERCEIVE', 'CONFLICT', 'INTENSIFY', 'ERODE', 'REINCARNATE'];
 const relationSign = r => OMEGA_RELATIONS.has(r) ? MODE_SIGN.OMEGA
   : LEMNISCATE_RELATIONS.has(r) ? MODE_SIGN.LEMNISCATE : MODE_SIGN.NEUTRAL;
 // How the canvas draws each edge state, besides its colour: BOTH the thickest and the
@@ -757,7 +762,9 @@ const EDGE_STYLE = {
 // A crystal's support, an edge into it (BOTH aside): solid, a little thicker than its state's
 // line, and its state's colour drawn a little toward the crystal's
 const SUPPORT = { extra: 0.2, tint: 0.2 };
-// ═══ The corpus on the canvas: written alike in the live view and the inspector ═════
+
+
+// ═══ The corpus on the canvas, written alike in both views ══════════════════
 
 // TetralemmaEngine.EXCHANGE_QUANTUM: a BOTH channel closes once weight × both_age reaches it
 const EXCHANGE_QUANTUM = 12;
@@ -805,6 +812,7 @@ const landmarkName = (name, state) => (name === 'I::Am' || name === 'I::AmNot') 
 // A landmark's angle, or null: the anchors and the Zero Points, and each approach to the Sombunal
 const landmarkAngle = name => LANDMARKS[name] ?? (name.startsWith(APPROACH) ? APPROACH_ANGLE : null);
 
+
 // ═══ The framework's constants, and settings ════════════════════════════════
 
 const ERA_CAPACITY = 10000;       // InternalClock.ERA_CAPACITY: offsets in one era
@@ -822,6 +830,7 @@ const FIT_MIN_SPAN = 240;         // and shows at least this much of the field, 
 const FOLLOW_EASE = 0.2;          // while the view follows the field, the share of the way it moves per frame
 const MARK_ZOOM = 2;              // the zoom the legend's edge marks are drawn at, a usual one
 const PLAY_MS = 900;              // per state, when the timeline plays
+
 
 // ═══ Helpers ════════════════════════════════════════════════════════════════
 
@@ -1044,7 +1053,9 @@ function kindOf(name, c, view) {
   if (ZERO_POINTS.has(name)) kind.push('zero point');
   else if (ANCHORS.has(name)) kind.push(name === 'SYSTEM' ? 'anchor · perception channel' : 'anchor');
   if (c.conflict) kind.push('conflict');
-  if (name.startsWith(APPROACH) || view.approached.has(name)) kind.push('Sombunal approach: while it lives, the I\'s products are born weaker');
+  if (name.startsWith(APPROACH) || view.approached.has(name)) {
+    kind.push('Sombunal approach: while it lives, the I\'s products are born weaker');
+  }
   if (c.layer === APPARENT) kind.push(ZERO_POINTS.has(name) ? 'universal' : 'exchangeable');
   return kind.join(' · ');
 }
@@ -1059,7 +1070,7 @@ let layout = 'strata';            // 'strata' | 'relations'
 
 // Whether a crystal is in its first breath, the one in which the UCO spares its support: until
 // the carrier has turned once since its crystallization, from the (breaths, phase) mark the
-// field kept then (ConcordancyField.turned_since, as UmbragiacCollapseOperator reads it)
+// field kept then (ConcordancyField.turned_since, as the UCO reads it)
 function inFirstBreath(c, breaths, phase) {
   const mark = c.first_breath_from;
   if (c.layer !== APPARENT || !mark || breaths == null || phase == null) return false;
@@ -1395,8 +1406,8 @@ function render() {
     if (previousNames && !previousNames.has(name)) ring(p.x, p.y, size + 7 * px, COLOR.accent, 0.7, 1.2 * px);
   }
 
-  if (focus) drawGenesis(focus, px);
   if (focus) {
+    drawGenesis(focus, px);
     const p = positions.get(focus), c = view.constructs.get(focus);
     if (p) ring(p.x, p.y, sizeOf(focus, c.layer) + 9 * px, COLOR.bright, 0.9, 1.5 * px);
   }
@@ -1579,11 +1590,18 @@ canvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 const tooltip = $('tooltip');
+// What it is, in a line, by its label if a model gave one; a click inspects it
 function showTooltip(name, mx, my) {
-  const c = view.constructs.get(name), kind = kindOf(name, c, view);
+  const c = view.constructs.get(name), field = view.state.field;
+  const young = inFirstBreath(c, field.breaths, field.breath_phase);
   setText('tt-name', (c.conflict ? '⊗ ' : '') + shownName(name, c));
-  setText('tt-line', [layerText(LAYERS[c.layer]), kind, view.dominant.get(name), modeText(view.mode.get(name)), 'Vc ' + view.vc.get(name).vc.toFixed(3)]
-    .filter(Boolean).join(' · '));
+  setText('tt-line', [layerText(LAYERS[c.layer]), kindOf(name, c, view), view.dominant.get(name),
+                      modeText(view.mode.get(name)), 'Vc ' + view.vc.get(name).vc.toFixed(3),
+                      young && 'first breath'].filter(Boolean).join(' · '));
+  placeTooltip(mx, my);
+}
+// Inside the field's box, beside the pointer; on the other side near an edge
+function placeTooltip(mx, my) {
   tooltip.style.left = tooltip.style.top = '0px';
   tooltip.classList.add('visible');
   const box = tooltip.offsetParent.getBoundingClientRect();
@@ -1786,6 +1804,7 @@ function select(name, center) {
   if (selected && center) {
     const p = positions.get(selected), W = canvas.width / DPR, H = canvas.height / DPR;
     if (p && (Math.abs(p.x * viewK + viewX) > W / 2 - 40 || Math.abs(p.y * viewK + viewY) > H / 2 - 40)) {
+      setFollow(false);
       viewX = -p.x * viewK; viewY = -p.y * viewK;
     }
   }
@@ -1796,7 +1815,7 @@ function renderInspector() {
   const box = $('inspector');
   if (!view) { box.replaceChildren(el('p', 'note', 'Open a state.json to inspect its constructs.')); return; }
   if (!selected) { box.replaceChildren(...overviewParts()); return; }
-  const name = selected, c = view.constructs.get(name), clock = view.state.clock;
+  const name = selected, c = view.constructs.get(name), clock = view.state.clock, field = view.state.field;
   const { vc, tau, sigma, alpha } = view.vc.get(name), mode = view.mode.get(name);
   const parts = [];
 
@@ -1815,11 +1834,14 @@ function renderInspector() {
     kv('transformations', c.version ?? 0, 'every transformation in its life: Sombunal shifts, cussive promotions, '
                                           + 'the lock of a crystal, a reincarnation'),
     kv('born at T', `${atT(c.born_at)} · ${ticks(ageSince(clock, c.born_at))} ago`),
-    kv('chirality', c.chirality === 1 ? '+1' : c.chirality === -1 ? '−1' : '—', 'born with it, handed on to its products when it leads'),
+    kv('chirality', c.chirality === 1 ? '+1' : c.chirality === -1 ? '−1' : '—',
+       'born with it, handed on to its products when it leads'),
     kv('crystallized as', c.crystal_state || '—', 'the tetralemmic state it crystallized in: fixed for good'),
     ...(c.layer === APPARENT && !ANCHORS.has(name) ? [kv('first breath',
-      inFirstBreath(c, view.state.field.breaths, view.state.field.breath_phase) ? 'under way: the UCO spares its support' : c.first_breath_from ? 'lived' : '—',
-      'a new crystal lives its first breath: the UCO spares its support until the field has turned once since it crystallized')] : []),
+      inFirstBreath(c, field.breaths, field.breath_phase) ? 'under way: the UCO spares its support'
+        : c.first_breath_from ? 'lived' : '—',
+      'a new crystal lives its first breath: the UCO spares its support until the field has turned once '
+      + 'since it crystallized')] : []),
     ...(view.support.has(name) ? [kv('support', supportText(view.support.get(name)),
       'how long the edges into it hold it: a BOTH edge does not age; any other ages on breaths, less what '
       + 'the Halo repaired when its own exchanges dissolved. It concludes when nothing holds it')] : []),
@@ -1851,7 +1873,8 @@ function renderInspector() {
 
   const proofs = c.proof_chain || [];
   parts.push(el('h3', null, 'Proofs'),
-    kv('in its life', `${c.proofs_total ?? proofs.length} · ${c.erode_total ?? 0} ERODE`, 'every proof it received, and how many were erosions'));
+    kv('in its life', `${c.proofs_total ?? proofs.length} · ${c.erode_total ?? 0} ERODE`,
+       'every proof it received, and how many were erosions'));
   if (proofs.length) {
     const lifetime = c.proofs_total ?? proofs.length;
     parts.push(el('p', 'note', proofs.length < lifetime
@@ -1881,7 +1904,8 @@ function renderInspector() {
   } else {
     parts.push(el('p', 'note', ANCHORS.has(name) ? 'An anchor: present from the start.'
       : name.startsWith(APPROACH)
-        ? "The I's approach to the Sombunal, once per breath, on the cycle it begins (TMC pp.14, 45); a model, if present, words it as a question (its label)."
+        ? "The I's approach to the Sombunal, once per breath, on the cycle it begins (TMC pp.14, 45); "
+          + 'a model, if present, words it as a question (its label).'
       : view.approached.has(name) ? 'A question the intermediary put to the Sombunal: it entered the field as a construct (up to v13.4).'
       : view.percepts.has(name) ? 'A percept: it entered the field from SYSTEM.'
       : 'Not among the last 50 operations this file keeps.'));
@@ -1897,7 +1921,7 @@ function renderInspector() {
     meta.append(edgeMark(e.state), ` ${e.state} · w ${fixed(e.weight, 2)} · born ${atT(e.born_at)}`
       + (e.state === 'BOTH' && e.both_age != null       // how far the channel has gone toward the quantum it closes at
         ? ` · ${(Math.floor(e.weight * e.both_age * 10) / 10).toFixed(1)} of ${EXCHANGE_QUANTUM} to close` : '')
-      + (!out && view.support.has(name) ? supportEdgeText(e, view.state.field.breaths) : ''));
+      + (!out && view.support.has(name) ? supportEdgeText(e, field.breaths) : ''));
     body.append(nameRef(out ? e.tgt : e.src), meta);
     row.append(dir, body);
     parts.push(row);
@@ -2082,6 +2106,11 @@ function setProofOverlay(on) {
   renderProofPicker();
   requestDraw();
 }
+function setQuietAnchors(on) {
+  quietAnchors = on;
+  $('btn-anchors').setAttribute('aria-pressed', String(on));
+  requestDraw();
+}
 // The overlay's list: each relation with its sign and how many constructs carry it; one chosen
 function renderProofPicker() {
   if (!proofOverlay) return;
@@ -2099,11 +2128,6 @@ $('btn-relations').onclick = () => setLayout('relations');
 $('btn-strata').onclick = () => setLayout('strata');
 $('btn-proofs').onclick = () => setProofOverlay(!proofOverlay);
 $('btn-fit').onclick = fitView;
-function setQuietAnchors(on) {
-  quietAnchors = on;
-  $('btn-anchors').setAttribute('aria-pressed', String(on));
-  requestDraw();
-}
 $('btn-anchors').onclick = () => setQuietAnchors(!quietAnchors);
 $('btn-prev').onclick = () => step(-1);
 $('btn-next').onclick = () => step(1);
@@ -2130,9 +2154,9 @@ search.addEventListener('input', () => {
 search.addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
 
 // F fits the view and follows the field again, V changes the layout, P shows the proofs, A quiets
-// the anchors' relations, O opens, ← → move in the timeline, Esc clears the selection. The search
-// box keeps its letters and the slider its arrows; a focused button uses only Space and Enter,
-// which are not shortcuts here.
+// the anchors' relations, O opens, ← → move in the timeline, / finds a construct, Esc clears the
+// selection, [ and ] hide the side panels, ? shows the keys. The search box keeps its letters and
+// the slider its arrows; a focused button uses only Space and Enter, which are not shortcuts here.
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') { if (e.target === search) search.blur(); toggleHelp(false); select(null); return; }
@@ -2149,10 +2173,10 @@ window.addEventListener('keydown', e => {
 new ResizeObserver(() => { resizeCanvas(); requestDraw(); }).observe(canvas);
 
 // Each section of the left panel folds by its title. Which ones are folded is remembered in
-// this browser, as a convenience: without storage every section simply opens unfolded
+// this browser, as a convenience: without storage, those marked data-folded start folded
 function foldableSections(key, onUnfold) {
   const folded = new Set();          // the titles of the folded sections, in the order they were folded
-  let stored = null;                 // until a section is folded or unfolded here, those marked data-folded are
+  let stored = null;                 // until a section is folded or unfolded here, the page's own choice
   try { stored = localStorage.getItem(key); } catch { stored = null; }
   try { JSON.parse(stored || '[]').forEach(name => folded.add(name)); } catch { folded.clear(); }
   for (const section of document.querySelectorAll('.panel.left .panel-section')) {
