@@ -1,8 +1,8 @@
 # STRATA · SIRISYS v13.17 — Technical guide
 
-[Español](ES_SIRISYS_Guide_v13.md)
+[Español](../es/ES_SIRISYS_Guide_v13.md)
 
-The manual of STRATA: what every file does, every mode and option, and what each output contains. The [README](README.md) introduces the project, the glossary (`EN_SIRISYS_Concepts_v13.pdf`) defines the concepts and their sources, and the Mac guide (`EN_SIRISYS_Mac_Guide_v13.pdf`) takes a first-time user through installation step by step.
+The manual of STRATA: what every file does, every mode and option, and what each output contains. The [README](../../README.md) introduces the project, the [glossary](EN_SIRISYS_Concepts_v13.pdf) defines the concepts and their sources, the [Mac guide](EN_SIRISYS_Mac_Guide_v13.pdf) takes a first-time user through installation step by step, and the [dossier](EN_SIRISYS_Dossier_v13.pdf) says what of TMC is implemented and how.
 
 Some names carry the project's development phases: the self-adjustment criteria were adopted in Phase 3 (hence `measure_phase3.py` and "Phase 3" in the interface).
 
@@ -21,7 +21,7 @@ Some names carry the project's development phases: the self-adjustment criteria 
 
 ## 1. Files
 
-Keep the files as the repository has them, in one folder: each program finds the others beside it, and the suites, in `tests/`, find them one folder up.
+Keep the files as the repository has them: the programs in the top folder, where each finds the others beside it; the test suites in `tests/`, which find them one folder up; and the documentation in `docs/`, in English (`docs/en/`) and Spanish (`docs/es/`). Run every command from the top folder.
 
 | File | Purpose |
 |---|---|
@@ -39,11 +39,11 @@ Keep the files as the repository has them, in one folder: each program finds the
 | `tests/sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
 | `requirements.txt` | Python dependencies |
 | `pyproject.toml` | The code-quality tools' settings: every Python file is formatted with `ruff format` and passes every `ruff check` rule but a few listed with their reasons (the suites, four more); `mypy` types all of them strictly, and `pyright` the framework and the tools strictly and the suites in its standard mode |
-| `README.md`, `ES_README.md` | The front page (English, Spanish) |
-| `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
-| `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
-| `EN_SIRISYS_Concepts_v13.pdf`, `ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and every counter the views show (English, Spanish) |
-| `EN_SIRISYS_Dossier_v13.pdf`, `ES_SIRISYS_Dossier_v13.pdf` | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons (English, Spanish) |
+| `README.md`, `docs/es/README.md` | The front page (English, Spanish) |
+| `docs/en/EN_SIRISYS_Guide_v13.md`, `docs/es/ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
+| `docs/en/EN_SIRISYS_Mac_Guide_v13.pdf`, `docs/es/ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
+| `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and every counter the views show (English, Spanish) |
+| `docs/en/EN_SIRISYS_Dossier_v13.pdf`, `docs/es/ES_SIRISYS_Dossier_v13.pdf` | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons (English, Spanish) |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----

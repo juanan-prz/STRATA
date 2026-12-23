@@ -1,8 +1,8 @@
 # STRATA · SIRISYS v13.17 — Guía técnica
 
-[English](EN_SIRISYS_Guide_v13.md)
+[English](../en/EN_SIRISYS_Guide_v13.md)
 
-El manual de STRATA: qué hace cada archivo, cada modo y cada opción, y qué contiene cada resultado. El [README](ES_README.md) presenta el proyecto, el glosario (`ES_SIRISYS_Concepts_v13.pdf`) define los conceptos y sus fuentes, y la guía de Mac (`ES_SIRISYS_Mac_Guide_v13.pdf`) acompaña paso a paso a quien instala por primera vez.
+El manual de STRATA: qué hace cada archivo, cada modo y cada opción, y qué contiene cada resultado. El [README](README.md) presenta el proyecto, el [glosario](ES_SIRISYS_Concepts_v13.pdf) define los conceptos y sus fuentes, la [guía de Mac](ES_SIRISYS_Mac_Guide_v13.pdf) acompaña paso a paso a quien instala por primera vez, y el [dosier](ES_SIRISYS_Dossier_v13.pdf) dice qué de TMC está implementado y cómo.
 
 Algunos nombres conservan las fases de desarrollo del proyecto: los criterios de autoajuste se adoptaron en la Fase 3 (de ahí `measure_phase3.py` y «Phase 3» en la interfaz).
 
@@ -21,7 +21,7 @@ Algunos nombres conservan las fases de desarrollo del proyecto: los criterios de
 
 ## 1. Archivos
 
-Los archivos van como los tiene el repositorio, en una misma carpeta: cada programa busca a los demás a su lado, y las pruebas, en `tests/`, una carpeta más arriba.
+Los archivos van como los tiene el repositorio: los programas en la carpeta principal, donde cada uno busca a los demás a su lado; las pruebas en `tests/`, que los buscan una carpeta más arriba; y la documentación en `docs/`, en inglés (`docs/en/`) y en español (`docs/es/`). Todas las órdenes se lanzan desde la carpeta principal.
 
 | Archivo | Para qué |
 |---|---|
@@ -39,11 +39,11 @@ Los archivos van como los tiene el repositorio, en una misma carpeta: cada progr
 | `tests/sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
 | `requirements.txt` | Dependencias de Python |
 | `pyproject.toml` | La configuración de las herramientas de calidad del código: todos los archivos de Python están formateados con `ruff format` y pasan todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo (las pruebas, cuatro más); `mypy` los tipa todos de forma estricta, y `pyright` el framework y las herramientas de forma estricta y las pruebas en su modo estándar |
-| `README.md`, `ES_README.md` | La portada (inglés, español) |
-| `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
-| `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
-| `EN_SIRISYS_Concepts_v13.pdf`, `ES_SIRISYS_Concepts_v13.pdf` | Glosario técnico: cada concepto con su fuente y cómo lo implementa el código, y cada contador que muestran las vistas (inglés, español) |
-| `EN_SIRISYS_Dossier_v13.pdf`, `ES_SIRISYS_Dossier_v13.pdf` | Dosier de implementación: qué de TMC está implementado y cómo, qué se midió, y las paredes que el software no puede cruzar, con sus motivos (inglés, español) |
+| `README.md`, `docs/es/README.md` | La portada (inglés, español) |
+| `docs/en/EN_SIRISYS_Guide_v13.md`, `docs/es/ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
+| `docs/en/EN_SIRISYS_Mac_Guide_v13.pdf`, `docs/es/ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
+| `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Glosario técnico: cada concepto con su fuente y cómo lo implementa el código, y cada contador que muestran las vistas (inglés, español) |
+| `docs/en/EN_SIRISYS_Dossier_v13.pdf`, `docs/es/ES_SIRISYS_Dossier_v13.pdf` | Dosier de implementación: qué de TMC está implementado y cómo, qué se midió, y las paredes que el software no puede cruzar, con sus motivos (inglés, español) |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----

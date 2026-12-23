@@ -2,7 +2,7 @@
 
 **S**IRISYS · **T**etralemma · **R**ecursive · **A**rchitecture · **T**opology · **A**nalysis
 
-[Español](ES_README.md)
+[Español](docs/es/README.md)
 
 A software interpretation of the SIRISYS recursive ontological system: a field of constructs that evolves cycle by cycle through concordancy operations, cussive collapse and stratified emergence across four ontological layers, with every event sealed in an irreversible, hash-chained record.
 
@@ -16,12 +16,12 @@ Author: Juan A. Pérez-Gómez.
 
 | Document | English | Español |
 |---|---|---|
-| Technical guide: every file, mode, option and output | [EN_SIRISYS_Guide_v13.md](EN_SIRISYS_Guide_v13.md) | [ES_SIRISYS_Guide_v13.md](ES_SIRISYS_Guide_v13.md) |
-| Mac guide: installation and first experiments, step by step, for first-time users of the Terminal | [EN_SIRISYS_Mac_Guide_v13.pdf](EN_SIRISYS_Mac_Guide_v13.pdf) | [ES_SIRISYS_Mac_Guide_v13.pdf](ES_SIRISYS_Mac_Guide_v13.pdf) |
-| Technical glossary: every concept with its source and how the code implements it, and every counter the views show | [EN_SIRISYS_Concepts_v13.pdf](EN_SIRISYS_Concepts_v13.pdf) | [ES_SIRISYS_Concepts_v13.pdf](ES_SIRISYS_Concepts_v13.pdf) |
-| Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons | [EN_SIRISYS_Dossier_v13.pdf](EN_SIRISYS_Dossier_v13.pdf) | [ES_SIRISYS_Dossier_v13.pdf](ES_SIRISYS_Dossier_v13.pdf) |
+| Technical guide: every file, mode, option and output | [EN_SIRISYS_Guide_v13.md](docs/en/EN_SIRISYS_Guide_v13.md) | [ES_SIRISYS_Guide_v13.md](docs/es/ES_SIRISYS_Guide_v13.md) |
+| Mac guide: installation and first experiments, step by step, for first-time users of the Terminal | [EN_SIRISYS_Mac_Guide_v13.pdf](docs/en/EN_SIRISYS_Mac_Guide_v13.pdf) | [ES_SIRISYS_Mac_Guide_v13.pdf](docs/es/ES_SIRISYS_Mac_Guide_v13.pdf) |
+| Technical glossary: every concept with its source and how the code implements it, and every counter the views show | [EN_SIRISYS_Concepts_v13.pdf](docs/en/EN_SIRISYS_Concepts_v13.pdf) | [ES_SIRISYS_Concepts_v13.pdf](docs/es/ES_SIRISYS_Concepts_v13.pdf) |
+| Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons | [EN_SIRISYS_Dossier_v13.pdf](docs/en/EN_SIRISYS_Dossier_v13.pdf) | [ES_SIRISYS_Dossier_v13.pdf](docs/es/ES_SIRISYS_Dossier_v13.pdf) |
 
-The code is the framework (`Sirisys_Framework_v13_17.py`), an experiment server with a live view in the browser, an inspector for saved instances, tools for measured runs, and its tests (in `tests/`). The technical guide describes each file.
+The code is the framework (`Sirisys_Framework_v13_17.py`), an experiment server with a live view in the browser, an inspector for saved instances, tools for measured runs, and its tests (in `tests/`); the documentation is in `docs/`, in English and Spanish. The technical guide describes each file.
 
 -----
 
