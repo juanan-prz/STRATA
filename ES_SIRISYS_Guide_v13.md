@@ -21,7 +21,7 @@ Algunos nombres conservan las fases de desarrollo del proyecto: los criterios de
 
 ## 1. Archivos
 
-Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busca a los demás a su lado.
+Los archivos van como los tiene el repositorio, en una misma carpeta: cada programa busca a los demás a su lado, y las pruebas, en `tests/`, una carpeta más arriba.
 
 | Archivo | Para qué |
 |---|---|

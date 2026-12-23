@@ -21,7 +21,7 @@ Some names carry the project's development phases: the self-adjustment criteria 
 
 ## 1. Files
 
-Keep every file in one folder, with no subfolders: each program finds the others beside it.
+Keep the files as the repository has them, in one folder: each program finds the others beside it, and the suites, in `tests/`, find them one folder up.
 
 | File | Purpose |
 |---|---|
