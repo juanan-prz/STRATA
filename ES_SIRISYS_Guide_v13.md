@@ -4,7 +4,7 @@
 
 El manual de STRATA: qué hace cada archivo, cada modo y cada opción, y qué contiene cada resultado. El [README](ES_README.md) presenta el proyecto, el glosario (`ES_SIRISYS_Concepts_v13.pdf`) define los conceptos y sus fuentes, y la guía de Mac (`ES_SIRISYS_Mac_Guide_v13.pdf`) acompaña paso a paso a quien instala por primera vez.
 
-Algunos nombres conservan las fases de desarrollo del proyecto: los criterios de autoajuste se adoptaron en la Fase 3 (de ahí `measure_phase3.py` y «Phase 3» en la interfaz), y las pruebas `test_phase1.py`, `test_phase2_guarantee.py` y `test_phase4.py` protegen lo que añadió cada fase.
+Algunos nombres conservan las fases de desarrollo del proyecto: los criterios de autoajuste se adoptaron en la Fase 3 (de ahí `measure_phase3.py` y «Phase 3» en la interfaz).
 
 ## Contenido
 
@@ -34,10 +34,11 @@ Todos los archivos van en una misma carpeta, sin subcarpetas: cada programa busc
 | `sirisys_measures.py` | Los criterios de autoajuste, la vigilancia del modelo, el registro de las respuestas de un modelo y de lo que percibió una vida, compartidos por el servidor y todas las mediciones |
 | `field_topology.py` | Topología y profundidad del campo, de solo lectura |
 | `measure_phase3.py`, `soak.py`, `live_c2.py` | Mediciones: los criterios en tres flujos, una vida larga y los perceptos reales de la máquina |
-| `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | Las pruebas |
-| `sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
+| `tests/run_all.py` | Ejecuta todas las pruebas: una línea por suite y después el total (§7) |
+| `tests/test_core.py`, `test_ontology.py`, `test_observer.py`, `test_storage.py`, `test_tools.py` | Las pruebas (§7) |
+| `tests/sirisys_testkit.py` | Lo que comparten las pruebas: las comprobaciones y su resumen, copias nuevas del framework y un modelo local simulado |
 | `requirements.txt` | Dependencias de Python |
-| `pyproject.toml` | La configuración de las herramientas de calidad del código: todos los archivos de Python están formateados con `ruff format` y pasan todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo (las pruebas, dos más); `mypy` los tipa todos de forma estricta, y `pyright` el framework y las herramientas de forma estricta y las pruebas en su modo estándar |
+| `pyproject.toml` | La configuración de las herramientas de calidad del código: todos los archivos de Python están formateados con `ruff format` y pasan todas las reglas de `ruff check` salvo unas pocas, cada una con su motivo (las pruebas, cuatro más); `mypy` los tipa todos de forma estricta, y `pyright` el framework y las herramientas de forma estricta y las pruebas en su modo estándar |
 | `README.md`, `ES_README.md` | La portada (inglés, español) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
@@ -295,7 +296,7 @@ python3 run_report.py --backend none --profile minimal --cycles 10000 --seeds 3 
 
 Desde la v13.5 ninguna vía llega a la dinámica, así que los cuatro brazos tienen que sellar el mismo ledger. El informe lo dice al final (`same ledger in every arm: YES`, y `same_ledger` en el archivo); un NO querría decir que el modelo ha llegado a la dinámica, y es un error del código. Hasta la v13.4 los nombres eran claves, así que el modelo sí llegaba a la dinámica, y los brazos separaban el efecto de cada vía; así se leyeron los experimentos de esas versiones.
 
-Sin modelo solo corre el control, con un aviso; si se pide `--backend ollama` o `anthropic` y el modelo no está disponible, no corre nada (código de salida 3). Un brazo con modelo que retira también las preguntas, de modo que ninguna llamada llega al modelo, coincide bit a bit con el control; lo comprueba `test_phase1.py`.
+Sin modelo solo corre el control, con un aviso; si se pide `--backend ollama` o `anthropic` y el modelo no está disponible, no corre nada (código de salida 3). Un brazo con modelo que retira también las preguntas, de modo que ninguna llamada llega al modelo, coincide bit a bit con el control; lo comprueba `tests/test_tools.py`.
 
 **Los criterios.** Cada ejecución se juzga con los criterios de autoajuste (`sirisys_measures.LifeCriteria`, el mismo código que usan `measure_phase3.py`, `live_c2.py` y la vista en vivo):
 
@@ -373,21 +374,29 @@ El perfil no cambia una repetición: los perceptos grabados ya llevan la hora, c
 - la profundidad genealógica por capa: cuántas generaciones de `[::]` separan a cada constructo de lo que el campo no produjo él mismo (perceptos, anclas, acercamientos al Sombunal);
 - la incertidumbre del instante (`instant`): lo que sigue en juego y lo que ya ha aterrizado. Los canales BOTH abiertos, la parte del cuanto de intercambio que llevan acumulada (en cuantos, `in_flight`) y su avance medio hacia el cierre; la parte de los constructos (sin las anclas) que ya son Apparents (`landed`); cómo se reparte el peso de las aristas entre los cuatro estados (`held`, sin las de los Zero Points: NEITHER no es incertidumbre aquí: es suspensión, lo que deja una arista débil o la erosión de la UCO; un canal que se cierra pasa a TRUE), y el estado del I. Sigue las «Probabilistic Antennae» de las publicaciones de Sirisys en X: registrar la incertidumbre total de una suma en un instante, «the difference between when the coin has landed and while it remains flipping». Los criterios de vida la guardan además en cada ciclo, con su media por ventana de 1000 ciclos (`instant_per_1000`) y la parte de la vida que el I pasa en cada estado (`i_am_states`). Es exploratoria: no es un criterio.
 
-La medición solo lee el campo: la cabeza del ledger es idéntica con ella y sin ella, y lo comprueba `test_phase2_guarantee.py`.
+La medición solo lee el campo: la cabeza del ledger es idéntica con ella y sin ella, y lo comprueba `tests/test_observer.py`.
 
 -----
 
 ## 7. Pruebas
 
-Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno local simulado. Cada prueba termina con una línea `SUMMARY`, y todas las comprobaciones deben pasar. Ejecútalas tras cada cambio.
+Están en `tests/`. Sin clave de API, sin Ollama y sin red: donde hace falta un modelo, responde uno local simulado. Ejecútalas tras cada cambio, todas a la vez:
+
+```bash
+python3 tests/run_all.py                # una línea por suite y después TOTAL: 173/173 passed
+python3 tests/run_all.py core ontology  # solo las suites nombradas; --verbose muestra la salida de cada una
+python3 tests/test_core.py              # una suite sola, que termina con su línea SUMMARY
+```
+
+Todas las comprobaciones deben pasar. Una suite que falla muestra sus comprobaciones fallidas, y `run_all.py` termina con el código de salida 1.
 
 | Prueba | Qué protege |
 |---|---|
-| `test_sirisys.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede (al cambiar de era, ni tras un registro más antiguo que su ledger), un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
-| `test_phase1.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` (cada una de sus comprobaciones de integridad frente a un mutante), `live_c2.py`, `soak.py` y `measure_phase3.py`, y los nombres, constantes y funciones que las vistas comparten con el framework y entre sí |
-| `test_phase2_guarantee.py` | Medir nunca cambia lo medido, con modelo y sin él; la profundidad genealógica |
-| `test_phase4.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación y justo después, uso del disco |
+| `test_core.py` | El registro y la vida de una instancia: determinismo sin generador aleatorio, un tiempo que nunca retrocede (al cambiar de era, ni tras un registro más antiguo que su ledger), un ledger completo y a prueba de manipulación, la reanudación, las escrituras cortadas, un solo escritor, memoria acotada, coste plano, una instancia reanudada igual a una no interrumpida, y una consola que reanuda como todos los programas |
 | `test_ontology.py` | Lo que el campo debe ser, ciclo a ciclo (abajo) |
+| `test_observer.py` | Medir nunca cambia lo medido, con modelo y sin él; la profundidad genealógica |
+| `test_storage.py` | El ledger por segmentos: manipulación entre segmentos, cortes de corriente durante una rotación y justo después, uso del disco |
+| `test_tools.py` | Todo lo que rodea al campo: el motor del experimento, los backends del modelo, los perfiles, la capa web, la vigilancia del modelo, la repetición de una ejecución, `run_report.py` (cada una de sus comprobaciones de integridad frente a un mutante), `live_c2.py`, `soak.py` y `measure_phase3.py`, y los nombres, constantes y funciones que las vistas comparten con el framework y entre sí |
 
 `test_ontology.py` comprueba, cada cosa con su fuente en TMC cuando la tiene, que:
 

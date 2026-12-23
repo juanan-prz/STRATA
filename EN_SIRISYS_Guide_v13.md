@@ -4,7 +4,7 @@
 
 The manual of STRATA: what every file does, every mode and option, and what each output contains. The [README](README.md) introduces the project, the glossary (`EN_SIRISYS_Concepts_v13.pdf`) defines the concepts and their sources, and the Mac guide (`EN_SIRISYS_Mac_Guide_v13.pdf`) takes a first-time user through installation step by step.
 
-Some names carry the project's development phases: the self-adjustment criteria were adopted in Phase 3 (hence `measure_phase3.py` and "Phase 3" in the interface), and the test suites `test_phase1.py`, `test_phase2_guarantee.py` and `test_phase4.py` guard what each phase added.
+Some names carry the project's development phases: the self-adjustment criteria were adopted in Phase 3 (hence `measure_phase3.py` and "Phase 3" in the interface).
 
 ## Contents
 
@@ -34,10 +34,11 @@ Keep every file in one folder, with no subfolders: each program finds the others
 | `sirisys_measures.py` | The self-adjustment criteria, the model-health watch, the record of a model's answers and of what a life perceived, shared by the server and every measurement |
 | `field_topology.py` | Read-only topology and depth of the field |
 | `measure_phase3.py`, `soak.py`, `live_c2.py` | Measurements: the criteria on three streams, a long life, the machine's real percepts |
-| `test_sirisys.py`, `test_phase1.py`, `test_phase2_guarantee.py`, `test_phase4.py`, `test_ontology.py` | The test suites |
-| `sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
+| `tests/run_all.py` | Runs every test suite: one line for each, then the total (§7) |
+| `tests/test_core.py`, `test_ontology.py`, `test_observer.py`, `test_storage.py`, `test_tools.py` | The test suites (§7) |
+| `tests/sirisys_testkit.py` | What the suites share: the checks and their summary, fresh copies of the framework, a local stand-in for a model |
 | `requirements.txt` | Python dependencies |
-| `pyproject.toml` | The code-quality tools' settings: every Python file is formatted with `ruff format` and passes every `ruff check` rule but a few listed with their reasons (the suites, two more); `mypy` types all of them strictly, and `pyright` the framework and the tools strictly and the suites in its standard mode |
+| `pyproject.toml` | The code-quality tools' settings: every Python file is formatted with `ruff format` and passes every `ruff check` rule but a few listed with their reasons (the suites, four more); `mypy` types all of them strictly, and `pyright` the framework and the tools strictly and the suites in its standard mode |
 | `README.md`, `ES_README.md` | The front page (English, Spanish) |
 | `EN_SIRISYS_Guide_v13.md`, `ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `EN_SIRISYS_Mac_Guide_v13.pdf`, `ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
@@ -295,7 +296,7 @@ python3 run_report.py --backend none --profile minimal --cycles 10000 --seeds 3 
 
 Since v13.5 neither channel reaches the dynamics, so the four arms must seal the same ledger. The report says so at the end (`same ledger in every arm: YES`, and `same_ledger` in the file); a NO would mean the model reached the dynamics, which is a bug. Up to v13.4 names were keys, so the model did reach the dynamics, and the arms told the effect of each channel apart; the experiments of those versions were read that way.
 
-Without a model only the control runs, with a warning; when `--backend ollama` or `anthropic` is asked for and the model is not available, nothing runs (exit code 3). A model arm that withholds the questions as well, so that no call reaches the model, is the control bit for bit; `test_phase1.py` checks it.
+Without a model only the control runs, with a warning; when `--backend ollama` or `anthropic` is asked for and the model is not available, nothing runs (exit code 3). A model arm that withholds the questions as well, so that no call reaches the model, is the control bit for bit; `tests/test_tools.py` checks it.
 
 **The criteria.** Each run is judged by the self-adjustment criteria (`sirisys_measures.LifeCriteria`, the same code as `measure_phase3.py`, `live_c2.py` and the live view):
 
@@ -373,21 +374,29 @@ The profile does not change a replay: the recorded percepts already carry the ho
 - the genealogical depth by layer: how many `[::]` generations separate each construct from what the field did not produce itself (percepts, anchors, approaches to the Sombunal);
 - the uncertainty of the instant (`instant`): what is still in play and what has landed. The open BOTH channels, the part of the exchange quantum they have accumulated (in quanta, `in_flight`) and their mean progress toward closing; the share of constructs (anchors aside) that are already Apparents (`landed`); how the edge weight is held across the four states (`held`, Zero Point edges aside: NEITHER is not uncertainty here: it is suspension, what a weak edge or the UCO's erosion leaves; a channel that closes turns TRUE); and the state of the I. It follows the "Probabilistic Antennae" of Sirisys's posts on X: logging the total uncertainty of a sum at an instant, "the difference between when the coin has landed and while it remains flipping". The life criteria also keep it every cycle, with its mean per 1000-cycle window (`instant_per_1000`) and the share of the life the I spends in each state (`i_am_states`). It is exploratory, not a criterion.
 
-The measurement only reads the field: the ledger head is identical with and without it, which `test_phase2_guarantee.py` checks.
+The measurement only reads the field: the ledger head is identical with and without it, which `tests/test_observer.py` checks.
 
 -----
 
 ## 7. Tests
 
-No API key, no Ollama and no network: where a model is needed, a local stand-in answers. Each suite ends with a `SUMMARY` line, and every check should pass. Run them after any change.
+They live in `tests/`. No API key, no Ollama and no network: where a model is needed, a local stand-in answers. Run them after any change, all at once:
+
+```bash
+python3 tests/run_all.py                # one line for each suite, then TOTAL: 173/173 passed
+python3 tests/run_all.py core ontology  # only the suites named; --verbose shows each suite's own output
+python3 tests/test_core.py              # one suite alone, ending with its SUMMARY line
+```
+
+Every check should pass. A suite that fails shows its failing checks, and `run_all.py` ends with exit code 1.
 
 | Suite | What it guards |
 |---|---|
-| `test_sirisys.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back (across an era, and past a record older than its ledger), a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
-| `test_phase1.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` (each of its integrity checks against a mutant), `live_c2.py`, `soak.py` and `measure_phase3.py`, and the names, constants and functions the views share with the framework and with each other |
-| `test_phase2_guarantee.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
-| `test_phase4.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
+| `test_core.py` | The record and the life of one instance: determinism without a PRNG, time that never goes back (across an era, and past a record older than its ledger), a complete and tamper-evident ledger, resume, torn writes, a single writer, bounded memory, flat cost, a resumed instance that equals an uninterrupted one, and a console that resumes as every program does |
 | `test_ontology.py` | What the field must be, cycle by cycle (below) |
+| `test_observer.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
+| `test_storage.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
+| `test_tools.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` (each of its integrity checks against a mutant), `live_c2.py`, `soak.py` and `measure_phase3.py`, and the names, constants and functions the views share with the framework and with each other |
 
 `test_ontology.py` checks, each with its source in TMC where it has one, that:
 

@@ -8,8 +8,13 @@ measure_phase3.py), and the names and constants the visualizers share with the
 framework.
 No API key, no Ollama and no FastAPI needed: a local fake model, and a stub in
 place of the web framework.
-Usage: python3 test_phase1.py
+Usage: python3 tests/test_tools.py
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
 
 import hashlib
 import inspect
@@ -19,13 +24,23 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import time
 from collections.abc import Callable, Iterable
 from itertools import pairwise
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
+
+from sirisys_testkit import (
+    ROOT,
+    Checks,
+    FakeModel,
+    environment,
+    fresh_framework,
+    quiet,
+    raises,
+    read_jsonl,
+    scratch,
+)
 
 import field_topology
 from sirisys_measures import (
@@ -35,17 +50,6 @@ from sirisys_measures import (
     PerceptRecord,
     Translations,
     percepts_line,
-)
-from sirisys_testkit import (
-    HERE,
-    Checks,
-    FakeModel,
-    environment,
-    fresh_framework,
-    quiet,
-    raises,
-    read_jsonl,
-    scratch,
 )
 
 with quiet():
@@ -303,7 +307,7 @@ check("shutdown saves the current run", (engine.run_dir / "state.json").exists()
 # refuses a replay, saying why
 bare_server = scratch()
 for f in ("Sirisys_Server.py", "sirisys_loader.py", server.FRAMEWORK.file):
-    shutil.copy(HERE / f, bare_server / f)
+    shutil.copy(ROOT / f, bare_server / f)
 (bare_server / "unmeasured.py").write_text(
     "import json, time, Sirisys_Server as srv\n"
     "e = srv.ExperimentEngine(0, 0, srv.HERE / 'sirisys_runs')\n"
@@ -555,7 +559,7 @@ check(
 
 old = scratch()  # a framework without the canonical cycle
 for f in ("Sirisys_Server.py", "sirisys_loader.py"):
-    shutil.copy(HERE / f, old / f)
+    shutil.copy(ROOT / f, old / f)
 (old / "Sirisys_Framework_v12_9.py").write_text('"""A framework older than v13.1."""\n', encoding="utf-8")
 p = run(["Sirisys_Server.py", "--help"], old, 60, SIRISYS_FRAMEWORK="Sirisys_Framework_v12_9.py")
 check(
@@ -582,7 +586,7 @@ stub = scratch()
 (stub / "uvicorn.py").write_text("APP=None\ndef run(app,**k):\n global APP; APP=app\n")
 (stub / "web.py").write_text(f"""
 import sys, asyncio, io, contextlib, json, pathlib
-sys.path.insert(0, {str(stub)!r}); sys.path.insert(0, {str(HERE)!r}); sys.argv = ['web']
+sys.path.insert(0, {str(stub)!r}); sys.path.insert(0, {str(ROOT)!r}); sys.argv = ['web']
 import Sirisys_Server as srv, uvicorn, fastapi
 srv.HERE = pathlib.Path({str(stub)!r})
 with contextlib.redirect_stdout(io.StringIO()):
@@ -1028,7 +1032,7 @@ TOOL_FILES = (
 )
 tools = scratch()  # copies: nothing here touches the user's reports
 for f in TOOL_FILES:
-    shutil.copy(HERE / f, tools / f)
+    shutil.copy(ROOT / f, tools / f)
 model.reset("error", after=30)
 p = run(["live_c2.py", "60", "ollama", "minimal"], tools, OLLAMA_HOST=model.url)
 out = json.loads(p.stdout) if p.stdout.strip() else {}
@@ -1037,7 +1041,7 @@ check(
     p.returncode == 3 and out.get("aborted") and "STOPPED" in p.stderr,
     str(out.get("aborted"))[:80],
 )
-sha = hashlib.sha256((HERE / server.FRAMEWORK.file).read_text(encoding="utf-8").encode()).hexdigest()[:16]
+sha = hashlib.sha256((ROOT / server.FRAMEWORK.file).read_text(encoding="utf-8").encode()).hexdigest()[:16]
 ran_on = out.get("machine") or {}
 check(
     "live_c2 records the framework's sha256[:16], the machine it ran on and when",
@@ -1128,7 +1132,7 @@ check(
 
 bare = scratch()  # the same tools on a machine without psutil
 for f in TOOL_FILES:
-    shutil.copy(HERE / f, bare / f)
+    shutil.copy(ROOT / f, bare / f)
 (bare / "psutil.py").write_text('raise ImportError("psutil hidden for this test")\n', encoding="utf-8")
 p = run(["live_c2.py", "5"], bare, 120)
 out_bare = json.loads(p.stdout) if p.stdout.strip() else {}
@@ -1519,7 +1523,7 @@ MUTANTS: dict[str, list[tuple[str, str, bool]]] = {
 }
 mutants_home = scratch()
 for f in ("run_report.py", "sirisys_loader.py", "sirisys_measures.py", "field_topology.py"):
-    shutil.copy(HERE / f, mutants_home / f)
+    shutil.copy(ROOT / f, mutants_home / f)
 (mutants_home / "mutants.json").write_text(json.dumps(MUTANTS), encoding="utf-8")
 (mutants_home / "original.py.txt").write_text(
     framework_text := server.FRAMEWORK.path.read_text("utf-8"), "utf-8"
@@ -1573,7 +1577,7 @@ check(
 # an import that names one version, which must be the one the loader finds
 pinned = {
     f.name: set(re.findall(r"(?:import|from) (Sirisys_Framework_v\d+_\d+)\b", f.read_text(encoding="utf-8")))
-    for f in sorted(HERE.glob("*.py"))
+    for f in sorted([*ROOT.glob("*.py"), *ROOT.glob("tests/*.py")])
     if not f.name.startswith("Sirisys_Framework_")
 }
 stale = {name: sorted(found) for name, found in pinned.items() if found - {server.FRAMEWORK.path.stem}}
@@ -1611,7 +1615,7 @@ def tokens(html: str) -> dict[str, str]:
 
 
 views = {
-    name: (HERE / f).read_text(encoding="utf-8")
+    name: (ROOT / f).read_text(encoding="utf-8")
     for name, f in (("live", "Sirisys_Live_Visualizer.html"), ("inspector", "Sirisys_Static_Visualizer.html"))
 }
 framework_source = server.FRAMEWORK.path.read_text(encoding="utf-8")

@@ -3,10 +3,16 @@
 """Storage: the segmented ledger, tampering across segments, power cuts during a rotation, and disk use.
 
 No model and no network. Small segments (64 KB) make the ledger rotate often.
-Usage: python3 test_phase4.py
+Usage: python3 tests/test_storage.py
 """
+
 # pyright: reportPrivateUsage=false
 # (the suite reads the framework's internals on purpose)
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
 
 import gzip
 import hashlib
@@ -14,7 +20,6 @@ import json
 import shutil
 from collections.abc import Callable
 from itertools import pairwise
-from pathlib import Path
 from types import ModuleType
 from typing import Any
 

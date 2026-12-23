@@ -7,6 +7,7 @@ Checks            the checks of one suite: each prints PASS or FAIL as it runs,
 fresh_framework   a separate copy of the framework module, with its own globals
                   and ledger, as a second instance of SIRISYS would have
 FakeModel         a local stand-in for an Ollama model
+ROOT              the repository the suites test
 scratch, quiet, environment, raises, read_jsonl   small helpers
 """
 
@@ -27,13 +28,13 @@ from pathlib import Path
 from types import ModuleType, TracebackType
 from typing import Any, final
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from sirisys_loader import find_framework, quiet  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]  # the repository: the framework and its tools
+sys.path.insert(0, str(ROOT))
+from sirisys_loader import find_framework, quiet
 
 __all__ = [
     "FRAMEWORK",
-    "HERE",
+    "ROOT",
     "Checks",
     "FakeModel",
     "environment",
@@ -44,7 +45,7 @@ __all__ = [
     "scratch",
 ]
 
-FRAMEWORK = find_framework(HERE)[1]  # the newest, or the one SIRISYS_FRAMEWORK pins
+FRAMEWORK = find_framework(ROOT)[1]  # the newest, or the one SIRISYS_FRAMEWORK pins
 
 
 class Checks:

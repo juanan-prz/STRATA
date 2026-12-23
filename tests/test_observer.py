@@ -8,17 +8,22 @@ every cycle; with a model, the model-health watch), once with none. The ledger
 head and the field must be identical, without a model and with one (a local,
 deterministic fake). Also: the genealogical depth is right, and
 verify_proof_invariant holds every cycle.
-Usage: python3 test_phase2_guarantee.py [cycles]        (default 200)
+Usage: python3 tests/test_observer.py [cycles]        (default 200)
 """
 
-import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
+
+import json
 from types import ModuleType
 from typing import Any
 
+from sirisys_testkit import Checks, FakeModel, fresh_framework, quiet
+
 import field_topology
 from sirisys_measures import LifeCriteria, ModelHealth
-from sirisys_testkit import Checks, FakeModel, fresh_framework, quiet
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 check = Checks()

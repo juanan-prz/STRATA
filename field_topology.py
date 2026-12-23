@@ -70,7 +70,7 @@ def uncertainty_of_the_instant(
     - i_am: the state I::Am holds.
 
     A reading, not a law: nothing here reaches the dynamics. The quantum is the
-    framework's TetralemmaEngine.EXCHANGE_QUANTUM (test_phase1.py checks the default).
+    framework's TetralemmaEngine.EXCHANGE_QUANTUM (tests/test_tools.py checks the default).
 
     Returns:
         open, in_flight, progress, landed, held (by state) and i_am, as above.

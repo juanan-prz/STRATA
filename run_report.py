@@ -246,7 +246,7 @@ class ArmIntermediary(S.LLMIntermediary):
                    keys and no label, and the framework still spends its model
                    budget as in "all", so the questions arrive at the same cadence;
       "none"       nothing reaches the model, though the model path is taken: the
-                   control reached the long way (test_phase1.py checks it is the
+                   control reached the long way (tests/test_tools.py checks it is the
                    control bit for bit).
     `health` watches every call the model answers or fails.
     """
@@ -268,7 +268,7 @@ class ArmIntermediary(S.LLMIntermediary):
             super()._init()
 
     # Outside "all" and "null" the model is not asked for names: the construct
-    # keeps the field's own key and no label (the "none" check in test_phase1.py
+    # keeps the field's own key and no label (the "none" check in tests/test_tools.py
     # verifies the result is the control bit for bit).
     def propose_emergent(self, x: str, y: str, x_state: str, y_state: str) -> str:
         """Name an emergent construct, if the arm lets the model name; otherwise no label."""
@@ -452,7 +452,7 @@ def run_arm(
     `seed` selects the synthetic percept stream (the framework has no PRNG);
     with percepts="live" the run reads this machine instead. Everything measured
     here only reads the field: the ledger head is the same with and without it
-    (test_phase2_guarantee.py).
+    (tests/test_observer.py).
 
     Returns:
         The life's record: its ledger, criteria, trace, topology, the model's
@@ -859,7 +859,7 @@ def check_model(
         log("  Backend 'none' selected: the run uses no model.")
     if args.determinism:
         log("  --determinism checks a model: without one the field is deterministic by")
-        log("  construction (test_sirisys.py and test_ontology.py check it).")
+        log("  construction (tests/test_core.py and tests/test_ontology.py check it).")
     if explicit or args.determinism:
         log("  Nothing was run.")
         sys.exit(3)

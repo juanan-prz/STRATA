@@ -30,7 +30,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"test_*.py" = [
+"tests/*.py" = [
+    "E402",      # a suite puts the repository on the path before it imports from it
+    "INP001",    # the suites are scripts, run by their path: the folder is not a package
     "PLR2004",   # a check writes the value it expects where it checks it
     "SLF001",    # the suites read the framework's internals on purpose
 ]
@@ -49,18 +51,18 @@ max-branches = 12
 
 [tool.mypy]
 strict = true
-files = ["*.py"]
+files = ["*.py", "tests/*.py"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["test_sirisys", "test_phase1", "test_phase2_guarantee", "test_phase4", "test_ontology"]
+module = ["test_core", "test_ontology", "test_observer", "test_storage", "test_tools"]
 allow_redefinition = true    # a suite is a script: one name is reused from check to check
 
 [tool.pyright]
-include = ["*.py"]
+include = ["*.py", "tests"]
 typeCheckingMode = "standard"
 # strict for the framework and the tools; the suites, standard: they build fields and records
 # on the fly, and mypy --strict already types every one of their functions
-strict = ["Sirisys_*.py", "sirisys_*.py", "field_topology.py", "run_report.py", "live_c2.py", "soak.py", "measure_phase3.py"]
+strict = ["Sirisys_*.py", "sirisys_*.py", "tests/sirisys_testkit.py", "tests/run_all.py", "field_topology.py", "run_report.py", "live_c2.py", "soak.py", "measure_phase3.py"]
 enableTypeIgnoreComments = false      # "# type: ignore" is mypy's; pyright reads only its own
 reportUnnecessaryTypeIgnoreComment = true   # and says when one of its own is no longer needed

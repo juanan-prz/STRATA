@@ -9,10 +9,16 @@ conflict identity across reloads, bounded memory, flat cost, a resumed
 instance that equals an uninterrupted one, and a console that resumes as every
 program does.
 No model and no network: the framework's own run(), with a fixed perception.
-Usage: python3 test_sirisys.py        (the first life lasts STEPS=40 cycles)
+Usage: python3 tests/test_core.py        (the first life lasts STEPS=40 cycles)
 """
+
 # pyright: reportPrivateUsage=false
 # (the suite reads the framework's internals on purpose)
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
 
 import contextlib
 import io
@@ -23,7 +29,6 @@ import re
 import statistics
 import time
 from collections.abc import Iterator
-from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 

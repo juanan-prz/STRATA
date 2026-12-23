@@ -65,20 +65,26 @@ one guards what the field must be, from the primary source:
   - No randomness with a model in the loop (TMC p.42): every request carries a
     seed oriented by the history, and two identical runs seal the same ledger.
 Every life runs the minimal profile. The model is a local, deterministic fake.
-Usage: python3 test_ontology.py [cycles per stream]        (default 400)
+Usage: python3 tests/test_ontology.py [cycles per stream]        (default 400)
 """
+
 # pyright: reportPrivateUsage=false
 # (the suite reads the framework's internals on purpose)
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
 
 import itertools
 import json
 import math
-import sys
 from collections.abc import Iterator
 from typing import Any
 
-from sirisys_loader import load_framework
 from sirisys_testkit import Checks, FakeModel, quiet
+
+from sirisys_loader import load_framework
 
 with quiet():
     S = load_framework()
