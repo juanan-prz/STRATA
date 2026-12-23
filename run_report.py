@@ -1039,7 +1039,7 @@ def main(argv: list[str] | None = None) -> None:
     path = DETERMINISM_REPORT if args.determinism else REPORT
     path.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"\n  written: {path.name}   ({path.stat().st_size // 1024} KB)")
-    print("  Send that file for analysis.")
+    print("  What it holds: section 5 of the technical guide (docs/).")
     print("=" * 70)
     if report["aborted"]:
         sys.exit(3)

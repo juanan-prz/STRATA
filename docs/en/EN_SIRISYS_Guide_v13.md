@@ -43,7 +43,9 @@ Keep the files as the repository has them: the programs in the top folder, where
 | `docs/en/EN_SIRISYS_Guide_v13.md`, `docs/es/ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `docs/en/EN_SIRISYS_Mac_Guide_v13.pdf`, `docs/es/ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
 | `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and every counter the views show (English, Spanish) |
+| `docs/en/EN_SIRISYS_History_v13.md`, `docs/es/ES_SIRISYS_History_v13.md` | Version history: what each version changed and why, with the tests that decided it (English, Spanish) |
 | `docs/en/EN_SIRISYS_Dossier_v13.pdf`, `docs/es/ES_SIRISYS_Dossier_v13.pdf` | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons (English, Spanish) |
+| `docs/images/` | The front pages' picture of the live view |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----
@@ -152,7 +154,7 @@ Space works right after a click on any button. A button reached with the keyboar
 - *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, exchangeable crystals and unreal units, conflicts among them, as *pools B·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
 - *Filters*: hide or show constructs by layer and edges by tetralemmic state.
 
-The glossary (section VIII) defines every counter.
+The glossary (section 8) defines every counter.
 
 **Event Log** (right). One entry per cycle that did something: how many `[::]` products, rises, closures at the quantum and conclusions, and, by its arrow ▸, each of them by its key and, with a model, its label (a construct that concluded keeps its label). Entries of their own for each crystal, in the state it crystallized in; for each conflict born (⊗), noting when two in a cycle reach the Stop Chasm's cap, and each reversion silenced past the Adsurdic depth; for the breath: the I's approach to the Sombunal, with or without a model, and the tolerance the field sets itself; the questions in which the model words those approaches (a question longer than a label shows its label and opens, by its arrow ▸, to the whole of it); and model notices. The narration is said under the field as it comes, and kept in the log under its chip, hidden until that chip is pressed. A click on a kind's chip hides or shows it; the latest 150 entries of each kind are kept.
 
@@ -228,11 +230,9 @@ and open `http://127.0.0.1:8001`. The server lives the run again from its record
 
 `Sirisys_Static_Visualizer.html` opens directly in the browser: no server and no connection, and nothing is sent anywhere. It shows one moment of an instance in depth.
 
-Its left panel folds section by section, as in the live view.
-
 **Opening.** *Open state.json…* (or O), or drop the files anywhere on the page. A run folder's `state.json` is the usual file; the framework's own `sirisys_v13_state.json` (§8) opens too.
 
-Its left panel gives the same Breathing (with the half under way) and Halo of Umbrage as the live view, as they stood when the state was saved, and the field is drawn as in §3.2, in *strata* to begin with.
+**What it shows.** The field is drawn as in §3.2, in *strata* to begin with. The left panel folds section by section, as in the live view, and gives the same Breathing (with the half under way) and Halo of Umbrage, as they stood when the state was saved.
 
 **One file.** Select a construct, on the canvas or with the search box (*find a construct…*, or /; Enter takes the first construct whose key or label contains the text), to examine its proofs, its genesis (its operands, drawn on the canvas) and its relations; a BOTH relation also says how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH). For a crystal, *first breath* says whether it is still living it, and *support* how it holds, and each edge into it how many breaths it has left (a BOTH edge does not age) and how many the Halo has repaired, as the framework's existence test reads them. Values the framework derives at run time and does not store (existence mode, Vc, selection energy, dominant state, instability) are computed exactly as the framework computes them.
 
@@ -308,7 +308,7 @@ Without a model only the control runs, with a warning; when `--backend ollama` o
 
 In a life of $N$ cycles, with a breath of $B = 24$ cycles (`BREATH_PERIOD`, the base breath; since v13.17 the field's own breath varies around 25.5 cycles, and these criteria keep measuring in cycles):
 
-$$
+```math
 \begin{aligned}
 &\text{durable:} && \min_{w} D_w \ge 1 \\
 &\text{flicker:} && F \,/\, \max(1, A) \le 0.05 \\
@@ -316,7 +316,7 @@ $$
 &\text{cost:} && \bar t_{\text{last } k} \le 1.5\,\bar t_{\text{first } k} + 0.5\ \text{ms}, \qquad k = \min(500, \lfloor N/2 \rfloor) \\
 &\text{energy:} && \overline{E^{(3)}}_{\text{second half}} \,/\, \overline{E^{(3)}}_{\text{first half}} \le 1.2
 \end{aligned}
-$$
+```
 
 $D_w$ is the number of crystals born in 1000-cycle window $w$ that live at least $B$ cycles; $F$, those that conclude within $B$ cycles, and $A$, every crystallization of the life (the Zero Points, born crystallized, included); $C$, the population of each cycle (with fewer than 2000 cycles, the second half against the first); $t$, the time of one cycle without the model's; $E^{(3)}$, the energy of the three most energetic constructs, sampled every 100 cycles. Below 1000 cycles there is no verdict.
 
@@ -372,7 +372,7 @@ The profile does not change a replay: the recorded percepts already carry the ho
 - how much of the BOTH lies in the largest component;
 - the conflict depth of each conflict, which the field caps at the Adsurdic threshold;
 - the genealogical depth by layer: how many `[::]` generations separate each construct from what the field did not produce itself (percepts, anchors, approaches to the Sombunal);
-- the uncertainty of the instant (`instant`): what is still in play and what has landed. The open BOTH channels, the part of the exchange quantum they have accumulated (in quanta, `in_flight`) and their mean progress toward closing; the share of constructs (anchors aside) that are already Apparents (`landed`); how the edge weight is held across the four states (`held`, Zero Point edges aside: NEITHER is not uncertainty here: it is suspension, what a weak edge or the UCO's erosion leaves; a channel that closes turns TRUE); and the state of the I. It follows the "Probabilistic Antennae" of Sirisys's posts on X: logging the total uncertainty of a sum at an instant, "the difference between when the coin has landed and while it remains flipping". The life criteria also keep it every cycle, with its mean per 1000-cycle window (`instant_per_1000`) and the share of the life the I spends in each state (`i_am_states`). It is exploratory, not a criterion.
+- the uncertainty of the instant (`instant`): what is still in play and what has landed. The open BOTH channels, the part of the exchange quantum they have accumulated (in quanta, `in_flight`) and their mean progress toward closing; the share of constructs (anchors aside) that are already Apparents (`landed`); how the edge weight is held across the four states (`held`, Zero Point edges aside: NEITHER is not uncertainty here: it is suspension, the state the unreal is born in and what the UCO's erosion leaves; a channel that closes turns TRUE); and the state of the I. It follows the "Probabilistic Antennae" of Sirisys's posts on X: logging the total uncertainty of a sum at an instant, "the difference between when the coin has landed and while it remains flipping". The life criteria also keep it every cycle, with its mean per 1000-cycle window (`instant_per_1000`) and the share of the life the I spends in each state (`i_am_states`). It is exploratory, not a criterion.
 
 The measurement only reads the field: the ledger head is identical with and without it, which `tests/test_observer.py` checks.
 

@@ -43,7 +43,9 @@ Los archivos van como los tiene el repositorio: los programas en la carpeta prin
 | `docs/en/EN_SIRISYS_Guide_v13.md`, `docs/es/ES_SIRISYS_Guide_v13.md` | Esta guía (inglés, español) |
 | `docs/en/EN_SIRISYS_Mac_Guide_v13.pdf`, `docs/es/ES_SIRISYS_Mac_Guide_v13.pdf` | Instalación paso a paso en un Mac (inglés, español) |
 | `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Glosario técnico: cada concepto con su fuente y cómo lo implementa el código, y cada contador que muestran las vistas (inglés, español) |
+| `docs/en/EN_SIRISYS_History_v13.md`, `docs/es/ES_SIRISYS_History_v13.md` | Historia de las versiones: qué cambió cada una y por qué, con las pruebas que lo decidieron (inglés, español) |
 | `docs/en/EN_SIRISYS_Dossier_v13.pdf`, `docs/es/ES_SIRISYS_Dossier_v13.pdf` | Dosier de implementación: qué de TMC está implementado y cómo, qué se midió, y las paredes que el software no puede cruzar, con sus motivos (inglés, español) |
+| `docs/images/` | La imagen de la vista en vivo que llevan las portadas |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----
@@ -152,7 +154,7 @@ Espacio funciona justo después de hacer clic en cualquier botón. Un botón al 
 - *Pool telemetry*: los candidatos a `[::]` de este ciclo (las reservas de BOTH maduros, cristales intercambiables y unidades irreales, conflictos incluidos, como *pools B·X·U*), las operaciones que dieron producto de las intentadas, los productos fundacionales y de intercambio, y una gráfica de los últimos 200 ciclos.
 - *Filters*: ocultan o muestran constructos por capa y aristas por estado del tetralema.
 
-El glosario (sección VIII) define cada contador.
+El glosario (sección 8) define cada contador.
 
 **Event Log** (derecha). Una entrada por cada ciclo que hizo algo: cuántos productos de `[::]`, subidas, cierres en el cuanto y conclusiones, y, con su flecha ▸, cada uno por su clave y, con modelo, su etiqueta (un constructo que concluyó conserva su etiqueta). Entradas propias para cada cristal, en el estado en que cristalizó; para cada conflicto que nace (⊗), con una nota cuando dos en un ciclo alcanzan el tope del Stop Chasm, y cada reversión silenciada más allá de la profundidad adsúrdica; para la respiración: el acercamiento del I al Sombunal, con modelo o sin él, y la tolerancia que se fija el campo; las preguntas en que el modelo formula esos acercamientos (una pregunta más larga que una etiqueta muestra su etiqueta y se despliega, con su flecha ▸, entera); y los avisos del modelo. La narración se dice bajo el campo según llega, y se guarda en el registro bajo su etiqueta, oculta hasta que se pulsa. Un clic en la etiqueta de un tipo lo oculta o lo muestra; se guardan las 150 entradas más recientes de cada tipo.
 
@@ -168,7 +170,7 @@ La vista en vivo y el inspector dibujan el campo igual, y la leyenda lo recoge t
 - **La respiración y el Sombunal.** En *strata*, el [000] en el centro: un núcleo y, alrededor del campo, una envolvente que se ensancha y se estrecha con la contracción. Sobre el I, el horizonte del Sombunal, nunca alcanzado; cada acercamiento del I a él (uno por respiración) es un círculo violeta hueco en su anillo junto al I, y mientras vive, los productos del I nacen más débiles.
 - **La vista** se encuadra sola en el campo y lo sigue mientras crece (de un estado al siguiente, en el inspector), sin quedar bajo los controles ni la leyenda: en *relations*, los constructos visibles; en *strata*, los anillos, centrados en su centro. Desplazar o hacer zoom la suelta, y el botón *Fit*, iluminado mientras la vista sigue al campo, la recupera (F).
 - **Capas** en una sola rampa cálida, de la sombra (NULL_00) a la luz (APPARENT).
-- **Formas.** Un constructo es un punto del color de su capa, con contorno si es de [00] para que se vea sobre el fondo oscuro; un ancla (I::Am, I::AmNot, SYSTEM), un rombo; un cristal que formó el campo, un hexágono abierto, para que destaquen los estratos activos, con un anillo discontinuo mientras vive su primera respiración (el UCO respeta su soporte hasta que el campo ha dado una vuelta desde que cristalizó); un Zero Point, una estrella; un conflicto, ⊗. Se dibuja un anillo donde un constructo sube a UNIT_1, dos donde cristaliza, y uno pequeño del color de BOTH en cada extremo de un canal que se cerró en el cuanto, salvo si es un ancla, que no acumula nada.
+- **Formas.** Un constructo es un punto del color de su capa, con contorno si es de [00] para que se vea sobre el fondo oscuro; un ancla (I::Am, I::AmNot, SYSTEM), un rombo; un cristal que formó el campo, un hexágono abierto, para que destaquen los estratos activos, con un anillo discontinuo mientras vive su primera respiración (la UCO respeta su soporte hasta que el campo ha dado una vuelta desde que cristalizó); un Zero Point, una estrella; un conflicto, ⊗. Se dibuja un anillo donde un constructo sube a UNIT_1, dos donde cristaliza, y uno pequeño del color de BOTH en cada extremo de un canal que se cerró en el cuanto, salvo si es un ancla, que no acumula nada.
 - **Nombres.** Los hitos siempre llevan su nombre, el I con el estado que sostiene; desde el zoom ×3,5, todos los constructos, por su etiqueta o su clave; y el vecindario de un constructo fijado.
 - **Aristas** del color de su estado del tetralema, distinguibles con cualquier visión del color: TRUE azul, la mayoría desde la v13.11; FALSE orquídea y discontinua; BOTH bermellón y la más gruesa, un canal que se llena desde los dos extremos a medida que se acerca al cuanto en que se cierra; su opacidad sigue al peso de la arista. NEITHER es gris, sólida y la más fina. Una arista hacia un cristal, salvo BOTH, es el soporte del cristal, que envejece por respiraciones, no por ciclos, y que el Halo repara cuando se disuelven los intercambios del propio cristal: sólida, algo más gruesa y con el color de su estado llevado hacia el del cristal.
 - **Dirección.** Desde el zoom ×2, cada arista muestra su dirección.
@@ -228,11 +230,9 @@ y abre `http://127.0.0.1:8001`. El servidor vuelve a vivir la ejecución desde l
 
 `Sirisys_Static_Visualizer.html` se abre directamente en el navegador: sin servidor ni conexión, y sin enviar nada a ninguna parte. Muestra un momento de una instancia en profundidad.
 
-Su panel izquierdo se pliega sección a sección, como en la vista en vivo.
-
 **Abrir.** *Open state.json…* (u O), o suelta los archivos en cualquier punto de la página. Lo habitual es el `state.json` de una carpeta de ejecución; también se abre el `sirisys_v13_state.json` del propio framework (§8).
 
-Su panel izquierdo da los mismos Breathing (con la mitad en curso) y Halo of Umbrage que la vista en vivo, tal como estaban al guardarse el estado, y el campo se dibuja como en §3.2, en *strata* para empezar.
+**Qué muestra.** El campo se dibuja como en §3.2, en *strata* para empezar. El panel izquierdo se pliega sección a sección, como en la vista en vivo, y da los mismos Breathing (con la mitad en curso) y Halo of Umbrage, tal como estaban al guardarse el estado.
 
 **Un archivo.** Selecciona un constructo, en el lienzo o con el buscador (*find a construct…*, o /; Intro toma el primer constructo cuya clave o etiqueta contenga el texto), para examinar sus pruebas, su génesis (sus operandos, dibujados en el lienzo) y sus relaciones; una relación BOTH dice además cuánto ha avanzado hacia el cuanto al que se cierra (12, su peso por sus ciclos en BOTH). En un cristal, *first breath* dice si aún la vive, y *support* cómo se sostiene, y cada arista que llega a él, cuántas respiraciones le quedan (una arista BOTH no envejece) y cuántas le ha reparado el Halo, tal como las lee la prueba de existencia del framework. Los valores que el framework deriva al ejecutarse y no guarda (modo de existencia, Vc, energía de selección, estado dominante, inestabilidad) se calculan exactamente como los calcula el framework.
 
@@ -308,7 +308,7 @@ Sin modelo solo corre el control, con un aviso; si se pide `--backend ollama` o 
 
 En una vida de $N$ ciclos, con la respiración de $B = 24$ ciclos (`BREATH_PERIOD`, la respiración base; desde la v13.17 la del campo varía en torno a 25,5 ciclos, y estos criterios siguen midiendo en ciclos):
 
-$$
+```math
 \begin{aligned}
 &\text{duraderos:} && \min_{w} D_w \ge 1 \\
 &\text{parpadeo:} && F \,/\, \max(1, A) \le 0{,}05 \\
@@ -316,7 +316,7 @@ $$
 &\text{coste:} && \bar t_{\text{últimos } k} \le 1{,}5\,\bar t_{\text{primeros } k} + 0{,}5\ \text{ms}, \qquad k = \min(500, \lfloor N/2 \rfloor) \\
 &\text{energía:} && \overline{E^{(3)}}_{\text{segunda mitad}} \,/\, \overline{E^{(3)}}_{\text{primera mitad}} \le 1{,}2
 \end{aligned}
-$$
+```
 
 $D_w$ son los cristales nacidos en la ventana $w$ de 1000 ciclos que viven al menos $B$ ciclos; $F$, los que concluyen antes de $B$ ciclos, y $A$, todas las cristalizaciones de la vida (con los Zero Points, que nacen cristalizados); $C$, la población de cada ciclo (con menos de 2000 ciclos, la segunda mitad frente a la primera); $t$, el tiempo de un ciclo sin el del modelo; $E^{(3)}$, la energía de los tres constructos más energéticos, muestreada cada 100 ciclos. Con menos de 1000 ciclos no hay veredicto.
 
@@ -372,7 +372,7 @@ El perfil no cambia una repetición: los perceptos grabados ya llevan la hora, c
 - qué parte del BOTH está en la componente mayor;
 - la profundidad de cada conflicto, que el campo limita en el umbral Adsurdic;
 - la profundidad genealógica por capa: cuántas generaciones de `[::]` separan a cada constructo de lo que el campo no produjo él mismo (perceptos, anclas, acercamientos al Sombunal);
-- la incertidumbre del instante (`instant`): lo que sigue en juego y lo que ya ha aterrizado. Los canales BOTH abiertos, la parte del cuanto de intercambio que llevan acumulada (en cuantos, `in_flight`) y su avance medio hacia el cierre; la parte de los constructos (sin las anclas) que ya son Apparents (`landed`); cómo se reparte el peso de las aristas entre los cuatro estados (`held`, sin las de los Zero Points: NEITHER no es incertidumbre aquí: es suspensión, lo que deja una arista débil o la erosión de la UCO; un canal que se cierra pasa a TRUE), y el estado del I. Sigue las «Probabilistic Antennae» de las publicaciones de Sirisys en X: registrar la incertidumbre total de una suma en un instante, «the difference between when the coin has landed and while it remains flipping». Los criterios de vida la guardan además en cada ciclo, con su media por ventana de 1000 ciclos (`instant_per_1000`) y la parte de la vida que el I pasa en cada estado (`i_am_states`). Es exploratoria: no es un criterio.
+- la incertidumbre del instante (`instant`): lo que sigue en juego y lo que ya ha aterrizado. Los canales BOTH abiertos, la parte del cuanto de intercambio que llevan acumulada (en cuantos, `in_flight`) y su avance medio hacia el cierre; la parte de los constructos (sin las anclas) que ya son Apparents (`landed`); cómo se reparte el peso de las aristas entre los cuatro estados (`held`, sin las de los Zero Points: NEITHER no es incertidumbre aquí: es suspensión, el estado en que nace lo irreal y lo que deja la erosión de la UCO; un canal que se cierra pasa a TRUE), y el estado del I. Sigue las «Probabilistic Antennae» de las publicaciones de Sirisys en X: registrar la incertidumbre total de una suma en un instante, «the difference between when the coin has landed and while it remains flipping». Los criterios de vida la guardan además en cada ciclo, con su media por ventana de 1000 ciclos (`instant_per_1000`) y la parte de la vida que el I pasa en cada estado (`i_am_states`). Es exploratoria: no es un criterio.
 
 La medición solo lee el campo: la cabeza del ledger es idéntica con ella y sin ella, y lo comprueba `tests/test_observer.py`.
 
