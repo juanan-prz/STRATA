@@ -10,9 +10,9 @@ STRATA is an independent project, not an official SIRISYS work. It follows *Pre 
 
 Author: Juan A. Pérez-Gómez.
 
-![The live view: the field drawn by strata, its counters and criteria on the left, the event log on the right](docs/images/live_view.png)
+![The visualizer: the field as an elastic body inside its limit, crystals in amber, the I and its negative around a center where nothing is drawn](docs/images/visualizer.png)
 
-*The live view on synthetic stream 0, without a model. Each construct stands on the ring of its layer, from the [000] at the centre out to the crystals.*
+*A life on synthetic stream 0, without a model. The stronger a concordance, the closer its two constructs; the net is the medium, where it is tensed; the circle is the limit, [1]. At the center, the Sombunal's place, nothing is drawn.*
 
 -----
 
@@ -22,11 +22,11 @@ Author: Juan A. Pérez-Gómez.
 |---|---|---|
 | Technical guide: every file, mode, option and output | [EN_SIRISYS_Guide_v13.md](docs/en/EN_SIRISYS_Guide_v13.md) | [ES_SIRISYS_Guide_v13.md](docs/es/ES_SIRISYS_Guide_v13.md) |
 | Mac guide: installation and first experiments, step by step, for first-time users of the Terminal | [EN_SIRISYS_Mac_Guide_v13.pdf](docs/en/EN_SIRISYS_Mac_Guide_v13.pdf) | [ES_SIRISYS_Mac_Guide_v13.pdf](docs/es/ES_SIRISYS_Mac_Guide_v13.pdf) |
-| Technical glossary: every concept with its source and how the code implements it, and every counter the views show | [EN_SIRISYS_Concepts_v13.pdf](docs/en/EN_SIRISYS_Concepts_v13.pdf) | [ES_SIRISYS_Concepts_v13.pdf](docs/es/ES_SIRISYS_Concepts_v13.pdf) |
+| Technical glossary: every concept with its source and how the code implements it, and what the visualizer shows | [EN_SIRISYS_Concepts_v13.pdf](docs/en/EN_SIRISYS_Concepts_v13.pdf) | [ES_SIRISYS_Concepts_v13.pdf](docs/es/ES_SIRISYS_Concepts_v13.pdf) |
 | Version history: what each version changed and why, with the tests that decided it | [EN_SIRISYS_History_v13.md](docs/en/EN_SIRISYS_History_v13.md) | [ES_SIRISYS_History_v13.md](docs/es/ES_SIRISYS_History_v13.md) |
 | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons | [EN_SIRISYS_Dossier_v13.pdf](docs/en/EN_SIRISYS_Dossier_v13.pdf) | [ES_SIRISYS_Dossier_v13.pdf](docs/es/ES_SIRISYS_Dossier_v13.pdf) |
 
-The code is the framework (`Sirisys_Framework_v13_17.py`), an experiment server with a live view in the browser, an inspector for saved instances, tools for measured runs, and its tests (in `tests/`); the documentation is in `docs/`, in English and Spanish. The technical guide describes each file.
+The code is the framework (`Sirisys_Framework_v13_17.py`), an experiment server, a visualizer in the browser for the life in progress and the saved ones, tools for measured runs, and its tests (in `tests/`); the documentation is in `docs/`, in English and Spanish. The technical guide describes each file.
 
 -----
 
@@ -40,7 +40,7 @@ python3 tests/run_all.py                   # the five test suites, about a minut
 python3 Sirisys_Server.py --play           # experiment mode, with this machine's percepts
 ```
 
-Open `http://127.0.0.1:8000` to watch the field. `Ctrl+C` in the terminal stops the server and saves the instance in `sirisys_runs/`; to examine it afterwards, open its `state.json` in `Sirisys_Static_Visualizer.html`, or watch the whole run again, smoothly, with `python3 Sirisys_Server.py --replay last` at `http://127.0.0.1:8001`.
+Open `http://127.0.0.1:8000` to watch the field, to go inside it, to see its whole life or to read its measures beside 24 control lives. `Ctrl+C` in the terminal stops the server and saves the life in `sirisys_runs/`, with a recording: any cycle of it can be seen again, from the list of lives while the server runs, or by opening `Sirisys_Visualizer.html` and giving it the life's folder. `python3 Sirisys_Server.py --replay last` lives it again and says whether it seals the same ledger.
 
 ```bash
 python3 run_report.py --cycles 20 --seeds 1 --backend none    # a short measured run, without a model
@@ -97,7 +97,7 @@ The glossary defines every term with its source and gives every law of the field
 - **The field holds.** On synthetic percepts and without a model it meets its self-adjustment criteria: durable crystals in every 1000-cycle window, little flicker, no growth of the population, a flat cycle cost and bounded energy; over a long life its memory stays flat too. On a machine's real percepts it holds over lives of 10,000 cycles.
 - **Every change was tested before it was adopted.** Since v13.6, each change to the dynamics was decided by a pre-registered test on fresh synthetic streams and real percepts. The [version history](docs/en/EN_SIRISYS_History_v13.md) gives each one with its figures.
 - **It is checked on a second machine**, a Mac with a local model. v13.16 passed there the control, a probe in which the real model leaves the ledger as it is, and a life of 10,000 cycles on the machine's real percepts. v13.17 is still to be run there.
-- **The code checks itself.** The five test suites pass (173 checks), and every measured report opens with 32 integrity checks, each shown to fail on a framework without its mechanism.
+- **The code checks itself.** The five test suites pass (175 checks), and every measured report opens with 32 integrity checks, each shown to fail on a framework without its mechanism.
 
 STRATA makes no claim of emergence or consciousness: its rules forbid those words without a measure against a null model, and no such measure supports them.
 

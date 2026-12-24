@@ -43,6 +43,7 @@ None of these reviews touched the dynamics: each kept every control head, and th
 - **The views** (16 December 2026). The field is drawn by strata, a click pins a construct with a card of its relations, and the event log gives one entry per cycle. Both views were then walked in a browser, control by control.
 - **The framework, a last time** (16 December 2026). Comments, order and wording only.
 - **The repository** (23 December 2026). The tests moved to `tests/` with one command that runs them all, and the documentation to `docs/`, in English and Spanish. Every documented command was run from a fresh clone, and every document read again against the code.
+- **One visualizer** (24 December 2026). `Sirisys_Visualizer.html` replaces the live view and the inspector. The field is drawn as an elastic body, where the distance between two constructs is the strength of their concordance and the center is left to the Sombunal; each life is recorded as it is lived, so that it can be seen again in any cycle, and is read against 24 control lives. Watching no longer stops the life, and any number of views can follow it. On the way, two flaws of the criteria were found and mended: they counted as crystals of the life the four Zero Points that are Apparents before its first cycle (101 durable crystals where control 0 forms 97), and a thousand of cycles still under way could fail them. No known verdict changes.
 
 -----
 

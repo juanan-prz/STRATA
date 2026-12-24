@@ -43,6 +43,7 @@ Ninguna de estas revisiones tocó la dinámica: cada una conservó todas las cab
 - **Las vistas** (16 de diciembre de 2026). El campo se dibuja por estratos, un clic fija un constructo con una ficha de sus relaciones, y el registro de eventos da una entrada por ciclo. Las dos vistas se recorrieron después en un navegador, control por control.
 - **El framework, por última vez** (16 de diciembre de 2026). Solo comentarios, orden y redacción.
 - **El repositorio** (23 de diciembre de 2026). Las pruebas pasaron a `tests/`, con una orden que las lanza todas, y la documentación a `docs/`, en inglés y en español. Todas las órdenes documentadas se ejecutaron desde un clon nuevo, y cada documento se leyó otra vez frente al código.
+- **Un solo visualizador** (24 de diciembre de 2026). `Sirisys_Visualizer.html` sustituye a la vista en vivo y al inspector. El campo se dibuja como un cuerpo elástico, en el que la distancia entre dos constructos es la fuerza de su concordancia y el centro se deja al Sombunal; cada vida se graba según se vive, para poder volver a verla en cualquier ciclo, y se lee frente a 24 vidas de control. Mirar ya no detiene la vida, y puede seguirla cualquier número de vistas. De paso se encontraron y arreglaron dos defectos de los criterios: contaban como cristales de la vida los cuatro Zero Points que ya son Apparents antes de su primer ciclo (101 cristales duraderos donde el control 0 forma 97), y un millar de ciclos sin terminar podía hacerlos fallar. No cambia ningún veredicto conocido.
 
 -----
 

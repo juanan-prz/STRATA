@@ -6128,7 +6128,9 @@ function showNow() {
               ? `replayed: another ledger from cycle ${r.differs_at}`
               : 'replayed'
           : !st.running
-            ? 'the life is held'
+            ? st.model.watch?.tripped
+              ? 'held: the model does not answer'
+              : 'the life is held'
             : r
               ? `replaying ${thousands(r.cycles)} cycles`
               : 'live';
@@ -6157,7 +6159,7 @@ function ordersHtml() {
     l = liveIndex(),
     n = watchingLive() ? cycles : st.cycle;
   return `<div class="own"><b>${replay ? 'The replay' : 'The life in progress'}</b><span>${plural(n, 'cycle')}, ${st.stream === 'live' ? 'perceiving this machine' : `synthetic stream ${st.stream}`}, ${st.model.active ? escapeHtml(st.model.name || st.model.backend) : 'without a model'}${on ? '' : replay && st.replay.ended ? ', ended' : ', held'}. ${on ? 'Pausing the view does not hold it.' : ''}</span>
- <div class="cp">${choosingStream ? `<label>Perceiving <select id="str"><option value="live">this machine</option><option value="0">synthetic stream 0</option><option value="1">synthetic stream 1</option><option value="2">synthetic stream 2</option></select></label><button data-y="go">Begin</button><button data-y="no" class="lk">Cancel</button>` : `${l < 0 || l !== shown ? '<button data-n="1">See it</button>' : ''}${replay && st.replay.ended ? '' : `<button data-y="${on ? 'pause' : 'play'}" class="lk">${on ? 'Hold' : 'Resume'} the ${replay ? 'replay' : 'life'}</button>`}${on || (replay && st.replay.ended) ? '' : '<button data-y="step" class="lk">Live one cycle</button>'}${replay ? '' : '<button data-y="new" class="lk">Begin another</button>'}`}</div>${choosingStream ? '<span>The present one ends here, and stays saved in its folder.</span>' : ''}${server.why ? `<span class="no" role="alert">${escapeHtml(server.why)}</span>` : ''}</div>`;
+ <div class="cp">${choosingStream ? `<label>Perceiving <select id="str"><option value="live">this machine</option><option value="0">synthetic stream 0</option><option value="1">synthetic stream 1</option><option value="2">synthetic stream 2</option></select></label><button data-y="go">Begin</button><button data-y="no" class="lk">Cancel</button>` : `${l < 0 || l !== shown ? '<button data-n="1">See it</button>' : ''}${replay && st.replay.ended ? '' : `<button data-y="${on ? 'pause' : 'play'}" class="lk">${on ? 'Hold' : 'Resume'} the ${replay ? 'replay' : 'life'}</button>`}${on || (replay && st.replay.ended) ? '' : '<button data-y="step" class="lk">Live one cycle</button>'}${replay ? '' : '<button data-y="new" class="lk">Begin another</button>'}`}</div>${choosingStream ? '<span>The present one ends here, and stays saved in its folder.</span>' : ''}${!on && st.model.watch?.tripped ? `<span class="no">The server held it because the model stopped answering: ${escapeHtml(st.model.watch.reason)}. The field does not need it: Resume goes on.</span>` : ''}${server.why ? `<span class="no" role="alert">${escapeHtml(server.why)}</span>` : ''}</div>`;
 }
 
 const sendOrder = async (action, body = {}) => {

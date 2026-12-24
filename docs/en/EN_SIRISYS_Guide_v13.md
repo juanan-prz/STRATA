@@ -4,14 +4,14 @@
 
 The manual of STRATA: what every file does, every mode and option, and what each output contains. The [README](../../README.md) introduces the project, the [glossary](EN_SIRISYS_Concepts_v13.pdf) defines the concepts and their sources, the [Mac guide](EN_SIRISYS_Mac_Guide_v13.pdf) takes a first-time user through installation step by step, and the [dossier](EN_SIRISYS_Dossier_v13.pdf) says what of TMC is implemented and how.
 
-Some names carry the project's development phases: the self-adjustment criteria were adopted in Phase 3 (hence `measure_phase3.py` and "Phase 3" in the interface).
+Some names carry the project's development phases: the self-adjustment criteria were adopted in Phase 3 (hence `measure_phase3.py`).
 
 ## Contents
 
 1. [Files](#1-files)
 2. [Installation and models](#2-installation-and-models)
 3. [Experiment mode](#3-experiment-mode)
-4. [The inspector](#4-the-inspector)
+4. [The visualizer](#4-the-visualizer)
 5. [Reports](#5-reports)
 6. [Measurements and topology](#6-measurements-and-topology)
 7. [Tests](#7-tests)
@@ -27,9 +27,10 @@ Keep the files as the repository has them: the programs in the top folder, where
 |---|---|
 | `Sirisys_Framework_v13_17.py` | The field and its canonical cycle `run_cycle`, continuity and the proof ledger. Run on its own, a console demonstration (§8) |
 | `sirisys_loader.py` | Finds and loads the newest framework file in the folder |
-| `Sirisys_Server.py` | Experiment mode: runs the field and serves it to the live view; it also replays a recorded run (§3.7) |
-| `Sirisys_Live_Visualizer.html` | The live view, served by the server |
-| `Sirisys_Static_Visualizer.html` | The inspector of a saved instance; opens directly in the browser |
+| `Sirisys_Server.py` | Experiment mode: runs the field and serves it to the visualizer; it also lives a recorded run again (§3.3) |
+| `Sirisys_Visualizer.html` | The visualizer: the life in progress, served by the server, and the saved ones, also opened directly in the browser (§4) |
+| `sirisys_view.py` | What the visualizer shows of a life: reads the field after each cycle and records it (§4.6) |
+| `reference_lives.py` | Writes in the visualizer the control lives its measures are read against (§4.5) |
 | `run_report.py` | Instrumented runs in four arms; writes `sirisys_report.json` |
 | `sirisys_measures.py` | The self-adjustment criteria, the model-health watch, the record of a model's answers and of what a life perceived, shared by the server and every measurement |
 | `field_topology.py` | Read-only topology and depth of the field |
@@ -42,10 +43,10 @@ Keep the files as the repository has them: the programs in the top folder, where
 | `README.md`, `docs/es/README.md` | The front page (English, Spanish) |
 | `docs/en/EN_SIRISYS_Guide_v13.md`, `docs/es/ES_SIRISYS_Guide_v13.md` | This guide (English, Spanish) |
 | `docs/en/EN_SIRISYS_Mac_Guide_v13.pdf`, `docs/es/ES_SIRISYS_Mac_Guide_v13.pdf` | Step-by-step setup on a Mac (English, Spanish) |
-| `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and every counter the views show (English, Spanish) |
+| `docs/en/EN_SIRISYS_Concepts_v13.pdf`, `docs/es/ES_SIRISYS_Concepts_v13.pdf` | Technical glossary: every concept with its source and how the code implements it, and what the visualizer shows (English, Spanish) |
 | `docs/en/EN_SIRISYS_History_v13.md`, `docs/es/ES_SIRISYS_History_v13.md` | Version history: what each version changed and why, with the tests that decided it (English, Spanish) |
 | `docs/en/EN_SIRISYS_Dossier_v13.pdf`, `docs/es/ES_SIRISYS_Dossier_v13.pdf` | Implementation dossier: what of TMC is implemented and how, what was measured, and the walls software cannot cross, with the reasons (English, Spanish) |
-| `docs/images/` | The front pages' picture of the live view |
+| `docs/images/` | The front pages' picture of the visualizer |
 | `LICENSE` | PolyForm Noncommercial 1.0.0 |
 
 -----
@@ -62,7 +63,7 @@ This installs `numpy` and `psutil` (the field and its real percepts: without `ps
 
 ### What a model does
 
-A model is optional and, since v13.5, does not change the dynamics: it translates. The field names what it produces (construct keys are its own) and, once per breath, on the cycle it begins, the I approaches the Sombunal, with or without a model. With one, an intermediary gives emergents and conflicts readable names, narrates the field and words each approach to the Sombunal as a question. What it says is kept as the construct's label (`label`), which the console, the views and the reports show and no law reads: a life with a model seals the same ledger as one without, and replays from its history even when the model runtime is not deterministic. Every request carries a seed derived from the ledger head and the request itself. Names are asked for without memory: the request carries only what is being named (with its parents' labels, which the field keeps) and is not kept in any history, so a name depends on what it translates, not on earlier names. The question of each approach and the narration keep a thread: each request sends the last 12 messages of that thread, and the intermediary keeps the last 20. Up to v13.4 the model's names were the construct keys and its questions entered the field as constructs.
+A model is optional and, since v13.5, does not change the dynamics: it translates. The field names what it produces (construct keys are its own) and, once per breath, on the cycle it begins, the I approaches the Sombunal, with or without a model. With one, an intermediary gives emergents and conflicts readable names, narrates the field and words each approach to the Sombunal as a question. What it says is kept as the construct's label (`label`), which the console, the visualizer and the reports show and no law reads: a life with a model seals the same ledger as one without, and replays from its history even when the model runtime is not deterministic. Every request carries a seed derived from the ledger head and the request itself. Names are asked for without memory: the request carries only what is being named (with its parents' labels, which the field keeps) and is not kept in any history, so a name depends on what it translates, not on earlier names. The question of each approach and the narration keep a thread: each request sends the last 12 messages of that thread, and the intermediary keeps the last 20. Up to v13.4 the model's names were the construct keys and its questions entered the field as constructs.
 
 ### Choosing it
 
@@ -88,7 +89,7 @@ A model that fails or answers empty would leave the output without labels, witho
 - During the run they stop (exit code 3) when 3 calls in a row fail, or more than 10 % of the last 50 fail or come back empty. The output is still written, marked `aborted`, with the reason.
 - The probe records which model exactly answered (with Ollama: digest, size, parameters and quantization), and the health report keeps the first answers of each kind.
 - The two names are asked for without memory and the question carries a full thread, as in a run (with a thread a call is several times slower); from their times the probe estimates the model time. It is an upper bound; the machine's free memory counts too.
-- Experiment mode watches the same way: when the watch trips, the engine pauses once and the live view says why; Play goes on.
+- Experiment mode watches the same way: when the watch trips, the engine holds the life once, and the visualizer and the terminal say why; Resume goes on.
 
 -----
 
@@ -97,11 +98,11 @@ A model that fails or answers empty would leave the output without labels, witho
 For calibration and refinement: the field cycles in the server, and the browser shows it.
 
 ```bash
-python3 Sirisys_Server.py                       # this machine's percepts, paused: press Play
+python3 Sirisys_Server.py                       # this machine's percepts, held: press Begin in the browser
 python3 Sirisys_Server.py --play                # start cycling at once
 python3 Sirisys_Server.py --stream 0 --play     # synthetic stream 0: the same run every time
 python3 Sirisys_Server.py --profile minimal     # no narration and no time-of-day percept
-python3 Sirisys_Server.py --replay last         # the latest run, again (§3.7)
+python3 Sirisys_Server.py --replay last         # the latest run, lived again (§3.3)
 ```
 
 Then open `http://127.0.0.1:8000` (a replay: `http://127.0.0.1:8001`). `Ctrl+C` in the terminal stops the server and saves the instance.
@@ -111,154 +112,166 @@ Then open `http://127.0.0.1:8000` (a replay: `http://127.0.0.1:8001`). `Ctrl+C` 
 | `--play` | Start cycling immediately |
 | `--stream N` | Synthetic percept stream N instead of the machine's (`live`, the default; it needs `psutil`) |
 | `--profile minimal` | No narration and no time-of-day percept: the field perceives only the machine it runs on (`standard` by default) |
-| `--delay-ms N` | Pause between cycles, in milliseconds (default 80; the live view changes it too) |
-| `--replay RUN` | Replays a recorded run: its folder in `sirisys_runs/`, or `last`, the latest (§3.7) |
+| `--delay-ms N` | Pause between cycles, in milliseconds (default 80; none in a replay) |
+| `--replay RUN` | Lives a recorded run again and compares its ledger: its folder in `sirisys_runs/`, `last`, the latest, or a report of `live_c2.py` (§3.3) |
 | `--host` | Address to listen on (default `127.0.0.1`: this machine only) |
 | `--port` | Web port (default 8000; 8001 for a replay) |
 
 **No seed.** The framework has no pseudo-random generator: every choice derives from the ledger head and the question being decided. With `--stream N` and no model, two runs are identical; with `live`, the machine's own readings make each run unique.
 
-**Run folders.** Every start and every Reset is a new instance in its own folder, `sirisys_runs/<date-time>_<live|streamN>[_minimal]/`. The ledger (`ledger.jsonl`, §8) is written proof by proof; what the instance perceived (`percepts.jsonl`) and, with a model, what the model answered (`answers.jsonl`), cycle by cycle, so that the run can be watched again (§3.7) and a life read from the machine can be replayed (§5, *Replay*); `state.json` and the criteria as they stand (`criteria.json`) are written when the instance ends, at Reset or `Ctrl+C`. Nothing is overwritten.
+**Run folders.** Every start, and every other life begun from the browser, is a new instance in its own folder, `sirisys_runs/<date-time>_<live|streamN>[_minimal]/`. Nothing is overwritten.
 
-### 3.1 The live view
+| File | What it holds | When it is written |
+|---|---|---|
+| `ledger.jsonl` | Every proof (§8) | As it is sealed |
+| `percepts.jsonl` | What the instance perceived, so that it can be lived again (§3.3, §5) | Each cycle |
+| `answers.jsonl` | With a model, what it answered | Each cycle |
+| `view.json`, `view.NNNNNN.jsonl.gz` | The recording: what the visualizer shows of the life, some 0.5 MB per 1000 cycles (§4.6) | Every 1000 cycles, and at the end |
+| `state.json`, `criteria.json` | The instance and its criteria as they stand | When it ends |
 
-**Connection.** The view connects over a WebSocket. Where that is blocked, it asks the server over HTTP and shows "connected (polling)"; every 30 s it tries the WebSocket again.
+**Without a browser.** The server can be left cycling with none open: watching changes nothing in the field, and the recording is made all the same. Any number of browsers can watch at once, each from where it is.
 
-**Header.** Whether the field is running, paused or *disconnected* (the server is not answering); the cycle; the internal time T (era, offset), which never moves backwards; the number of constructs and, of them, the crystals the field formed (its title gives the anchors and the Zero Points too); the ledger (proofs sealed · the head, the whole history in one hash); the criteria mark (✓ or ✗); the model with its watch; and the server mode, framework version and run folder. At the right, ◧ and ◨ hide or show the side panels, and **?** lists the keys.
+### 3.1 Criteria
 
-**Controls.** Play/Pause, Step (one cycle; while playing it pauses first) and Reset, which asks for confirmation and starts a new instance (the current one stays in `sirisys_runs/`). The `delay` slider sets the pause between cycles, 0–500 ms. Below them, the search box (*find a construct…*, or /) pins a construct by its key or label: a name picked from its list or typed in full pins it at once, and Enter takes the first construct whose key or label contains the text. Beside it, the **[000]** says the breath of the whole field: the breaths completed, the half under way and the contraction (hidden on screens narrower than 1200 px, where the Breathing panel says the same).
+The server judges the instance by the self-adjustment criteria, measured as `run_report.py` measures a run (§5), and reads them every 200 cycles. The verdict needs 1000. When the instance ends, the reading as it stands goes to `criteria.json`. Measuring changes nothing in the field; its record grows with the instance, some 100 bytes a cycle.
 
-**Keys.**
+### 3.2 Interface
 
-| Key | Action |
-|---|---|
-| Space | Play / Pause |
-| S | Step one cycle |
-| F | Fit the view, and follow the field again |
-| V | Change the layout: strata ↔ relations |
-| A | Quiet anchors |
-| / | Find a construct |
-| Esc | Let the pinned construct go (and close the list of keys) |
-| [ ] | Hide or show the left and the right panel |
-| ? | The list of keys |
-
-Space works right after a click on any button. A button reached with the keyboard (Tab) keeps Space and Enter for itself, as usual.
-
-**Field State panel** (left). The sections read most come first; Modes, the Lagrangian tags, the pool telemetry and the filters start folded. Each section folds by its title (▾ open, ▸ folded), and the browser remembers which are folded.
-
-- *Counters*: cycle, T, constructs, edges, apparents (every crystallization in the instance; the Zero Points are crystals from the start), concluded, conflicts, BOTH edges, closures in the cycle, reincarnations, top-3 energy, instability (the share of uncrystallized constructs unstable in some way) and how many cycles ago the last crystal formed.
-- *Breathing*: completed breaths, contraction (0 at full expansion, 1 at full contraction), the half under way and the tolerance the field sets for itself once per breath. The inward half (*inward · ENDO*) goes at the pace of the field's own closures, the outward half at the base pace of 24 cycles, so a breath lasts about 25.5 cycles and varies.
-- *Halo of Umbrage*: where a quarter of the weight of every dissolved edge has gone over the whole life: *banked* by constructs not yet Apparent, toward their cussive collapse; *repaired*, pressed on crystals to repair their support, never past its strength at birth; and *to the [00]*, what no construct could hold. Nothing is lost: the three add up to all that was backed up.
-- *Criteria*: see below. A young field can fail the population trend while it still grows, and pass once it settles.
-- *Layers*, *Modes*, *Lagrangian · DeOS tags*: the population by layer (written with its notation: [00] NULL_00, [0] UMBRA_0, [1] UNIT_1, APPARENT), by existence mode and by Lagrangian tag. The tags are a reading of DeOS, not of TMC, and govern no decision.
-- *Pool telemetry*: the candidates for `[::]` this cycle (pools of matured BOTH, exchangeable crystals and unreal units, conflicts among them, as *pools B·X·U*), the operations that gave a product of those tried, the foundational and exchange products, and a chart of the last 200 cycles.
-- *Filters*: hide or show constructs by layer and edges by tetralemmic state.
-
-The glossary (section 8) defines every counter.
-
-**Event Log** (right). One entry per cycle that did something: how many `[::]` products, rises, closures at the quantum and conclusions, and, by its arrow ▸, each of them by its key and, with a model, its label (a construct that concluded keeps its label). Entries of their own for each crystal, in the state it crystallized in; for each conflict born (⊗), noting when two in a cycle reach the Stop Chasm's cap, and each reversion silenced past the Adsurdic depth; for the breath: the I's approach to the Sombunal, with or without a model, and the tolerance the field sets itself; the questions in which the model words those approaches (a question longer than a label shows its label and opens, by its arrow ▸, to the whole of it); and model notices. The narration is said under the field as it comes, and kept in the log under its chip, hidden until that chip is pressed. A click on a kind's chip hides or shows it; the latest 150 entries of each kind are kept.
-
-**Pointing at a construct** names it, by its label if a model gave one, in one line: its layer, its kind, the state it holds (a crystal: the one it crystallized in; otherwise its edges, by weight), its existence mode and Vc, and whether it is living its first breath.
-
-**A click pins a construct**: its neighbourhood stands out on the field, named, and a card on the side away from it gives its key, kind, layer, witness and state, whether it is living its first breath, how its support holds (a crystal that can conclude: held by a BOTH edge, which does not age, or the breaths its strongest support has left, with what the Halo repaired), its energy, umbragiac score, banked exchange, Vc, existence mode, chirality, what it crystallized as, Lagrangian tag, proofs and the T it was born at; then its relations, the strongest first, each with its state, its weight and, for a BOTH channel, how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH); a relation's name pins that construct. The card follows the field cycle by cycle until the construct concludes. Esc, × or a click on an empty part of the field lets it go.
-
-### 3.2 How the field is drawn
-
-The live view and the inspector draw the field alike, and the legend keys all of it; its title folds it to a small box in the corner, and the browser remembers it.
-
-- **Layouts.** *strata*, the default: every construct on its own layer's ring, after the ladder of being (Understanding TMC pp.49–50, an interpretation), from the [000] at the centre outwards: [00], [0], [1] and APPARENT, each named on its ring, so that a construct that rises a layer moves out. The landmarks stand fixed: the I (I::Am on [1], I::AmNot on [0]) on the axis toward the Sombunal, SYSTEM opposite, and the Zero Points, which hold no relations, on a frame round the field, as containers and measure rather than members. *relations*: placed by their relations, the Zero Points on the same frame.
-- **The breath and the Sombunal.** In *strata*, the [000] at the centre: a core and, round the field, an envelope that swells and narrows with the contraction. Above the I, the Sombunal's horizon, never reached; each approach of the I to it (once per breath) is a hollow violet circle on its ring beside the I, and while it lives the I's products are born weaker.
-- **The view** fits itself to the field and follows it as it grows (from one state to the next, in the inspector), clear of the controls and the legend: in *relations* the constructs on show, in *strata* the rings, centred on their centre. Panning or zooming lets it go, and the *Fit* button, lit while the view follows, takes it back (F).
-- **Layers** on one warm ramp from shadow (NULL_00) to light (APPARENT).
-- **Shapes.** A construct is a dot in the colour of its layer, a [00] one with an outline so that it shows on the dark ground; an anchor (I::Am, I::AmNot, SYSTEM), a diamond; a crystal the field formed, an open hexagon, so that the active strata stand out, with a dashed ring while it lives its first breath (the UCO spares its support until the field has turned once since it crystallized); a Zero Point, a star; a conflict, ⊗. One ring is drawn where a construct rises to UNIT_1, two where it crystallizes, and a small one in BOTH's colour at each end of a channel that closed at the quantum, unless it is an anchor, which banks nothing.
-- **Names.** The landmarks are always named, the I with the state it holds; from zoom ×3.5 every construct is, by its label or its key; and a pinned construct's neighbourhood is.
-- **Edges** in the colour of their tetralemmic state, told apart with any colour vision: TRUE blue, most of the edges since v13.11; FALSE orchid and dashed; BOTH vermilion and the thickest, a channel that fills from both ends as it nears the quantum it closes at; their opacity follows the edge's weight. NEITHER is grey, solid and the thinnest. An edge into a crystal, BOTH aside, is the crystal's support, which ages on breaths, not on cycles, and which the Halo repairs when the crystal's own exchanges dissolve: solid, a little thicker, its state's colour drawn toward the crystal's.
-- **Direction.** From zoom ×2 each edge shows its direction.
-- **Existence modes** are written with their signs, [Ω] and [Ꮠ].
-- **Quiet anchors** (A) makes the anchors' relations, often most of the edges, faint, so that the rest of the structure shows.
-- The interface's own accent colour marks nothing of the field.
-
-### 3.3 Metabolism
-
-Under the field, breath by breath: the constructs born (among them those that concluded within their cycle and so never reached the screen), those that concluded, the rises and the crystallizations with the crystals that concluded, and the population by layer. Born minus concluded is the change in the population, exactly, every cycle.
-
-The server keeps this history for the whole instance (`GET /api/history`; past 2,048 records the oldest are merged in pairs), so a viewer that opens late, or missed cycles another viewer read, still sees all of it.
-
-### 3.4 Criteria
-
-The live view judges the instance by the self-adjustment criteria, measured as `run_report.py` measures a run (§5). Every 200 cycles the server reads them; the panel gives each value with its threshold, and the verdict once 1000 cycles allow one. When the instance ends, the reading as it stands goes to `criteria.json` in its run folder. Measuring changes nothing in the field; its record grows with the instance, some 100 bytes a cycle.
-
-### 3.5 Without a browser
-
-The server can be left cycling with no browser open: it keeps only the latest 200 snapshots for the next viewer. Each snapshot is delivered once, to whichever client reads it first, so the view is meant for one viewer at a time.
-
-### 3.6 Interface
-
-What the live view uses, also described at the top of `Sirisys_Server.py`:
+What the visualizer uses, also described at the top of `Sirisys_Server.py`:
 
 | Route | Use |
 |---|---|
-| `GET /` | The live view |
-| `GET /api/status` | The instance: cycle, stream, run folder, ledger, model, criteria |
-| `GET /api/snapshot` | The snapshots not yet delivered, as a list |
-| `GET /api/history` | The metabolism, breath by breath |
-| `POST /api/control/<action>` | `play`, `pause`, `step`, `reset` with `{"stream": "live" \| N}` (no stream in a replay), `speed` with `{"cycle_delay_ms": N}` |
-| `WS /ws` | The status first, then each snapshot as it is made; `{"action": ...}` messages are answered with an ack |
+| `GET /` | The visualizer |
+| `GET /api/status` | The instance: cycle, stream, run folder, ledger, model; in a replay, how it stands |
+| `GET /api/life` | The life so far: its header, its summary and the model's words |
+| `GET /api/life/<j>` | Its cycles, a thousand at a time, compressed; the last stretch, as far as it goes |
+| `GET /api/since/<cycle>?run=<run>` | The messages of the cycles after one, where the WebSocket is blocked |
+| `GET /api/proofs/<id>` | The last proofs of a construct in the field |
+| `GET /api/runs`, `GET /api/runs/<run>/<file>` | The saved runs, and the files of one that a view reads: no other file of the machine can be asked for |
+| `POST /api/control/<action>` | `play`, `pause`, `step`, `reset` with `{"stream": "live" \| N}` (not in a replay), `speed` with `{"cycle_delay_ms": N}` |
+| `WS /ws` | The status first, and again when the engine starts or stops. After `{"action": "follow", "run": <run>, "from": <cycle>}`, the message of every cycle after that one, as it is lived; `{"type": "stale"}` if they are no longer kept (the last 1000 are). Any other `{"action": ...}` is a control, answered with an ack |
 
-### 3.7 Replaying a run
+### 3.3 Replaying a run
 
-A run with a model goes at the model's pace. To watch it again, whole and smoothly:
+To watch a run again no replay is needed: the visualizer opens its recording. A replay *lives* it again, from its record, and says whether it is the same life:
 
 ```bash
 python3 Sirisys_Server.py --replay last                          # the latest run
 python3 Sirisys_Server.py --replay sirisys_runs/<run>            # a given one
+python3 Sirisys_Server.py --replay live_ollama.json              # the life of a live_c2.py report (§5)
 ```
 
-and open `http://127.0.0.1:8001`. The server lives the run again from its record: the same percepts (`percepts.jsonl`) and the model's answers as it gave them, in order (`answers.jsonl`), without asking any model. The view shows everything as it went: the field, the labels, the narration, the questions, the event log, the metabolism and the criteria.
+and open `http://127.0.0.1:8001`. The server feeds the field the same percepts and gives it the model's answers as it gave them, in order, without asking any model.
 
-- **Beside the live run.** It listens on port 8001, so it can run in a second terminal while the live server stays on 8000, paused or cycling. It replays what was recorded so far and, if the run has gone on when it reaches the end, goes on with it.
-- **Speed.** The `delay` control sets the pause between cycles, from 0 to 500 ms. A replay never gets more than four cycles ahead of what the view has taken, so every cycle reaches it.
-- **Header.** The brand says *replay*, the cycle is counted against the total (`104 / 400`), the model shows as *recorded* and the folder is the run replayed.
-- **Check.** It writes nothing: its ledger lives in memory and, as each cycle ends, is compared with the run's, proof by proof. At the end the event log says *the same ledger as the run, proof by proof*, or the cycle where it departs. On the machine that recorded it, it should be the same; on another platform (a Mac run replayed on Linux, say) the floating-point arithmetic differs and it departs within the first cycles.
-- **At the end.** It stops. Play, or Reset at any point, replays it from its first cycle; each play has its number (`#2`, `#3`…).
-- **Older runs.** One recorded before `answers.jsonl` replays to the same ledger, but without labels, narration or questions, and the view says so. One recorded before `percepts.jsonl` cannot be replayed.
+- **The check.** As each cycle ends, its ledger is compared with the run's, proof by proof. At the end the visualizer says *replayed: the same ledger*, or the cycle where it departs. On the machine that recorded the run it should be the same; on another platform the floating-point arithmetic differs, and it departs within the first cycles.
+- **What it leaves.** Nothing, but for one case: if the run has no recording, because it is from before STRATA made them, and the ledger is the same to the end, the replay leaves it one. From then on the run is seen whole.
+- **A report of `live_c2.py`** holds the percepts and the answers, but only the head of its ledger, so only the end says whether it is the same. If it is, the life takes its place in `sirisys_runs/`, with its ledger and its recording; if not, nothing is left. It asks for the framework that lived it.
+- **Beside the live run.** It listens on port 8001, so it can run in a second terminal while the server stays on 8000.
+- **Older runs.** One recorded before `answers.jsonl` replays to the same ledger, but without labels, narration or questions. One recorded before `percepts.jsonl` cannot be replayed.
 - **Criteria.** In a replay, the cost criterion measures the replay's own time.
 
 -----
 
-## 4. The inspector
+## 4. The visualizer
 
-`Sirisys_Static_Visualizer.html` opens directly in the browser: no server and no connection, and nothing is sent anywhere. It shows one moment of an instance in depth.
+`Sirisys_Visualizer.html` shows a life of the field: to see it, to be in it, and to measure it. It is one file, without libraries or connections of its own, and it opens in two ways:
 
-**Opening.** *Open state.json…* (or O), or drop the files anywhere on the page. A run folder's `state.json` is the usual file; the framework's own `sirisys_v13_state.json` (§8) opens too.
+- **Served** by `Sirisys_Server.py`, it shows the life in progress, and the runs the server keeps.
+- **As a file**, with a double click and no server, it opens the lives you give it. Nothing is sent anywhere.
 
-**What it shows.** The field is drawn as in §3.2, in *strata* to begin with. The left panel folds section by section, as in the live view, and gives the same Breathing (with the half under way) and Halo of Umbrage, as they stood when the state was saved.
+It needs a browser from 2023 or later (Safari 16.4 or higher), with WebGL for Field and Inside; without it, Life and Measures work the same.
 
-**One file.** Select a construct, on the canvas or with the search box (*find a construct…*, or /; Enter takes the first construct whose key or label contains the text), to examine its proofs, its genesis (its operands, drawn on the canvas) and its relations; a BOTH relation also says how far it has gone toward the quantum it closes at (12, its weight times its cycles in BOTH). For a crystal, *first breath* says whether it is still living it, and *support* how it holds, and each edge into it how many breaths it has left (a BOTH edge does not age) and how many the Halo has repaired, as the framework's existence test reads them. Values the framework derives at run time and does not store (existence mode, Vc, selection energy, dominant state, instability) are computed exactly as the framework computes them.
+### 4.1 The lives
 
-**Several files of one instance** make a timeline: a slider, ◀ ▶ (or ← →) and Play, about one state per second. Stepping forward, a ring marks each construct the previous state did not hold, and *Since the previous file* gives the cycles, born, concluded, crystallized and the population, from the two files' own totals. Files of different runs are shown, with a warning and no counts between them.
+The name at the top left (or O) opens the panel of the lives.
 
-In experiment mode an instance writes one `state.json`, when it ends. For a timeline, copy the state as it grows; for example, with the console demonstration, which resumes the same instance on every run:
+**The life in progress.** The view goes with it, *live*. Pausing, going back or changing view does not stop it: it is the view that pauses, and a button brings it *back to now*. The orders that do touch the life are apart, in this panel: hold or resume it, live one cycle, or begin another, on this machine's percepts or on a synthetic stream; the present one ends there, and stays saved. If the server stops answering, the view says since when, and what has come can still be seen.
 
-```bash
-python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_08.json
-python3 Sirisys_Framework_v13_17.py && cp sirisys_v13_state.json state_16.json
-```
+**The saved ones.** What each opens to depends on what it holds:
 
-**Keys.**
+| What you open | Field and Inside | Life | Measures |
+|---|---|---|---|
+| A run with its recording, from the server's list or its folder; or a life saved from here, in one file | Every cycle | Whole | All |
+| `ledger.jsonl` and `state.json`, without a recording | The last instant | The crystals in lanes, and what the field required | All but the I in BOTH |
+| `ledger.jsonl` alone | — | The same | The same |
+| `state.json` alone | That instant | — | A count |
+| A report of `live_c2.py` | — | — | The criteria, the durable crystals and the words |
+
+Choose the files, choose the folder or drop them anywhere: each file is told by what is in it, not by its name. What a life does not bring is said where it would be, and never drawn as if it were known.
+
+**The chain.** When it reads a ledger, the page makes the whole chain of proofs again, and says that it is whole or which proof fails. A run seen from its recording offers the same check in Measures, *Check its ledger*, which also brings each construct's proofs to its card.
+
+### 4.2 The four views
+
+| View | What it is for |
+|---|---|
+| **Field** | To see it whole, inside its limit |
+| **Inside** | To go in the place of the I: the gaze follows its turn around the center, and its negative is always on the other side |
+| **Life** | To see every crystal along the cycles, by the breaths it has left, over the tension of what has not crystallized. With another life chosen, both on the same axis |
+| **Measures** | To judge a life, compare it and know where to look (§4.5) |
+
+Under the scene, the timeline: in magenta, what the field requires to crystallize, cycle by cycle; below it, a mark for each crystal. A life begins with its genesis, step by step, from the [000] to the [1].
+
+### 4.3 How the field is drawn
+
+The framework has no space, only tensions. Where a construct is drawn is the view's reading of them (a design decision, worked out in `sirisys_view.py`): **the stronger a concordance, the closer its two constructs**, after «Distance is a function of concordancy strength between Apparents» (Understanding TMC p.44, an interpretation). The same life is always drawn in the same places.
+
+- **The medium** is an elastic body, a net that shows only where something tenses it (TMC pp.44, 51 and 55). The whole draws in and out with the breath.
+- **The center** is the Sombunal's, and nothing is drawn there; nothing crosses it either: what would, goes around. The I and its negative circle it, one turn a breath, always on opposite sides (TMC pp.4, 14 and 27). Once a breath a light leaves the I toward it and goes out before arriving.
+- **The force**, in blue, is a torus around the I's loop, which goes out and in at once (TMC p.98).
+- **The limit** is [1], the circle with sixteen marks (TMC pp.8 and 78–81): a light goes round it once a breath, and each crystal leaves an amber mark at the phase it formed in.
+- **A construct** in [0] is a light in smoke; in [1], the same light open; a crystal, a cut amber (TMC p.70). It has more faces the more it has been an operand, spins by its handedness, and dims with the breaths it has left; one that a BOTH holds does not age, and glows white. One that concludes turns into its own negative and opens a gap in the medium that closes.
+- **A conflict** is two fronts that push each other and do not join.
+- **A concordance** has the colour and the sign of its state: TRUE + cyan, FALSE − maroon, BOTH ± white, NEITHER ○ grey. A BOTH fills from its two ends toward the center as it nears the quantum it closes at; then half goes to each end.
+- **The Zero Points** are not drawn: they are containers and measure, not constructs of the field.
+
+The legend (**?**) names each thing and, pressed, leaves it alone in the scene.
+
+### 4.4 Handling
+
+Drag to turn, use the wheel or pinch to zoom, press a construct to choose it. Its card says what it is, the state it holds, the tension it has against what its layer asks or, for a crystal, the breaths it has left, how often it has been an operand and what it has given; its concordances, the strongest first; its parents; and buttons to see it born, crystallize or conclude. The line under the scene tells the latest crystal or conclusion, and its arrows go from event to event.
 
 | Key | Action |
 |---|---|
-| O | Open files |
-| ← → | Previous / next state of the timeline |
-| F | Fit the view, and follow the field again |
-| V | Change the layout: strata ↔ relations |
-| P | Ring the constructs whose saved proofs carry the relation chosen in its list (a dashed ring; the selection's is solid) |
-| A | Quiet anchors |
-| / | Find a construct |
-| Esc | Clear the selection (and close the list of keys) |
-| [ ] | Hide or show the left and the right panel |
-| ? | The list of keys |
+| Space | Pause the view, or let it go on |
+| ← → | A cycle back or forward; with Shift, a breath |
+| W A S D | Turn |
+| + − | Zoom; 0, back to the framing |
+| 1 2 3 4 | Field, Inside, Life, Measures |
+| Q E | The event before, the next |
+| N | The next crystal (Shift+N, the one before) |
+| / | Find a crystal by its name or key |
+| O | The lives |
+| F | Full screen |
+| Esc | Let go: the panel, the chosen construct, what the legend isolates, full screen |
+| ? | The legend and the keys; at its foot, *Measure the frame rate* |
+
+With a model, what the I asks as it approaches the Sombunal appears under the field for some cycles, and constructs go by the names it gave; the field's key stays on the card.
+
+### 4.5 Measures
+
+A figure alone says nothing. Each is read against **24 control lives** without a model, of the same profile and version, cut where the life in view ends; the band is the usual range, where nine of every ten of them are. They are written in the page by `reference_lives.py`, which is run again for a version that changes the dynamics (some half an hour).
+
+| Question | What answers it |
+|---|---|
+| Is it an ordinary life? | Nine measures against the control lives: durable crystals, their half-life, the tolerance, the population, conflicts, generations, the I in BOTH, the phase in which crystals form, the cycles of low tolerance |
+| Does it last? | From 2000 cycles, the durable crystals of every 1000; from 10,000, the last three thousands against the three before |
+| Does it hold? | The self-adjustment criteria (§3.1), with their limits. Under 1000 cycles, a count and no verdict |
+| How long do its crystals live? | Their survival (Kaplan–Meier: one still held counts only as far as it has been seen), and where the Halo of Umbrage has taken what dissolved |
+| When do they form? | By eighth of the breath, against how long the field stays in each |
+| What is there in this cycle? | A count of the cycle in view |
+| Where to look first | Up to eleven moments, each a press away: the first crystal, the longest drought, the first conflict… |
+| Its crystals | The whole list, with a search |
+| What did the model say? | Its questions and its narration, whole |
+| Where does it come from? | Version, machine, percepts, proofs and head, and the check of the chain |
+
+The tables can be copied to a spreadsheet, and a life with its recording saved in one file, which opens in the same page on any machine. Two lives alone do not prove a difference, and the page says so when it compares them.
+
+### 4.6 The recording
+
+`sirisys_view.py` reads the field after each cycle, seals no proof and changes nothing: a life served and recorded seals the same ledger as the bare cycle. `view.json` holds the header, a summary of the whole life (every crystal; and for every cycle the tolerance, the breath, the population and what the I holds) and the model's words; each `view.NNNNNN.jsonl.gz`, 1000 cycles: the constructs in them, then a row per cycle. A crash loses at most the last thousand of the recording, and nothing of the ledger. The format is described at the top of the module.
+
+The recording is derived: the ledger is the life's record, and the recording can be made again, on the machine that lived it, with a replay (§3.3).
 
 -----
 
@@ -298,9 +311,9 @@ Since v13.5 neither channel reaches the dynamics, so the four arms must seal the
 
 Without a model only the control runs, with a warning; when `--backend ollama` or `anthropic` is asked for and the model is not available, nothing runs (exit code 3). A model arm that withholds the questions as well, so that no call reaches the model, is the control bit for bit; `tests/test_tools.py` checks it.
 
-**The criteria.** Each run is judged by the self-adjustment criteria (`sirisys_measures.LifeCriteria`, the same code as `measure_phase3.py`, `live_c2.py` and the live view):
+**The criteria.** Each run is judged by the self-adjustment criteria (`sirisys_measures.LifeCriteria`, the same code as `measure_phase3.py`, `live_c2.py` and the server):
 
-- durable crystals (a life of at least one breath) in every 1000-cycle window;
+- durable crystals (a life of at least one breath) in every whole window of 1000 cycles;
 - flicker, crystals that conclude within one breath, ≤ 5 %;
 - no growth trend: constructs trend ≤ 1.2;
 - flat cost of the cycle itself, model time excluded: late ≤ 1.5 × early + 0.5 ms;
@@ -318,7 +331,7 @@ In a life of $N$ cycles, with a breath of $B = 24$ cycles (`BREATH_PERIOD`, the 
 \end{aligned}
 ```
 
-$D_w$ is the number of crystals born in 1000-cycle window $w$ that live at least $B$ cycles; $F$, those that conclude within $B$ cycles, and $A$, every crystallization of the life (the Zero Points, born crystallized, included); $C$, the population of each cycle (with fewer than 2000 cycles, the second half against the first); $t$, the time of one cycle without the model's; $E^{(3)}$, the energy of the three most energetic constructs, sampled every 100 cycles. Below 1000 cycles there is no verdict.
+$D_w$ is the number of crystals born in 1000-cycle window $w$ that live at least $B$ cycles; $F$, those that conclude within $B$ cycles, and $A$, every crystallization of the life (not the Zero Points, crystals before its first cycle); $C$, the population of each cycle (with fewer than 2000 cycles, the second half against the first); $t$, the time of one cycle without the model's; $E^{(3)}$, the energy of the three most energetic constructs, sampled every 100 cycles. Below 1000 cycles there is no verdict.
 
 **Determinism.** The framework has no randomness, but a model runtime may have some even though every request carries a seed derived from the history. Since v13.5 that changes only the labels, not the ledger. `--determinism` runs the model arm on stream 0 twice and says whether both runs sealed the same ledger and, if not, the cycle at which they parted; it also gives an example of different answers, if there were any. It needs the synthetic percepts and leaves `sirisys_report.json` alone. Every report also prints the ledger head of each run.
 
@@ -355,7 +368,7 @@ With the standard profile and 5,000 cycles or fewer, the energy criterion fails 
 
 `live_c2.py` records the criteria and their verdict, the topology, what the field perceived (counts per 1000 cycles and the whole sequence, one entry per cycle) and the Sombunal questions the model worded; with a model, also every label it gave (`labels`) and those of the constructs that crystallized (`crystal_labels`). With a model it probes and watches it as `run_report.py` does; when the model fails, it stops with exit code 3, the JSON still written and marked `aborted`. It also records the framework file and its sha256[:16], the machine it ran on (as `run_report.py` does) and when. Real percepts read the machine through `psutil`; without it the machine cannot be perceived, so `live_c2.py` does not start (exit code 2), nor with arguments it does not understand or a replay file that is missing or holds no cycle. The other tools stop the same way, with their usage, on arguments they do not understand. Leave the machine idle during a run whose results you intend to compare.
 
-**Replay.** `--replay FILE` feeds the field, cycle by cycle, the percepts another life recorded, at full precision, instead of reading the machine; it needs no `psutil`. FILE is a `live_c2.py` report, or the `percepts.jsonl` of a run folder of the experiment mode (the ledger head to compare with comes from the `state.json` beside it). Without a model, a replayed life seals the same ledger as the life it replays (`ledger_head`, which every run records), and says so when it replays the whole of it. With it, a life with the model gets a paired control: the same real percepts, without the model.
+**Replay.** `--replay FILE` feeds the field, cycle by cycle, the percepts another life recorded, at full precision, instead of reading the machine; it needs no `psutil`. FILE is a `live_c2.py` report, or the `percepts.jsonl` of a run folder of the experiment mode (the ledger head to compare with comes from the `state.json` beside it). Without a model, a replayed life seals the same ledger as the life it replays (`ledger_head`, which every run records), and says so when it replays the whole of it. With it, a life with the model gets a paired control: the same real percepts, without the model. To *see* the life of a report, give it to the server's replay (§3.3).
 
 ```bash
 python3 live_c2.py 100000 none standard --replay sirisys_runs/<run>/percepts.jsonl > replay.json
@@ -383,7 +396,7 @@ The measurement only reads the field: the ledger head is identical with and with
 They live in `tests/`. No API key, no Ollama and no network: where a model is needed, a local stand-in answers. Run them after any change, all at once:
 
 ```bash
-python3 tests/run_all.py                # one line for each suite, then TOTAL: 173/173 passed
+python3 tests/run_all.py                # one line for each suite, then TOTAL: 175/175 passed
 python3 tests/run_all.py core ontology  # only the suites named; --verbose shows each suite's own output
 python3 tests/test_core.py              # one suite alone, ending with its SUMMARY line
 ```
@@ -396,7 +409,7 @@ Every check should pass. A suite that fails shows its failing checks, and `run_a
 | `test_ontology.py` | What the field must be, cycle by cycle (below) |
 | `test_observer.py` | Measuring never changes what is measured, with and without a model; the genealogical depth |
 | `test_storage.py` | The segmented ledger: tampering across segments, power cuts during a rotation and just after one, disk use |
-| `test_tools.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` (each of its integrity checks against a mutant), `live_c2.py`, `soak.py` and `measure_phase3.py`, and the names, constants and functions the views share with the framework and with each other |
+| `test_tools.py` | Everything around the field: the experiment engine, the model backends, the profiles, the web layer, the model watch, the replay of a run, `run_report.py` (each of its integrity checks against a mutant), `live_c2.py`, `soak.py` and `measure_phase3.py`, what the visualizer is given of a life (the places, the strengths, the operations, the recording), the names and constants it shares with the framework, its control lives and, where Node.js is installed, its ledger reader (without it, one check fewer) |
 
 `test_ontology.py` checks, each with its source in TMC where it has one, that:
 
