@@ -408,11 +408,12 @@ check(
 with quiet():
     S.set_ledger(S.ProofLedger(None))
     ss, folder = S.new_session(S.LLMIntermediary(backend="none")), scratch()
-    long = LifeView(S, ss, {"name": "long"}, folder)
+    long, criteria = LifeView(S, ss, {"name": "long"}, folder), LifeCriteria(S)
     for c in range(CYCLES + 40):
         events = S.synthetic_percepts(c, 0, False)
         S.run_cycle(ss, c, percepts=events, narrate=False, include_hour=False)
         long.after_cycle(c, events)
+        criteria.after_cycle(ss, c, 0.001)
         if c == CYCLES + 9:  # a crash now would lose the open stretch alone
             shutil.copy(folder / "view.json", folder / "then.json")
     long.close()
@@ -437,6 +438,21 @@ check(
     and all(p < 0 or p in two[0] for i in two[1][-1][1][::4] for p in (two[0][i]["x"], two[0][i]["y"]))
     and not list(folder.glob("*.tmp")),
     f"{len(one_[0])} constructs in the first stretch, {len(two[0])} in the second",
+)
+lasting = [c for _, _, c, d, *_ in grown[1]["cr"] if (d if d >= 0 else CYCLES + 39) - c >= S.BREATH_PERIOD]
+in_the_first = sum(1 for c in lasting if c < CYCLES)
+judged = criteria.result()
+check(
+    "the criteria count the crystals the life formed, not the Zero Points it was given; and a thousand still "
+    "under way does not fail them",
+    judged["durable_per_1000"] == [in_the_first, len(lasting) - in_the_first]
+    and criteria.apparents_total == len(grown[1]["cr"])
+    and criteria.given > 0
+    and criteria.checks({**judged, "durable_per_1000": [in_the_first, 0]})["durable"] is True
+    and criteria.checks({**judged, "cycles": 2 * CYCLES, "durable_per_1000": [in_the_first, 0]})["durable"]
+    is False
+    and criteria_rows(judged)[0][:2] == ["durable", in_the_first],
+    f"{in_the_first} durable crystals in 1000 cycles; {criteria.given} Zero Points given",
 )
 check(
     f"a view can take up the life anywhere in its last {KEPT} cycles; further back, it must read it again",
@@ -1200,6 +1216,55 @@ check(
     and paired.get("same_ledger_as_replayed") is True
     and "same ledger as the replayed run: YES" in p.stderr,
     f"{with_model.get('llm_calls')} model calls; same ledger: {paired.get('same_ledger_as_replayed')}",
+)
+
+# The same report in the server's replay: a life that seals its head becomes a run, whole; another, nothing
+(tools / "report.json.gz").write_bytes(gzip.compress((tools / "with_model.json").read_bytes()))
+altered_report = {**with_model, "percept_sequence": list(with_model["percept_sequence"])}
+altered_report["percept_sequence"][20] = "PERCEIVES cpu::altered 0.5 TRUE"
+(tools / "altered.json").write_text(json.dumps(altered_report), encoding="utf-8")
+(tools / "older.json").write_text(
+    json.dumps({**with_model, "framework_sha256_16": "0" * 16}), encoding="utf-8"
+)
+runs = scratch()
+
+
+def replayed_report(name: str) -> server.ReplayEngine:
+    """Live the life of a report again, to its end."""
+    with quiet():
+        engine = server.ReportReplay(tools / name, 0, runs)
+        engine.running = True
+        wait_for(lambda: engine.ended and not engine.running, 60)
+        engine.shutdown()
+    return engine
+
+
+server.log.disabled = True
+whole, other = replayed_report("report.json.gz"), replayed_report("altered.json")
+server.log.disabled = False
+left = saved_lives(runs)
+said = json.loads((runs / left[0]["run"] / "view.json").read_text(encoding="utf-8"))[2] if left else {}
+refusals = [
+    server.replay_refused(tools / name) or "" for name in ("older.json", "live_c2.py", "report.json.gz")
+]
+check(
+    "the server replays a live_c2 report: if it seals the report's head, its life is left as a run, with its "
+    "ledger, its recording and the model's words; if not, nothing is; a report of another framework, or a "
+    "file that is none, is refused, saying why",
+    whole.status()["replay"]["same_ledger"] is True
+    and other.status()["replay"]["same_ledger"] is False
+    and len(left) == 1
+    and left[0]["header"]["cycles"] == with_model["cycles"]
+    and left[0]["header"]["machine"] == with_model["machine"]["processor"]
+    and left[0]["header"]["head"] == with_model["ledger_head"][:16]
+    and S.verify_ledger(runs / left[0]["run"] / "ledger.jsonl")["ok"]
+    and said["l"].items() >= {key: label for _, key, label in with_model["crystal_labels"]}.items()
+    and [q for _, q in said["q"]] == [e[4] for e in with_model["labels"] if e[1] == "question"]
+    and server.find_run(str(tools / "report.json.gz"), runs) == tools / "report.json.gz"
+    and "SIRISYS_FRAMEWORK=" in refusals[0]
+    and "not a report" in refusals[1]
+    and not refusals[2],
+    f"{left[0]['run'] if left else 'nothing left'}; {len(said.get('l', {}))} crystals named",
 )
 
 with quiet():  # a life read from this machine, in the experiment mode

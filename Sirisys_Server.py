@@ -75,6 +75,13 @@ REPLAY
   before the recordings has none: if its replay ends with the same ledger, the
   replay leaves it one (view.*), and writes nothing else. It listens on port
   8001, so it can run beside a live server on 8000.
+  A report of live_c2.py keeps what its life perceived and what the model
+  answered, so it can be replayed too:
+      python3 Sirisys_Server.py --replay report.json      (or .json.gz)
+  Its own ledger is known by its head alone: only the end says whether it is
+  the same. If it is, the life takes its place in sirisys_runs/, as a run with
+  its ledger and its recording; if not, nothing is left. It asks for the
+  framework that lived it.
   A run recorded before answers.jsonl replays without its model's labels and
   words (whole, if its saved state shows it had no model); one recorded before
   percepts.jsonl cannot be replayed. In a replay the cost criterion measures
@@ -96,16 +103,21 @@ REQUIREMENTS
 import argparse
 import asyncio
 import contextlib
+import gzip
 import hashlib
 import json
 import logging
 import re
+import shutil
 import sys
+import tempfile
 import threading
 import time
 from collections import deque
 from collections.abc import AsyncGenerator
 from importlib.util import find_spec
+from itertools import groupby
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NoReturn, cast
 
@@ -189,6 +201,11 @@ def _stream_arg(value: str) -> int | None:
         raise argparse.ArgumentTypeError(msg) from None
 
 
+def _framework_sha() -> str:
+    """Return the sha256[:16] of the framework that runs."""
+    return hashlib.sha256(FRAMEWORK.path.read_bytes()).hexdigest()[:16]
+
+
 class ExperimentEngine:
     """Runs cycles in a worker thread, and reads each one for the view.
 
@@ -262,7 +279,7 @@ class ExperimentEngine:
         return {
             "name": self.run_name,
             "framework": FRAMEWORK.version,
-            "sha": hashlib.sha256(FRAMEWORK.path.read_bytes()).hexdigest()[:16],
+            "sha": _framework_sha(),
             "percepts": "live" if self.stream is None else "synthetic",
             "stream": self.stream,
             "profile": self.profile,
@@ -628,6 +645,9 @@ class RecordedModel(S.LLMIntermediary):
         return str(answer)
 
 
+GZIP = b"\x1f\x8b"  # how a compressed file begins
+
+
 class RunLedger:
     """A run's own ledger, read as its replay goes: the chain hash of proof n, n never going back."""
 
@@ -650,8 +670,34 @@ class RunLedger:
         return self._last if self.read == n + 1 else None
 
 
+def read_report(path: Path) -> "Record":
+    """Read a report of live_c2.py, compressed or not."""
+    data = path.read_bytes()
+    report: Record = json.loads(gzip.decompress(data) if data[:2] == GZIP else data)
+    return report
+
+
+def _report_refused(path: Path) -> str | None:
+    """Return why a file cannot be replayed as a report of live_c2.py, or None."""
+    try:
+        report = read_report(path)
+        lived_by, recorded = report["framework_sha256_16"], report["percept_sequence"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return f"{path.name} is not a report of live_c2.py, nor a file of a run folder"
+    if not recorded:
+        return f"{path.name} holds no recorded cycle"
+    if lived_by != _framework_sha():
+        return (
+            f"{path.name} was lived by {report['framework']} ({lived_by}): with {FRAMEWORK.file} it would be "
+            f"another life. With that file beside this server: SIRISYS_FRAMEWORK={report['framework']}"
+        )
+    return None
+
+
 def replay_refused(source: Path) -> str | None:
-    """Return why a folder cannot be replayed, or None."""
+    """Return why a run folder, or a report of live_c2.py, cannot be replayed; or None."""
+    if source.is_file():
+        return _report_refused(source)
     if not (source / "ledger.jsonl").exists():
         return f"{source} is not a run folder: it has no ledger.jsonl"
     percepts = source / "percepts.jsonl"
@@ -669,10 +715,11 @@ def find_run(spec: str, runs_dir: Path) -> Path:
     """Find the run folder --replay names.
 
     A path, a folder of runs_dir, or 'last' (the latest run there that has
-    recorded a cycle). A file inside a run folder names its folder.
+    recorded a cycle). A file inside a run folder names its folder; any other
+    is taken as a report of live_c2.py.
 
     Returns:
-        The folder (not checked: replay_refused says whether it can be replayed).
+        The folder, or the report (not checked: replay_refused says whether it can be replayed).
 
     Raises:
         SystemExit: 'last', and no run has recorded a cycle yet.
@@ -688,7 +735,7 @@ def find_run(spec: str, runs_dir: Path) -> Path:
     path = Path(spec).expanduser()
     if not path.exists() and (runs_dir / spec).exists():
         path = runs_dir / spec
-    return path.parent if path.is_file() else path
+    return path.parent if path.is_file() and (path.parent / "ledger.jsonl").exists() else path
 
 
 class ReplayEngine(ExperimentEngine):
@@ -735,10 +782,14 @@ class ReplayEngine(ExperimentEngine):
     def _new_instance(self) -> None:
         """Open the replay, from the run's first cycle, with a ledger in memory."""
         self.run_dir = self.source
-        self.ledger = S.set_ledger(S.ProofLedger(None))
+        self.ledger = S.set_ledger(self._open_ledger())
         self.model = RecordedModel(self.header, self.answered)
         self._begin(self.model)
         log.info("Replay of %s: %d cycles recorded, %s", self.source.name, len(self.recorded), self.words)
+
+    def _open_ledger(self) -> "S.ProofLedger":
+        """Return where the replay seals its proofs: in memory."""
+        return S.ProofLedger(None)
 
     def _about(self) -> "Record":
         """Say which life this is: the run's; on which machine it was lived is not known here."""
@@ -765,11 +816,15 @@ class ReplayEngine(ExperimentEngine):
         """Compare the ledger, as this cycle leaves it, with the run's at the same proof."""
         self.model.end()
         if self.differs_at is None:
-            theirs = self.theirs.chain_hash(self.ledger.count - 1)
+            theirs = self._sealed_then()
             if theirs == self.ledger.head:
                 self.compared = self.cycle
             elif theirs is not None:
                 self.differs_at = self.cycle
+
+    def _sealed_then(self) -> str | None:
+        """Return the head of the run's ledger as this cycle left it; None if it is not known."""
+        return self.theirs.chain_hash(self.ledger.count - 1)
 
     def _cycle_ended(self) -> None:
         """At the end of the record, stop, and leave the run its recording if it has none."""
@@ -781,10 +836,13 @@ class ReplayEngine(ExperimentEngine):
             self.view.criteria = self._criteria_of_the_run()
             self.view.close()
             if self.same_ledger and not (self.source / HEADING).exists():
-                self.view.write_to(self.source)
+                self._leave_recording()
                 self.recording = True
-        if self.recording:
-            log.info("What the view shows of it is now in %s", self.source / HEADING)
+
+    def _leave_recording(self) -> None:
+        """Write what the view shows of the run in its folder."""
+        self.view.write_to(self.source)
+        log.info("What the view shows of it is now in %s", self.source / HEADING)
 
     def _criteria_of_the_run(self) -> list[list[object]]:
         """Return the run's own criteria, if it saved them: their cost is that of its machine then."""
@@ -849,6 +907,64 @@ class ReplayEngine(ExperimentEngine):
         self.running = self.alive = False
         with self._cycle_lock:
             log.info("Replay of %s stopped at cycle %d", self.source.name, self.cycle)
+
+
+class ReportReplay(ReplayEngine):
+    """The life of a live_c2.py report lived again (REPLAY).
+
+    It is lived in a folder of its own, out of sight; if it seals the report's
+    ledger head, the folder takes its place among the runs.
+    """
+
+    def __init__(self, path: Path, delay_ms: int, runs_dir: Path) -> None:
+        """Lay out what the report recorded as a run folder's files, and open its replay, paused."""
+        report = read_report(path)
+        self.head: str = report["ledger_head"]
+        lived_on: Record = report.get("machine") or {}
+        self.machine: str | None = lived_on.get("processor")
+        when, profile = re.sub(r"\D", "", report["timestamp"]), report["profile"]
+        name = f"{when[:8]}-{when[8:14]}_live" + ("" if profile == "standard" else f"_{profile}")
+        self._apart = tempfile.TemporaryDirectory()
+        self.place, folder = runs_dir / name, Path(self._apart.name) / name
+        folder.mkdir()
+        model = {k: report[k] for k in ("backend", "model")}
+        labels, answered = report["labels"], report["model_active"]
+        lines: list[Record] = [{**model, "available": answered, "profile": profile}]
+        for cycle, of_cycle in groupby(labels, key=itemgetter(0)):
+            lines.append({"cycle": cycle, "answers": [answer for *_, answer in of_cycle]})
+        percepts = [{"cycle": n, "percepts": line} for n, line in enumerate(report["percept_sequence"])]
+        records = {PerceptRecord.FILE: percepts, "criteria.json": [{"result": report["criteria"]}]}
+        if (
+            not answered or len(labels) == report["llm_calls"]
+        ):  # else some call left no label: which, is not known
+            records[AnswerRecord.FILE] = lines
+        for file, entries in records.items():
+            text = "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries)
+            (folder / file).write_text(text, encoding="utf-8")
+        super().__init__(folder, delay_ms)
+        self.runs_dir = runs_dir
+
+    def _open_ledger(self) -> "S.ProofLedger":
+        """Return where the replay seals its proofs: the ledger the report's life did not keep."""
+        return S.ProofLedger(self.source / "ledger.jsonl")
+
+    def _about(self) -> "Record":
+        """Say which life this is, and the machine the report names."""
+        return {**super()._about(), "machine": self.machine}
+
+    def _sealed_then(self) -> str | None:
+        """Return the report's ledger head at its last cycle: of the others, it says nothing."""
+        return self.head if self.cycle == len(self.recorded) - 1 else None
+
+    def _leave_recording(self) -> None:
+        """Give the life its place among the runs, whole."""
+        self.view.write_to(self.source)
+        self.ledger.close()
+        if self.place.exists():
+            log.info("%s is already there: nothing was written", self.place)
+            return
+        shutil.copytree(self.source, self.place)
+        log.info("The life of the report is now a run: %s", self.place)
 
 
 def _options(body: object) -> dict[str, object]:
@@ -1108,7 +1224,8 @@ def make_engine(args: argparse.Namespace) -> ExperimentEngine:
         refused = replay_refused(source)
         if refused:
             _exit(refused)
-        return ReplayEngine(source, args.delay_ms or 0)
+        delay = args.delay_ms or 0
+        return ReportReplay(source, delay, runs) if source.is_file() else ReplayEngine(source, delay)
     refused = live_refused(args.stream)
     if refused:
         _exit(f"{refused} (--stream N)")

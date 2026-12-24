@@ -4963,7 +4963,7 @@ function originOf(s) {
     lived = `v${s.framework}, ${s.percepts === 'live' ? 'perceiving a real machine' : s.stream == null ? 'on a synthetic stream' : `on synthetic stream ${s.stream}`}, ${s.model ? `with ${escapeHtml(s.model)}` : 'without a model'}${s.profile === 'minimal' ? ', minimal profile' : ''}`;
   if (s.src === 'report')
     li.push(
-      `A report of live_c2.py: ${thousands(s.len)} cycles on ${escapeHtml(s.machine || 'a machine')}, with v${s.framework}${s.model ? ` and ${escapeHtml(s.model)}` : ', without a model'}. It keeps what was measured and what the model said, not the scene.`,
+      `A report of live_c2.py: ${thousands(s.len)} cycles on ${escapeHtml(s.machine || 'a machine')}, with v${s.framework}${s.model ? ` and ${escapeHtml(s.model)}` : ', without a model'}. It keeps what was measured and what the model said, not the scene: on the machine that lived it, <code>python3 Sirisys_Server.py --replay</code> with this file brings the whole life back.`,
       `Its ledger sealed the head ${s.head.slice(0, 16)}.`,
     );
   else if (s.src === 'folder') {

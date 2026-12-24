@@ -153,7 +153,8 @@ class LifeCriteria:
         self.born: dict[str, int] = {}  # crystals not yet a breath old: the cycle each formed
         self.durable: list[int] = []  # the cycle each durable crystal formed
         self.flicker, self.seen = 0, 0
-        self.apparents_total = 0
+        self.given = 0  # the Zero Points that are Apparents before the first cycle: no crystal of the life
+        self.apparents_total = 0  # the life's own
         self.late_born, self.late_flicker = 0, 0  # crystals born after the genesis (exploratory)
         self.instant: list[Result] = []  # the uncertainty of each instant (exploratory)
 
@@ -165,6 +166,9 @@ class LifeCriteria:
         self.cs.append(len(f.constructs))
         self.tol.append(f.tolerance)
         for n in f.apparents_since(self.seen):
+            if n in framework.ZERO_POINTS:
+                self.given += 1
+                continue
             self.born[n] = cycle
             self.late_born += cycle >= self.GENESIS_CYCLES
         self.seen = f.apparents_total
@@ -188,7 +192,7 @@ class LifeCriteria:
             energy = ss.concordancy._energy_map(f)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
             top = sorted(energy.values(), reverse=True)
             self.e3.append(sum(top[:3]))
-        self.apparents_total = f.apparents_total
+        self.apparents_total = f.apparents_total - self.given
 
     def result(self) -> Result:
         """Measure the life so far.
@@ -260,7 +264,8 @@ class LifeCriteria:
     RULE: ClassVar[dict[str, tuple[str, Rule]]] = {
         "durable": (
             "at least 1 crystal living a breath in every 1000 cycles",
-            lambda r: min(r["durable_per_1000"]) >= 1,
+            # a thousand still under way is not one of them
+            lambda r: min(r["durable_per_1000"][: max(1, r["cycles"] // WINDOW)]) >= 1,
         ),
         "flicker": ("at most 5 % of crystals gone within a breath", lambda r: r["flicker_share"] <= 0.05),  # noqa: PLR2004
         "population": (
