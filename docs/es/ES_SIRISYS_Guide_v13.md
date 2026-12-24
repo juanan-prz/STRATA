@@ -185,7 +185,7 @@ Necesita un navegador de 2023 o posterior (Safari 16.4 o superior), con WebGL pa
 
 El nombre de arriba a la izquierda (o la tecla O) abre el panel de las vidas, *Lives*.
 
-**La vida en curso.** La vista va con ella, *live*. Pausar, volver atrás o cambiar de vista no la detiene: es la vista la que se pausa, y un botón la devuelve al presente (*back to now*). Las órdenes que sí tocan la vida están aparte, en este panel: detenerla o reanudarla, vivir un ciclo, o empezar otra, con los perceptos de esta máquina o con un flujo sintético; la de ahora termina ahí, y queda guardada. Si el servidor deja de responder, la vista dice desde cuándo, y lo que ha llegado se puede seguir viendo.
+**La vida en curso.** La vista va con ella, *live*. Pausar, volver atrás o cambiar de vista no la detiene: es la vista la que se pausa, y un botón junto al nombre de la vida la devuelve al presente (*back to now*). Las órdenes que sí tocan la vida están aparte, en este panel: detenerla o reanudarla, vivir un ciclo, o empezar otra, con los perceptos de esta máquina o con un flujo sintético; la de ahora termina ahí, y queda guardada. Si el servidor deja de responder, la vista dice desde cuándo, y lo que ha llegado se puede seguir viendo.
 
 **Las guardadas.** Lo que enseña cada una depende de lo que guarda:
 
@@ -203,6 +203,8 @@ Elige los archivos, elige la carpeta o suéltalos en cualquier parte: cada archi
 
 ### 4.2 Las cuatro vistas
 
+La página tiene tres sitios, uno por pregunta. Arriba, **qué** se ve: la vida, su momento si está en curso, y la vista. En la escena, **cómo** se mira: la leyenda a la izquierda; el zoom y el encuadre, a la derecha. Abajo, **cuándo**: de suceso en suceso, de ciclo en ciclo, la velocidad y la línea de tiempo.
+
 | Vista | Para qué |
 |---|---|
 | **Field**, el campo | Verlo entero, dentro de su límite |
@@ -216,7 +218,7 @@ Bajo la escena, la línea de tiempo: en magenta, lo que el campo exige para cris
 
 El framework no tiene espacio, solo tensiones. Dónde se dibuja un constructo es la lectura que hace de ellas la vista (una decisión de diseño, que se calcula en `sirisys_view.py`): **cuanto más fuerte es una concordancia, más cerca están sus dos constructos**, según «Distance is a function of concordancy strength between Apparents» (Understanding TMC p.44, una interpretación). La misma vida se dibuja siempre en los mismos sitios.
 
-- **El medio** es un cuerpo elástico, una red que solo se ve donde algo la tensa (TMC pp.44, 51 y 55). Todo se contrae y se expande con la respiración.
+- **El medio** es un cuerpo elástico, una red que solo se ve donde algo la tensa (TMC pp.44, 51 y 55). No tiene ejes, solo dentro y fuera: nervios que salen del centro y anillos que los cruzan, como en la lámina de la Umbragiac Radialization (TMC p.51). Sus pieles no son las capas del campo. Todo se contrae y se expande con la respiración.
 - **El centro** es del Sombunal, y ahí no se dibuja nada; tampoco lo cruza nada: lo que lo haría, lo rodea. El I y su negativo dan vueltas a su alrededor, una por respiración, siempre en lados opuestos (TMC pp.4, 14 y 27). Una vez por respiración, una luz sale del I hacia él y se apaga antes de llegar.
 - **La fuerza**, en azul, es un toro alrededor del bucle del I, que sale y entra a la vez (TMC p.98).
 - **El límite** es [1], el círculo con dieciséis marcas (TMC pp.8 y 78–81): una luz le da una vuelta por respiración, y cada cristal deja una marca ámbar en la fase en que se formó.
@@ -225,11 +227,11 @@ El framework no tiene espacio, solo tensiones. Dónde se dibuja un constructo es
 - **Una concordancia** tiene el color y el signo de su estado: TRUE + cian, FALSE − granate, BOTH ± blanco, NEITHER ○ gris. Un BOTH se llena desde sus dos extremos hacia el centro según se acerca al cuanto en que se cierra; entonces va la mitad a cada extremo.
 - **Los Zero Points** no se dibujan: son contenedores y medida, no constructos del campo.
 
-La leyenda (**?**) nombra cada cosa y, al pulsarla, la deja sola en la escena.
+La leyenda (**Legend**, L) nombra cada cosa y cuenta cuántas hay en el ciclo que se mira; al pulsar una, se queda sola en la escena.
 
 ### 4.4 Manejo
 
-Arrastra para girar, usa la rueda o el pellizco para acercar, pulsa un constructo para elegirlo. Su ficha dice qué es, el estado que sostiene, la tensión que lleva frente a lo que le pide su capa o, en un cristal, las respiraciones que le quedan, cuántas veces ha sido operando y qué ha dado; sus concordancias, de la más fuerte a la más débil; sus padres; y botones para verlo nacer, cristalizar o concluir. La línea bajo la escena cuenta el último cristal o la última conclusión, y sus flechas van de suceso en suceso.
+Arrastra para girar, usa la rueda o el pellizco para acercar, pulsa un constructo para elegirlo. Su ficha dice qué es, el estado que sostiene, la tensión que lleva frente a lo que le pide su capa o, en un cristal, las respiraciones que le quedan, cuántas veces ha sido operando y qué ha dado; sus concordancias, de la más fuerte a la más débil; sus padres; y botones para verlo nacer, cristalizar o concluir. La línea bajo la escena cuenta el último cristal o la última conclusión, y las flechas exteriores de los mandos van de suceso en suceso.
 
 | Tecla | Acción |
 |---|---|
@@ -243,8 +245,9 @@ Arrastra para girar, usa la rueda o el pellizco para acercar, pulsa un construct
 | / | Buscar un cristal por su nombre o su clave |
 | O | Las vidas |
 | F | Pantalla completa |
-| Esc | Soltar: el panel, el constructo elegido, lo que aísla la leyenda, la pantalla completa |
-| ? | La leyenda y las teclas; al pie, *Measure the frame rate*, que mide la fluidez |
+| Esc | Soltar: los paneles, el constructo elegido, lo que aísla la leyenda, la pantalla completa |
+| L | La leyenda |
+| ? | Las teclas y los gestos; al pie, *Measure the frame rate*, que mide la fluidez |
 
 Con modelo, lo que el I pregunta al acercarse al Sombunal aparece bajo el campo durante unos ciclos, y los constructos van por los nombres que les dio; la clave del campo queda en la ficha.
 

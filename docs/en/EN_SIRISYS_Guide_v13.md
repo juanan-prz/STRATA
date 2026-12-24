@@ -185,7 +185,7 @@ It needs a browser from 2023 or later (Safari 16.4 or higher), with WebGL for Fi
 
 The name at the top left (or O) opens the panel of the lives.
 
-**The life in progress.** The view goes with it, *live*. Pausing, going back or changing view does not stop it: it is the view that pauses, and a button brings it *back to now*. The orders that do touch the life are apart, in this panel: hold or resume it, live one cycle, or begin another, on this machine's percepts or on a synthetic stream; the present one ends there, and stays saved. If the server stops answering, the view says since when, and what has come can still be seen.
+**The life in progress.** The view goes with it, *live*. Pausing, going back or changing view does not stop it: it is the view that pauses, and a button by the name of the life brings it *back to now*. The orders that do touch the life are apart, in this panel: hold or resume it, live one cycle, or begin another, on this machine's percepts or on a synthetic stream; the present one ends there, and stays saved. If the server stops answering, the view says since when, and what has come can still be seen.
 
 **The saved ones.** What each opens to depends on what it holds:
 
@@ -203,6 +203,8 @@ Choose the files, choose the folder or drop them anywhere: each file is told by 
 
 ### 4.2 The four views
 
+The page is in three places, each for one question. Above, **what** is seen: the life, its moment if it is in progress, and the view. On the scene, **how** it is looked at: the legend at the left, the zoom and the framing at the right. Below, **when**: from event to event, from cycle to cycle, the speed and the timeline.
+
 | View | What it is for |
 |---|---|
 | **Field** | To see it whole, inside its limit |
@@ -216,7 +218,7 @@ Under the scene, the timeline: in magenta, what the field requires to crystalliz
 
 The framework has no space, only tensions. Where a construct is drawn is the view's reading of them (a design decision, worked out in `sirisys_view.py`): **the stronger a concordance, the closer its two constructs**, after «Distance is a function of concordancy strength between Apparents» (Understanding TMC p.44, an interpretation). The same life is always drawn in the same places.
 
-- **The medium** is an elastic body, a net that shows only where something tenses it (TMC pp.44, 51 and 55). The whole draws in and out with the breath.
+- **The medium** is an elastic body, a net that shows only where something tenses it (TMC pp.44, 51 and 55). It has no axes, only inward and outward: ribs that leave the center and rings that cross them, after the plate of the Umbragiac Radialization (TMC p.51). Its skins are not the layers of the field. The whole draws in and out with the breath.
 - **The center** is the Sombunal's, and nothing is drawn there; nothing crosses it either: what would, goes around. The I and its negative circle it, one turn a breath, always on opposite sides (TMC pp.4, 14 and 27). Once a breath a light leaves the I toward it and goes out before arriving.
 - **The force**, in blue, is a torus around the I's loop, which goes out and in at once (TMC p.98).
 - **The limit** is [1], the circle with sixteen marks (TMC pp.8 and 78–81): a light goes round it once a breath, and each crystal leaves an amber mark at the phase it formed in.
@@ -225,11 +227,11 @@ The framework has no space, only tensions. Where a construct is drawn is the vie
 - **A concordance** has the colour and the sign of its state: TRUE + cyan, FALSE − maroon, BOTH ± white, NEITHER ○ grey. A BOTH fills from its two ends toward the center as it nears the quantum it closes at; then half goes to each end.
 - **The Zero Points** are not drawn: they are containers and measure, not constructs of the field.
 
-The legend (**?**) names each thing and, pressed, leaves it alone in the scene.
+The **Legend** (L) names each thing and counts it in the cycle in view; pressed, a thing is left alone in the scene.
 
 ### 4.4 Handling
 
-Drag to turn, use the wheel or pinch to zoom, press a construct to choose it. Its card says what it is, the state it holds, the tension it has against what its layer asks or, for a crystal, the breaths it has left, how often it has been an operand and what it has given; its concordances, the strongest first; its parents; and buttons to see it born, crystallize or conclude. The line under the scene tells the latest crystal or conclusion, and its arrows go from event to event.
+Drag to turn, use the wheel or pinch to zoom, press a construct to choose it. Its card says what it is, the state it holds, the tension it has against what its layer asks or, for a crystal, the breaths it has left, how often it has been an operand and what it has given; its concordances, the strongest first; its parents; and buttons to see it born, crystallize or conclude. The line under the scene tells the latest crystal or conclusion, and the outer arrows of the controls go from event to event.
 
 | Key | Action |
 |---|---|
@@ -243,8 +245,9 @@ Drag to turn, use the wheel or pinch to zoom, press a construct to choose it. It
 | / | Find a crystal by its name or key |
 | O | The lives |
 | F | Full screen |
-| Esc | Let go: the panel, the chosen construct, what the legend isolates, full screen |
-| ? | The legend and the keys; at its foot, *Measure the frame rate* |
+| Esc | Let go: the panels, the chosen construct, what the legend isolates, full screen |
+| L | The legend |
+| ? | The keys and the gestures; at their foot, *Measure the frame rate* |
 
 With a model, what the I asks as it approaches the Sombunal appears under the field for some cycles, and constructs go by the names it gave; the field's key stays on the card.
 

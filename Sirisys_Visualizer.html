@@ -201,8 +201,7 @@ select option {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.name::after,
-#life-name-narrow::after {
+.name::after {
   content: '';
   display: inline-block;
   width: 0.42em;
@@ -212,6 +211,39 @@ select option {
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
+/* the moment of the life in progress, by its name */
+#now {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 12.5px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#now:disabled {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+}
+#now.on {
+  color: var(--accent);
+}
+#now.on::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: 1px;
+}
 .views {
   display: flex;
   gap: 2px;
@@ -220,6 +252,25 @@ select option {
   border: 1px solid var(--edge-strong);
   border-radius: 5px;
   background: var(--ground);
+}
+.page {
+  display: flex;
+  gap: 2px;
+  margin-right: -8px;
+}
+.page button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+}
+.page button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .views button {
   height: 30px;
@@ -253,7 +304,7 @@ select option {
 }
 .stage.measures > canvas,
 .stage.measures > .readings,
-.stage.measures > .news,
+.stage.measures > #event,
 .stage.measures > #words {
   display: none;
 }
@@ -316,8 +367,7 @@ select option {
 .dock button:disabled {
   opacity: 0.35;
 }
-.dock svg,
-.news svg {
+:is(.dock, .page, .gaze, #legend-open) svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -333,13 +383,31 @@ select option {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.dock #play svg {
+.dock :is(#play, #event-before, #event-next) svg {
   fill: currentColor;
+}
+#speed {
+  width: 62px;
+  min-height: 36px;
+  margin: 0 4px;
+  padding-left: 8px;
+  border-color: transparent;
+  background-color: transparent;
+  background-position: right 8px center;
+}
+#speed:disabled {
+  opacity: 0.35;
+}
+#count {
+  flex: none;
+  min-width: 5.5em;
+  color: var(--dim);
+  font: 12.5px var(--mono);
 }
 .timeline {
   flex: 1 1 200px;
   height: 44px;
-  margin: 0 12px;
+  margin: 0 0 0 10px;
   position: relative;
   border-radius: 4px;
   background: var(--ground);
@@ -353,7 +421,7 @@ select option {
   display: block;
 }
 
-/* ── over the scene: the readings, the words and the news ─────────────────── */
+/* ── over the scene: the readings, the words and the last event ───────────────── */
 .readings {
   position: absolute;
   left: 0;
@@ -387,8 +455,11 @@ select option {
   background: linear-gradient(#020208d9, #02020800);
 }
 .stage.life .readings {
-  right: 0;
+  right: calc(var(--gutter) + 246px);
   padding-bottom: 10px;
+  padding-right: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .stage.life .readings,
 .stage.life .readings div {
@@ -396,47 +467,6 @@ select option {
   align-items: baseline;
   gap: 22px;
 }
-#life-name-narrow {
-  display: none;
-}
-#now {
-  display: block;
-  min-height: 44px;
-  margin: 6px 0 4px;
-  padding: 0 12px;
-  border: 1px solid var(--accent-edge);
-  border-radius: 4px;
-  background: #0b0d11e6;
-  color: var(--accent);
-  text-align: left;
-  pointer-events: auto;
-}
-#now:disabled {
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border-color: transparent;
-  background: none;
-  color: var(--dim);
-}
-#now.on {
-  color: var(--accent);
-}
-#now.on::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-  vertical-align: 1px;
-}
-.stage.life #now {
-  margin: 0;
-}
-
 #words {
   position: absolute;
   left: 50%;
@@ -468,39 +498,19 @@ select option {
   transition: none;
 }
 
-.news {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 4px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  pointer-events: none;
-}
-.news button {
-  border: 0;
-  background: none;
-  color: var(--dim);
-  pointer-events: auto;
-}
-.news svg {
-  width: 17px;
-  height: 17px;
-}
-#event-before,
-#event-next {
-  flex: none;
-  width: 40px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-}
+/* the last event, with the mark of its kind */
 #event {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  max-width: calc(100% - 420px);
   min-height: 34px;
   padding: 4px 14px;
+  transform: translateX(-50%);
+  border: 0;
   border-radius: 4px;
   background: #020208a6;
+  color: var(--dim);
   font: 12.5px var(--mono);
   white-space: nowrap;
   overflow: hidden;
@@ -509,18 +519,86 @@ select option {
     0 0 5px var(--deep),
     0 0 9px var(--deep);
 }
-.stage.life .news {
+#event:is(.formed, .concluded)::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border: 1px solid #f0a63a;
+  transform: rotate(45deg);
+  vertical-align: 1px;
+}
+#event.formed::before {
+  background: #f0a63a;
+}
+.stage.life #event {
   display: none;
 }
-.stage.dawn .news {
+.stage.dawn #event {
   visibility: hidden;
+}
+
+/* how it is looked at: the legend, at the left; the zoom and the framing, at the right */
+#legend-open {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text);
+  font: 12.5px var(--mono);
+}
+.gaze {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 14px;
+  display: flex;
+  border: 1px solid var(--edge-strong);
+  border-radius: 5px;
+  background: var(--panel);
+}
+.gaze button {
+  width: 38px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+}
+.gaze button + button {
+  border-left: 1px solid var(--edge);
+}
+:is(.gaze, #legend-open) svg {
+  width: 18px;
+  height: 18px;
+}
+.stage.dawn :is(.gaze, #legend-open) {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage.life :is(.gaze, #legend-open) {
+  top: 8px;
+  bottom: auto;
+}
+.stage.life #legend-open {
+  left: auto;
+  right: calc(var(--gutter) + 126px);
 }
 
 .compare {
   display: none;
   position: absolute;
-  right: var(--gutter);
-  top: 9px;
+  right: calc(var(--gutter) + 246px);
+  top: 10px;
   z-index: 1;
   color: var(--dim);
   font-size: 13px;
@@ -649,6 +727,11 @@ button.quiet {
 #lives p {
   margin: 14px 0 12px;
 }
+.app.bare #lives {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
 .orders {
   margin: 0 0 10px;
   padding: 0 0 14px;
@@ -710,10 +793,10 @@ button.quiet {
 .legend {
   left: var(--gutter);
   bottom: 14px;
-  width: 272px;
-  max-height: calc(100% - 122px);
+  width: 280px;
+  max-height: calc(100% - 126px);
   overflow: auto;
-  padding: 13px 16px;
+  padding: 12px 16px 10px;
   font-size: 13px;
   transition: opacity 0.5s;
 }
@@ -723,63 +806,120 @@ button.quiet {
 }
 .legend strong {
   display: block;
-  margin: 0 0 4px;
+  margin: 0 30px 4px 0;
 }
 .legend p {
-  margin: 0 0 10px;
+  margin: 0;
+  font-size: 12.5px;
+}
+.pane h4 {
+  margin: 0 0 2px;
+  color: var(--dim);
+  font: 500 11.5px/1.6 var(--mono);
 }
 .things {
   display: grid;
   margin: 0 -8px;
 }
-.things button,
-.things span {
+.legend p + *,
+.things + h4 {
+  margin-top: 10px;
+}
+.legend h4:nth-of-type(2) + .things {
+  grid-template-columns: 1fr 1fr;
+} /* the four states */
+.things > * {
   display: flex;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
-  min-height: 31px;
+  min-height: 28px;
   padding: 2px 8px;
   border: 0;
   border-radius: 4px;
   background: none;
   color: var(--text);
   text-align: left;
+  line-height: 1.3;
 }
-.things button[aria-pressed='true'] {
-  background: var(--accent-soft);
+.things span {
+  flex: 1;
+}
+.things b {
+  color: var(--bright);
+  font: 500 12px var(--mono);
+}
+.things .none,
+.things .none b {
+  color: var(--dim);
+}
+.things [aria-pressed='true'],
+.things [aria-pressed='true'] b {
   color: var(--accent);
+}
+.things [aria-pressed='true'] {
+  background: var(--accent-soft);
 }
 .things svg {
   flex: none;
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
 }
-.gestures {
+
+#keys {
+  right: var(--gutter);
+  top: 12px;
+  z-index: 4;
+  width: min(600px, calc(100% - 2 * var(--gutter)));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 14px 20px 18px;
+}
+#keys > strong {
+  display: block;
+  margin-bottom: 10px;
+}
+#keys .groups:has(section + section) {
+  columns: 2;
+  column-gap: 32px;
+}
+#keys section {
+  break-inside: avoid;
+}
+#keys dl {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 14px;
-  margin: 12px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--edge);
+  grid-template-columns: 7.4em 1fr;
+  gap: 5px 10px;
+  margin: 2px 0 14px;
   font-size: 13px;
 }
-.gestures dt {
+#keys dt {
   font: 12px/1.6 var(--mono);
 }
-.gestures dd {
+#keys dd {
   margin: 0;
   color: var(--dim);
 }
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin-right: 3px;
+  padding: 0 5px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 3px;
+  background: var(--raised);
+  color: var(--bright);
+  font: 11.5px/18px var(--mono);
+  text-align: center;
+}
 #measure-frames {
   width: 100%;
-  margin-top: 12px;
 }
 
 .card {
   right: var(--gutter);
   top: 14px;
   width: 306px;
-  max-height: calc(100% - 28px);
+  max-height: calc(100% - 80px);
   overflow: auto;
   padding: 14px 16px;
   display: grid;
@@ -836,16 +976,24 @@ button.quiet {
   text-align: right;
 }
 .actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin-top: 14px;
+  margin-top: 10px;
+}
+.actions span {
+  flex: 0 0 100%;
+  color: var(--dim);
+  font-size: 13px;
 }
 .actions button {
-  min-height: 38px;
-  padding: 5px 10px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 10px;
   font-size: 12px;
-  text-align: left;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .edges {
   display: grid;
@@ -1006,6 +1154,44 @@ button.quiet {
   font: 11.5px var(--mono);
 }
 
+/* the questions, at hand while it is read */
+.index {
+  display: none;
+}
+@media (min-width: 1240px) and (min-height: 560px) {
+  #measures {
+    scroll-behavior: smooth;
+  }
+  #measures > .sheet {
+    margin: 0 max(32px, calc(50% - 700px)) 0 max(264px, calc(50% - 440px));
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .index {
+    position: sticky;
+    top: 28px;
+    float: left;
+    display: grid;
+    width: 206px;
+    margin: 0 0 0 max(var(--gutter), calc(50% - 700px));
+  }
+  .index button {
+    padding: 6px 12px;
+    border: 0;
+    border-left: 1px solid var(--edge-strong);
+    background: none;
+    color: var(--dim);
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .index [aria-current] {
+    border-left-color: var(--accent);
+    color: var(--bright);
+  }
+}
+
 /* a line: what is measured, its picture and its value */
 .row {
   display: grid;
@@ -1140,17 +1326,22 @@ button.quiet {
     border-color: #48505f;
   }
   .views button:not([aria-pressed='true']):hover,
-  .news button:hover,
+  #event:hover,
   .close:hover {
     color: var(--bright);
   }
-  .dock button:not(:disabled):not([aria-pressed='true']):not(#play):hover {
+  :is(.dock, .gaze, .page) button:not(:disabled):not([aria-pressed='true']):not(#play):hover,
+  #legend-open:hover,
+  #speed:not(:disabled):hover {
     background: var(--under-pointer);
     color: var(--bright);
   }
   .dock #play:not(:disabled):hover,
   .buttons button:not(.quiet):hover {
     background: #4af0c438;
+  }
+  .index button:hover {
+    color: var(--bright);
   }
   .list button:not([aria-current]):hover,
   .moments button:hover,
@@ -1160,14 +1351,37 @@ button.quiet {
   }
 }
 
+/* ── not so wide: in Life, what matters most of the readings ─────────────── */
+@media (max-width: 1180px) {
+  .stage.life #model {
+    display: none;
+  }
+}
+
 /* ── under the finger: a little more room ─────────────────────────────────── */
 @media (pointer: coarse) {
   .bar {
     height: 56px;
   }
   .name,
-  .views button {
+  .views button,
+  #now:not(:disabled) {
     height: 40px;
+  }
+  .page button,
+  .gaze button,
+  #legend-open {
+    height: 44px;
+  }
+  .page button,
+  .gaze button {
+    width: 44px;
+  }
+  .stage.life #legend-open {
+    right: calc(var(--gutter) + 144px);
+  }
+  .stage.life .compare {
+    right: calc(var(--gutter) + 264px);
   }
   .buttons button,
   button.quiet,
@@ -1177,7 +1391,7 @@ button.quiet {
   #crystal-search {
     min-height: 44px;
   }
-  select,
+  select:not(#speed),
   #crystal-search {
     font-size: 16px;
   } /* under it, the iPhone zooms the page in */
@@ -1186,24 +1400,43 @@ button.quiet {
 /* ── narrow: the name of the life goes with the readings; the card and the legend, below ── */
 @media (max-width: 760px) {
   .bar {
-    height: 48px;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    height: auto;
     padding: 0;
   }
   .brand {
     display: none;
   }
+  .name {
+    flex: 0 1 auto;
+    height: 44px;
+    margin-left: 6px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    font-size: 13px;
+  }
+  #now {
+    flex: 0 1 auto;
+    height: 32px;
+  }
+  .page {
+    margin: 0 4px 0 auto;
+  }
   .views {
-    flex: 1;
-    align-self: stretch;
+    order: 1;
+    flex: 1 0 100%;
     gap: 0;
     margin: 0;
     padding: 0;
     border: 0;
+    border-radius: 0;
     background: none;
   }
   .views button {
     flex: 1;
-    height: auto;
+    height: 42px;
     padding: 0 4px;
     border-radius: 0;
     font-size: 13px;
@@ -1212,23 +1445,14 @@ button.quiet {
     background: none;
     box-shadow: inset 0 -2px var(--accent);
   }
-  .name {
-    display: none;
-  }
-  .app.bare .bar {
-    padding: 0 var(--gutter);
-  }
   .app.bare .views {
     display: none;
-  }
-  .app.bare .brand {
-    display: block;
   }
 
   .dock {
     flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 0;
+    justify-content: center;
+    gap: 6px 0;
     padding: 8px 10px;
   }
   .dock button {
@@ -1237,22 +1461,43 @@ button.quiet {
   .dock #play {
     height: auto;
     aspect-ratio: 1;
+    margin: 0 4px;
+  }
+  #speed {
+    order: -1;
+    flex: 1 1 0;
+    min-width: 52px;
+    max-width: none;
+    margin: 0;
+    padding: 2px 0 2px 4px;
+    background-image: none;
+  }
+  #count {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11.5px;
+    text-align: right;
   }
   .timeline {
-    order: -1;
+    order: -2;
     flex: 1 0 100%;
     height: 42px;
     margin: 0;
   }
 
+  .stage.life #model {
+    display: block;
+  }
   .readings,
   .stage.life .readings {
     right: 0;
+    overflow: visible;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: 0 12px;
-    padding-bottom: 14px;
+    padding: 14px var(--gutter);
     font-size: 12px;
     background: linear-gradient(#020208d9, #02020800);
   }
@@ -1271,26 +1516,49 @@ button.quiet {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #life-name-narrow {
-    display: block;
-    grid-column: 1 / -1;
-    min-height: 34px;
-    margin: -10px 0 0;
-    padding: 4px 14px 4px 0;
-    border: 0;
-    background: none;
-    color: var(--dim);
-    font: 12.5px var(--mono);
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: auto;
-  }
-  .compare {
+  .stage.life .compare {
     right: auto;
     left: var(--gutter);
     top: var(--under-readings, 60px);
+  }
+  .gaze {
+    right: 10px;
+    bottom: 42px;
+  }
+  #legend-open {
+    left: 10px;
+    bottom: 42px;
+  }
+  .gaze button,
+  #legend-open {
+    height: 40px;
+  }
+  #words {
+    bottom: 90px;
+  }
+  .stage.life :is(.gaze, #legend-open) {
+    top: var(--under-readings, 60px);
+  }
+  .stage.life #legend-open {
+    right: 150px;
+    gap: 0;
+    padding: 0 12px;
+    font-size: 0;
+  }
+  .stage.life .compare {
+    max-width: calc(100% - 222px);
+    font-size: 0;
+  }
+  .stage.life .compare select {
+    width: 100%;
+    margin: 0;
+  }
+  .stage:has(:is(#card, #legend):not([hidden])) :is(#event, .gaze, #legend-open) {
+    display: none;
+  }
+  #event {
+    max-width: calc(100% - 16px);
+    bottom: 4px;
   }
   .compare select {
     min-height: 32px;
@@ -1304,6 +1572,10 @@ button.quiet {
     width: auto;
     max-height: calc(100% - 16px);
   }
+  .app.bare #lives {
+    right: auto;
+    width: calc(100% - 32px);
+  }
   .legend {
     left: 8px;
     right: 8px;
@@ -1314,10 +1586,17 @@ button.quiet {
   .things {
     grid-template-columns: 1fr 1fr;
   }
-  .things button,
-  .things span {
-    min-height: 44px;
-    line-height: 1.3;
+  .things > * {
+    min-height: 40px;
+  }
+  #keys {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    width: auto;
+  }
+  #keys .groups:has(section) {
+    columns: 1;
   }
   .card,
   .stage.life .card {
@@ -1355,13 +1634,14 @@ button.quiet {
     height: 76px;
   }
   .actions {
-    grid-template-columns: 1fr 1fr;
-    margin-top: 10px;
+    align-items: center;
+  }
+  .actions span {
+    flex: 0 0 6.2em;
   }
   .actions button {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 0 1 auto;
+    min-height: 40px;
   }
   .edges button {
     min-height: 36px;
@@ -1410,8 +1690,7 @@ button.quiet {
     border: 0;
     border-right: 1px solid var(--edge);
   }
-  .brand,
-  .app.bare .brand {
+  .brand {
     display: none;
   }
   .name {
@@ -1476,8 +1755,10 @@ button.quiet {
     gap: 14px;
   }
   .stage.life .readings {
-    white-space: nowrap;
     font-size: 12px;
+  }
+  .stage.life:has(:is(#card, #legend):not([hidden])) .readings {
+    right: 10px;
   }
   .stage.life .readings,
   .stage.life .readings div + div,
@@ -1488,16 +1769,48 @@ button.quiet {
   .stage.life:has(#card:not([hidden])) :is(#breath, #model) {
     display: none;
   }
-  .stage:has(#card:not([hidden])) .news {
-    right: 306px;
+  #now {
+    height: auto;
+    min-height: 0;
+    padding: 0 8px 4px 16px !important;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    text-align: left;
+    white-space: normal;
+  }
+  .page {
+    margin: 0 0 0 4px;
+  }
+  .page button {
+    width: 44px;
+    height: 40px;
+  }
+  .gaze {
+    right: 10px;
+    bottom: 10px;
+  }
+  .stage:has(#card:not([hidden])) :is(.gaze, #legend-open),
+  .stage.life:has(#legend:not([hidden])) .gaze {
+    display: none;
+  }
+  .stage:has(#card:not([hidden])) #event {
+    left: calc(50% - 150px);
+    max-width: calc(100% - 326px);
   }
   .stage:has(#card:not([hidden])) #words {
     left: calc(50% - 150px);
     max-width: calc(100% - 326px);
   }
+  #legend-open {
+    bottom: 10px;
+  }
   .legend {
     bottom: 8px;
     max-height: calc(100% - 16px);
+  }
+  #count {
+    min-width: 0;
   }
   .card,
   .stage.life .card {
@@ -1515,22 +1828,25 @@ button.quiet {
   .card dl div {
     display: flex;
   }
-  .actions {
-    grid-template-columns: 1fr;
-  }
 }
 </style>
 </head>
 <body>
 <div class="app" id="app">
+  <!-- which life, and what is seen of it -->
   <header class="bar">
     <span class="brand">STRATA</span>
     <button class="name" id="life-name" title="Lives (O)">Lives</button>
+    <button id="now" hidden></button>
     <div class="views" id="views" role="group" aria-label="View">
-      <button data-view="field">Field</button>
-      <button data-view="inside">Inside</button>
-      <button data-view="life">Life</button>
-      <button data-view="measures">Measures</button>
+      <button data-view="field" title="The field, whole (1)">Field</button>
+      <button data-view="inside" title="The field, from the place of the I (2)">Inside</button>
+      <button data-view="life" title="Every crystal, along the cycles (3)">Life</button>
+      <button data-view="measures" title="What this life is, in figures (4)">Measures</button>
+    </div>
+    <div class="page">
+      <button id="help" title="Keys and gestures (?)" aria-label="Keys and gestures" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9.3 9.3a2.8 2.8 0 1 1 4 2.5c-.9.5-1.3 1-1.3 2.1M12 17.2v.1" /><circle cx="12" cy="12" r="9.2" /></svg></button>
+      <button id="full-screen" title="Full screen (F)" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
     </div>
   </header>
 
@@ -1541,10 +1857,8 @@ button.quiet {
     <span class="unseen" id="announce" aria-live="polite"></span>
 
     <div class="readings" id="readings" hidden>
-      <button id="life-name-narrow" title="Open another life">Lives</button>
       <div>
         <b id="cycle">Cycle</b>
-        <button id="now" hidden></button>
         <span id="breath"></span>
         <span id="missing" hidden>bringing this stretch</span>
       </div>
@@ -1555,14 +1869,17 @@ button.quiet {
       </div>
     </div>
     <p id="words" aria-hidden="true"></p>
-    <div class="news" id="news" hidden>
-      <button id="event-before" aria-label="The event before" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
-      <button id="event"></button>
-      <button id="event-next" aria-label="The next event" hidden><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
-    </div>
+    <button id="event" title="See it" hidden></button>
     <label class="compare">Compare with <select id="compare-life"></select></label>
 
+    <!-- how it is looked at -->
+    <button id="legend-open" title="What each thing is, and that alone (L)" aria-expanded="false" aria-controls="legend"><svg viewBox="0 0 24 24"><path d="M4 6.5h.1M4 12h.1M4 17.5h.1" stroke-width="3" /><path d="M9 6.5h11M9 12h11M9 17.5h11" /></svg>Legend</button>
     <aside class="pane legend" id="legend" aria-label="What each thing is" hidden></aside>
+    <div class="gaze" id="gaze" role="group" aria-label="The gaze">
+      <button id="zoom-out" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5.5 12h13" /></svg></button>
+      <button id="zoom-in" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5.5 12h13M12 5.5v13" /></svg></button>
+      <button id="reframe" title="Back to the framing (0)" aria-label="Back to the framing"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 3.5v3.2M12 17.3v3.2M3.5 12h3.2M17.3 12h3.2" /></svg></button>
+    </div>
     <div class="pane card" id="card" role="region" aria-label="The construct" hidden></div>
     <div id="measures" tabindex="0" role="region" aria-label="The measures of the life" hidden></div>
     <div id="nothing" hidden>
@@ -1572,23 +1889,30 @@ button.quiet {
         <button data-do="lives">Open another life</button>
       </div>
     </div>
+    <div class="pane" id="keys" role="dialog" aria-label="Keys and gestures" hidden></div>
     <div class="pane" id="lives" role="dialog" aria-label="Lives" hidden></div>
     <div class="pane" id="frame-rate" role="status" hidden></div>
     <div class="wait" id="wait"><span>Bringing the life</span></div>
   </div>
 
+  <!-- the time -->
   <div class="dock">
-    <button id="step-back" aria-label="The cycle before"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
-    <button id="play" aria-label="Pause"></button>
-    <button id="step-on" aria-label="The next cycle"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
-    <button id="speed"></button>
+    <button id="event-before" title="The event before (Q)" aria-label="The event before"><svg viewBox="0 0 24 24"><path d="M18 6.5v11L9.5 12z" /><path d="M6.5 6.5v11" /></svg></button>
+    <button id="step-back" title="The cycle before (←)" aria-label="The cycle before"><svg viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5" /></svg></button>
+    <button id="play" title="Pause, or go on (Space)" aria-label="Pause"></button>
+    <button id="step-on" title="The next cycle (→)" aria-label="The next cycle"><svg viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5" /></svg></button>
+    <button id="event-next" title="The next event (E)" aria-label="The next event"><svg viewBox="0 0 24 24"><path d="M6 6.5v11l8.5-5.5z" /><path d="M17.5 6.5v11" /></svg></button>
+    <select id="speed" title="Speed" aria-label="Speed">
+      <option value="0.25">¼×</option>
+      <option value="0.5">½×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="4">4×</option>
+    </select>
+    <span id="count" aria-hidden="true"></span>
     <div class="timeline" id="timeline" role="slider" tabindex="0" aria-label="Cycle" aria-valuemin="0" aria-valuemax="999" aria-valuenow="0">
       <canvas id="timeline-canvas"></canvas>
     </div>
-    <button id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>
-    <button id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button>
-    <button id="help" aria-label="What each thing is" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2.1M12 17.6v.1" /><circle cx="12" cy="12" r="9.6" /></svg></button>
-    <button id="full-screen" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
   </div>
 </div>
 
@@ -1758,19 +2082,38 @@ const STATE_RGB = STATE_COLORS.map((color) =>
 );
 
 // ── the legend ───────────────────────────────────────────────────────────────
-// What each thing is, by the name the page isolates it with
+// What each thing is, by the name the page isolates it with: the constructs, their
+// concordances and the body they are in
 const FIELD_LEGEND = [
-  ['umbra', '[0], light in smoke'],
-  ['unit', '[1], open light'],
-  ['crystal', 'crystal'],
-  ['true', 'TRUE concordance'],
-  ['both', 'BOTH concordance'],
-  ['conflict', 'conflict: two that do not join'],
-  ['medium', 'the medium, where it tenses'],
-  ['force', 'the force'],
-  ['center', 'the center, the Sombunal: not shown'],
-  ['marks', 'the phase a crystal formed in'],
+  [
+    'Constructs',
+    [
+      ['umbra', '[0], light in smoke'],
+      ['unit', '[1], open light'],
+      ['crystal', 'crystal'],
+      ['conflict', 'conflict: two that do not join'],
+    ],
+  ],
+  [
+    'Concordances',
+    [
+      ['true', 'TRUE'],
+      ['false', 'FALSE'],
+      ['both', 'BOTH'],
+      ['neither', 'NEITHER'],
+    ],
+  ],
+  [
+    'The body',
+    [
+      ['medium', 'the medium, where it tenses'],
+      ['force', 'the force, out and in'],
+      ['center', 'the center, the Sombunal: not shown'],
+      ['marks', 'the phase a crystal formed in'],
+    ],
+  ],
 ];
+const FIELD_THINGS = FIELD_LEGEND.flatMap(([, things]) => things);
 const LIFE_LEGEND = [
   ['lifeCrystal', 'crystal: the breaths it has left'],
   ['lifeBoth', 'crystal held by a BOTH'],
@@ -1788,11 +2131,13 @@ const ICONS = {
   unit: '<path d="M10 3c5 1 6 6 3 9s-8 5-8-1 2-7 5-8z" fill="#fff" stroke="#ffff66" stroke-width="1.6"/>',
   crystal: '<path d="M10 1l6 9-6 9-6-9z" fill="#f0a63a" stroke="#f6e9a5"/>',
   true: '<path d="M1 10h18" stroke="#7fffff" stroke-width="2"/>',
+  false: '<path d="M1 10h18" stroke="#d0453c" stroke-width="2"/>',
   both: '<path d="M1 10h18" stroke="#fff" stroke-width="3"/>',
+  neither: '<path d="M1 10h18" stroke="#9a9aa8" stroke-width="1.4"/>',
   conflict:
     '<path d="M3 3q6 7 0 14M17 3q-6 7 0 14" stroke="#cfccdc" stroke-width="1.8" fill="none" stroke-dasharray="5 2"/>',
   medium:
-    '<path d="M2 5c6 4 10 4 16 0M2 15c6-4 10-4 16 0M7 2v16M13 2v16" stroke="#c04bc0" stroke-width="1.4" fill="none"/>',
+    '<path d="M10 10L3 3M10 10l8-6M10 10l6 8M10 10l-8 5M10 10l9 2M10 10L9 1" stroke="#a845a8" stroke-width="1.1"/><path d="M5.6 10a4.4 4.4 0 1 0 8.8 0 4.4 4.4 0 1 0-8.8 0M1.8 10a8.2 8.2 0 1 0 16.4 0 8.2 8.2 0 1 0-16.4 0" stroke="#d05ad0" stroke-width="1.3" fill="none"/>',
   force: '<path d="M3 10a7 5 0 1 1 14 0 7 5 0 1 1-14 0" stroke="#68a8d8" stroke-width="1.8" fill="none"/>',
   center: '<circle cx="10" cy="10" r="6" fill="#000" stroke="#8c8a96" stroke-dasharray="2 2.4"/>',
   marks:
@@ -1810,11 +2155,11 @@ const VIEWS = ['field', 'inside', 'life', 'measures'];
 const CAPTIONS = {
   field: [
     'Field',
-    'The stronger a concordance, the closer its two constructs. The circle is the limit, [1]: a light goes round it once a breath.',
+    'The stronger a concordance, the closer its two constructs. The circle is the limit, [1]: a light goes round it once a breath. Press a thing to see it alone.',
   ],
   inside: [
     'Inside, in the place of the I',
-    'You go with I::Am on its turn. The gaze follows the turn, and your negative is always on the other side of the center: at times in sight, at times eclipsed.',
+    'You go with I::Am on its turn. The gaze follows the turn, and your negative is always on the other side of the center: at times in sight, at times eclipsed. Press a thing to see it alone.',
   ],
   life: [
     'The whole life',
@@ -1876,6 +2221,7 @@ let width = 0; // of the stage
 let height = 0;
 let density = 1; // pixels of the screen in one of the page
 const isNarrow = () => width <= 760;
+const stacked = matchMedia('(max-width: 760px)'); // the card and the legend go below the scene, not beside it
 
 // ── the lives, and the one in view ───────────────────────────────────────────
 const lives = [];
@@ -2017,6 +2363,7 @@ let shiftX = 0; // how far the scene is moved so the card does not cover the one
 let shiftY = 0;
 let cardHeight = 0; // what the card covers of the stage: its foot, on a narrow screen,
 let cardWidth = 0; // or its right
+let legendWidth = 0; // what the legend covers of its left
 let flight = null; // the pose it left, and when
 let headingBefore = 0;
 
@@ -2137,8 +2484,12 @@ function keepInSight(dt, still) {
 // WEBGL — the medium, the force and the bodies
 //
 // The medium is an elastic solid (TMC p.55: "The Universe itself can be treated
-// a single elastic solid"): threads in three directions that fill the limit and
-// show only where something tenses them. The force is a torus around the loop of
+// a single elastic solid"): a mesh that fills the limit and shows only where
+// something tenses it. It has no axes, only inward and outward: skins one inside
+// another and ribs that cross them from the center out, as in the plate of the
+// Umbragiac Radialization (TMC pp.50-51), where the ribs leave the light and rings
+// cross them. Its skins are not the layers of the field: nothing is in one or in
+// another. Every thread is a ribbon, as wide on any screen. The force is a torus around the loop of
 // the self (TMC p.98: "The geometry of the force vector: Toroidal"): its lines go
 // out and in at once, and the breath changes which half goes faster. Nothing
 // crosses the center: what reaches it crowds around it (TMC p.47), as a field's
@@ -2153,7 +2504,8 @@ let sceneScale = 1; // pixels of the scene in one of the page: it goes down if t
 let mediumProgram = null;
 let bodyProgram = null;
 let mediumBuffer = null;
-let mediumVertices = 0;
+let mediumOrder = null; // which corners make each triangle of the ribbons
+let mediumCorners = 0;
 let bodyBuffer = null;
 let vertexCount = 0;
 const vertices = new Float32Array(VERTEX * MAX_VERTICES);
@@ -2164,12 +2516,16 @@ const waves = new Float32Array(MAX_ECHOES * 4); // of each: where it began, and 
 const MEDIUM_VERTEX = `
 precision highp float;
 attribute vec4 point;                       // w: 0, the medium; 1 + x, a line of force, x along it
+attribute vec4 next;                        // the point that follows on the thread; w, which edge of the ribbon
 uniform vec3 right, up, forward, eye;
 uniform vec4 screen;                        // scale in x and y, and the center of the scene
 uniform vec4 bodies[${MAX_BODIES}];
 uniform vec4 echoes[${MAX_ECHOES}];
 uniform float size, flow, balance, mediumLight, forceLight, brightness, time;
+uniform vec3 width;                         // of a thread, a line of force, and the widest there is, in pixels
+uniform vec2 pixel;                         // of the canvas
 varying vec4 light;
+varying vec2 across;
 
 vec3 aroundCenter(vec3 p, float gap) {
   float r = length(p) + .0001;
@@ -2177,19 +2533,25 @@ vec3 aroundCenter(vec3 p, float gap) {
 }
 
 void main() {
-  vec3 p = point.xyz * size;
   bool isForce = point.w > .5;
-  float edge = 1. - smoothstep(.80, 1., length(point.xyz));
+  float edge = 1. - smoothstep(.86, 1.02, length(point.xyz));
+  vec3 p = point.xyz * size;
+  vec3 onward = (next.xyz - point.xyz) * size * .1;       // a little further along the thread
 
   vec3 moved = vec3(0.);                    // how far the constructs draw it, and how tense it is
+  vec3 turned = vec3(0.);                   // how much that turns the thread
   float tension = 0.;
+  float reach = isForce ? 60. : 40.;
+  float give = isForce ? .25 : .80;
   for (int i = 0; i < ${MAX_BODIES}; i++) {
     vec4 body = bodies[i];
     if (body.w == 0.) break;
     vec3 way = body.xyz - p;
-    float pull = exp(-dot(way, way) * (isForce ? 60. : 46.)) * body.w;
-    moved += way * pull * (isForce ? .25 : .86);
-    tension += abs(pull);
+    float square = dot(way, way);
+    float pull = exp(-square * reach) * body.w * give;
+    moved += way * pull;
+    turned += (way * 2. * reach * dot(way, onward) - onward) * pull;
+    tension += abs(body.w) * exp(-square * 22.);
   }
 
   float echo = 0.;                          // "Echos in Time", which only go away (TMC p.46)
@@ -2205,15 +2567,26 @@ void main() {
   }
 
   vec3 h = point.xyz * 9. + time * vec3(1.7, -1.3, 1.1);   // it always trembles a little
-  if (!isForce) moved += .008 * vec3(sin(h.y * 2.1 + h.z), sin(h.z * 1.9 + h.x), sin(h.x * 2.3 + h.y));
+  if (!isForce) moved += .006 * vec3(sin(h.y * 2.1 + h.z), sin(h.z * 1.9 + h.x), sin(h.x * 2.3 + h.y));
 
-  p = aroundCenter(p + moved, isForce ? .125 : .15);
-  vec3 q = p - eye;
+  float gap = isForce ? .125 : .15;
+  vec3 q = aroundCenter(p + moved, gap) - eye;
+  vec3 r = aroundCenter(p + moved + onward + turned, gap) - eye;
   float depth = dot(q, forward);
   float z = max(depth, .02);
-  gl_Position = vec4(dot(q, right) * screen.x / z + screen.z, dot(q, up) * screen.y / z + screen.w, 0., 1.);
+  float zr = max(dot(r, forward), .02);
+  vec2 at = vec2(dot(q, right), dot(q, up)) * screen.xy / z;
+  vec2 to = vec2(dot(r, right), dot(r, up)) * screen.xy / zr;
+  vec2 along = (to - at) * pixel;
+  along /= max(length(along), .0001);
+  float swell = isForce ? 1. : .75 + .5 * smoothstep(.1, 1., tension);
+  float wide = clamp((isForce ? width.y : width.x) * swell / z, .5, width.z);
+  float reached = next.w * (wide + 1.);     // and a pixel for its soft edge
+  across = vec2(reached, wide);
+  vec2 off = vec2(-along.y, along.x) * reached / pixel;
+  gl_Position = vec4(at + screen.zw + off, 0., 1.);
   if (depth < .02) gl_Position = vec4(3., 3., 0., 1.);
-  float haze = clamp(1.5 - z * .36, .25, 1.) * smoothstep(.04, .42, depth);
+  float haze = clamp(1.75 - z * .42, .12, 1.2) * smoothstep(.04, .42, depth);
 
   vec3 color;
   if (isForce) {
@@ -2227,8 +2600,9 @@ void main() {
     color = vec3(.41, .66, .85) * (.15 + 1.15 * pulse)
       * mix((.65 + balance * .7) * 1.5, (1.35 - balance * .7) * .55, inner);
   } else {
-    color = mix(vec3(.30, .09, .30), vec3(.86, .32, .86), clamp(tension, 0., 1.))
-      * (.045 + 1.05 * smoothstep(.03, .75, tension)) * edge * brightness;
+    float taut = smoothstep(0., 1.6, tension);
+    color = mix(mix(vec3(.17, .08, .26), vec3(.60, .20, .62), smoothstep(0., .6, taut)), vec3(1., .46, .78), smoothstep(.55, 1., taut)) * (point.w > .1 ? .5 : 1.)
+      * (.03 + .62 * smoothstep(.02, 1.1, tension)) * edge * brightness;
   }
   color += vec3(.41, .66, .85) * echo * .75 * (isForce ? .5 : edge);
   light = vec4(color * haze * (isForce ? forceLight : mediumLight), 0.);
@@ -2236,7 +2610,8 @@ void main() {
 const MEDIUM_FRAGMENT = `
 precision mediump float;
 varying vec4 light;
-void main() { gl_FragColor = light; }`;
+varying vec2 across;
+void main() { gl_FragColor = light * (1. - smoothstep(across.y - 1., across.y + 1., abs(across.x))); }`;
 
 const BODY_VERTEX = `
 attribute vec2 place;
@@ -2347,60 +2722,119 @@ function startWebGL() {
   mediumProgram = programOf(
     MEDIUM_VERTEX,
     MEDIUM_FRAGMENT,
-    ['point'],
+    ['point', 'next'],
     // prettier-ignore
     ['right', 'up', 'forward', 'eye', 'screen', 'bodies', 'echoes', 'size', 'flow', 'balance',
-     'mediumLight', 'forceLight', 'brightness', 'time'],
+     'mediumLight', 'forceLight', 'brightness', 'time', 'width', 'pixel'],
   );
   bodyProgram = programOf(BODY_VERTEX, BODY_FRAGMENT, ['place', 'color', 'shape', 'kind'], ['time']);
   if (!mediumProgram || !bodyProgram) {
     gl = null;
     return;
   }
-  const points = [...threads(), ...linesOfForce()];
-  mediumVertices = points.length / 4;
+  const { corners, order } = ribbonsOf([...threads(), ...linesOfForce()]);
+  mediumCorners = order.length;
   mediumBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, mediumBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
+  mediumOrder = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mediumOrder);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
   bodyBuffer = gl.createBuffer();
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   clearScene();
 }
 
-/** The threads of the medium: in three directions, inside the unit sphere. */
-function threads() {
+const RIB = 0.25; // how a rib is told from a ring, in the last number of its points
+const SKINS = [0.34, 0.54, 0.74, 0.94]; // at these distances from the center, more or less
+
+/** The points of the unit sphere that share it out evenly: an icosahedron, each face cut in `parts` a side. */
+function evenSphere(parts) {
+  const g = (1 + Math.sqrt(5)) / 2;
+  const tips = [];
+  for (const s of [-1, 1]) for (const t of [-g, g]) tips.push([0, s, t], [s, t, 0], [t, 0, s]);
+  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 2.01;
   const points = [];
-  const most = 8; // threads on each side of the middle one
-  const segments = 40; // in the longest
-  for (let axis = 0; axis < 3; axis++)
-    for (let i = -most; i <= most; i++)
-      for (let j = -most; j <= most; j++) {
-        const u = (i + 0.5 * (j & 1)) / (most + 0.7);
-        const v = j / (most + 0.7);
-        const left = 1 - u * u - v * v;
-        if (left <= 0.02) continue;
-        const half = Math.sqrt(left);
-        const n = Math.ceil(segments * half);
-        for (let k = 0; k < n; k++)
-          for (const end of [k, k + 1]) {
-            const t = ((end / n) * 2 - 1) * half;
-            points.push(
-              ...[
-                [t, u, v],
-                [v, t, u],
-                [u, v, t],
-              ][axis],
-              0,
-            );
+  const known = new Map();
+  const add = (p) => {
+    const long = Math.hypot(...p);
+    const unit = p.map((v) => v / long);
+    const key = unit.map((v) => Math.round(v * 1e4)).join();
+    if (!known.has(key)) known.set(key, points.push(unit) - 1);
+    return known.get(key);
+  };
+  const edges = new Set();
+  const join = (a, b) => edges.add(a < b ? `${a},${b}` : `${b},${a}`);
+  for (let a = 0; a < 12; a++)
+    for (let b = a + 1; b < 12; b++)
+      for (let c = b + 1; c < 12; c++) {
+        if (!near(tips[a], tips[b]) || !near(tips[b], tips[c]) || !near(tips[a], tips[c])) continue;
+        const at = (i, j) =>
+          add([0, 1, 2].map((k) => (tips[a][k] * (parts - i - j) + tips[b][k] * i + tips[c][k] * j) / parts));
+        for (let i = 0; i < parts; i++)
+          for (let j = 0; i + j < parts; j++) {
+            join(at(i, j), at(i + 1, j));
+            join(at(i, j), at(i, j + 1));
+            join(at(i + 1, j), at(i, j + 1));
           }
       }
-  return points;
+  return { points, edges: [...edges].map((edge) => edge.split(',').map(Number)) };
+}
+
+/** The threads of the medium: skins one inside another, that undulate, and the ribs that join them outward. */
+function threads() {
+  const { points, edges } = evenSphere(4);
+  const steps = 4; // in each stretch, from one skin to the next or along one
+  const place = (unit, skin) => {
+    const [x, y, z] = unit;
+    const wave = Math.sin(3.1 * x + skin * 2.3) * Math.sin(2.7 * y - skin * 1.7) * Math.sin(3.4 * z + skin);
+    return unit.map((v) => v * SKINS[skin] * (1 + 0.05 * wave));
+  };
+  const ribs = points.map((unit) =>
+    SKINS.flatMap((_, skin) => {
+      if (!skin) return [[...place(unit, 0), RIB]];
+      const from = place(unit, skin - 1);
+      const to = place(unit, skin);
+      return Array.from({ length: steps }, (_none, k) => [...between(from, to, (k + 1) / steps), RIB]);
+    }),
+  );
+  const rings = SKINS.flatMap((_, skin) =>
+    edges.map(([a, b]) =>
+      Array.from({ length: steps + 1 }, (_none, k) => {
+        const chord = between(points[a], points[b], k / steps);
+        const long = Math.hypot(...chord);
+        return [
+          ...place(
+            chord.map((v) => v / long),
+            skin,
+          ),
+          0,
+        ];
+      }),
+    ),
+  );
+  return [...ribs, ...rings];
+}
+
+/** Make ribbons of the threads: at each point two corners, that know the point that follows, and two triangles to the next. */
+function ribbonsOf(lines) {
+  const corners = [];
+  const order = [];
+  for (const line of lines)
+    line.forEach((point, k) => {
+      const last = k === line.length - 1;
+      const next = last ? line[k - 1] : line[k + 1];
+      const first = corners.length / 8;
+      for (const side of [-1, 1]) corners.push(...point, next[0], next[1], next[2], last ? -side : side);
+      if (!last) order.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
+    });
+  return { corners: new Float32Array(corners), order: new Uint16Array(order) };
 }
 
 /** The lines of the force: toroidal circles in three layers, around the loop of the self. */
 function linesOfForce() {
-  const points = [];
+  const all = [];
   const loop = 0.19; // the radius of the loop
   const steps = 72;
   // Of each layer: the radius of its circles, how many, and how many places on each line ends,
@@ -2411,17 +2845,23 @@ function linesOfForce() {
     [0.45, 15, 2],
   ]) {
     const middle = Math.sqrt(loop * loop + radius * radius);
-    for (let line = 0; line < lines; line++)
-      for (let k = 0; k < steps; k++)
-        for (const end of [k, k + 1]) {
-          const a = (end / steps) * TAU; // 0: the equator, outside; π: the axis, inside
-          const away = middle + radius * Math.cos(a);
-          const turn = (line / lines) * TAU + (a * twist) / lines + radius * 5;
-          const along = 1 + (end / steps) * 0.998 + 0.001;
-          points.push(away * Math.cos(turn), radius * Math.sin(a), away * Math.sin(turn), along);
-        }
+    for (let line = 0; line < lines; line++) {
+      const points = [];
+      for (let k = 0; k <= steps; k++) {
+        const a = (k / steps) * TAU; // 0: the equator, outside; π: the axis, inside
+        const away = middle + radius * Math.cos(a);
+        const turn = (line / lines) * TAU + (a * twist) / lines + radius * 5;
+        points.push([
+          away * Math.cos(turn),
+          radius * Math.sin(a),
+          away * Math.sin(turn),
+          1.001 + (k / steps) * 0.998,
+        ]);
+      }
+      all.push(points);
+    }
   }
-  return points;
+  return all;
 }
 
 // ── bodies: everything in the scene that is not the medium nor the force ─────
@@ -2502,8 +2942,11 @@ function drawFrame(now, mediumLight, forceLight) {
   const { attribute, uniform } = mediumProgram;
   gl.useProgram(mediumProgram.program);
   gl.bindBuffer(gl.ARRAY_BUFFER, mediumBuffer);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mediumOrder);
   gl.enableVertexAttribArray(attribute.point);
-  gl.vertexAttribPointer(attribute.point, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(attribute.point, 4, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(attribute.next);
+  gl.vertexAttribPointer(attribute.next, 4, gl.FLOAT, false, 32, 16);
   gl.uniform3fv(uniform.right, eye.right);
   gl.uniform3fv(uniform.up, eye.up);
   gl.uniform3fv(uniform.forward, eye.forward);
@@ -2519,14 +2962,16 @@ function drawFrame(now, mediumLight, forceLight) {
   gl.uniform4fv(uniform.echoes, waves);
   gl.uniform1f(uniform.size, 1 - BREATH_DEPTH * tide.contraction * 0.6);
   const outside = clamp(((eye.scale / eye.distance) * sceneScale) / 380, 0.45, 1.6);
-  const inside = 0.62 * clamp(sceneScale / 1.6, 0.55, 1);
-  gl.uniform1f(uniform.brightness, mix(outside, inside, nearness));
+  gl.uniform1f(uniform.brightness, mix(outside, 0.34, nearness));
   gl.uniform1f(uniform.flow, tide.flow);
   gl.uniform1f(uniform.balance, tide.balance);
   gl.uniform1f(uniform.mediumLight, mediumLight);
-  gl.uniform1f(uniform.forceLight, forceLight);
+  gl.uniform1f(uniform.forceLight, forceLight * mix(1, 0.55, nearness));
   gl.uniform1f(uniform.time, time);
-  gl.drawArrays(gl.LINES, 0, mediumVertices);
+  const thick = sceneScale * Math.exp(FAR_OUT); // so that a width is what a thread has in Field, at the center
+  gl.uniform3f(uniform.width, 0.34 * thick, 0.55 * thick, 1.2 * sceneScale);
+  gl.uniform2f(uniform.pixel, w / 2, h / 2);
+  gl.drawElements(gl.TRIANGLES, mediumCorners, gl.UNSIGNED_SHORT, 0);
 
   gl.useProgram(bodyProgram.program);
   gl.bindBuffer(gl.ARRAY_BUFFER, bodyBuffer);
@@ -3169,9 +3614,9 @@ function drawTies(scene) {
     if (isZeroPoint(source) || isZeroPoint(target) || isApproach(target)) return;
     const holds = strength / 100;
     const ofChosen = source === chosen || target === chosen;
-    let light = (state === BOTH ? 0.34 : 0.2) * (0.5 + 0.7 * holds);
+    let light = (state === BOTH ? 0.34 : 0.55) * (0.5 + 0.7 * holds);
     if (family) light = ofChosen || (family.has(source) && family.has(target)) ? 0.95 : 0.05;
-    if (isolated) light *= isolated === (state === BOTH ? 'both' : 'true') ? 2.2 : 0.06;
+    if (isolated) light *= isolated === STATES[state].toLowerCase() ? 2.2 : 0.06;
     light *= source === me && target === negative ? dawn.self : dawn.rest;
     const middle = drawTie(
       scene.inside && source === me ? hand : from.at,
@@ -3215,7 +3660,7 @@ function drawTie(a, b, { holds, state, closing, light, seed }, now) {
     points.push([p.x + across[0] * off, p.y + across[1] * off]);
   }
   const color = STATE_RGB[state];
-  const halfWidth = (state === BOTH ? 1.5 : 0.9) * (0.7 + 0.6 * holds);
+  const halfWidth = 0.75 * (0.7 + 0.6 * holds);
   const near = (fade(from.depth) + fade(to.depth)) / 2;
   ribbon(points, halfWidth, [...color, light * near * (state === NEITHER ? 0.5 : 1)]);
   if (state === BOTH && closing > 0.02) {
@@ -3225,11 +3670,11 @@ function drawTie(a, b, { holds, state, closing, light, seed }, now) {
       return [mix(points[k][0], points[k + 1][0], rest), mix(points[k][1], points[k + 1][1], rest)];
     };
     const filled = [0, 1, 2, 3, 4].map((k) => ((closing / 2) * k) / 4);
-    const strong = [...color, Math.min(1, light * 2.1) * near];
-    ribbon(filled.map(pointAt), halfWidth * 1.7, strong);
+    const strong = [...color, Math.min(1, light * 2.6) * near];
+    ribbon(filled.map(pointAt), halfWidth * 1.9, strong);
     ribbon(
       filled.map((t) => pointAt(1 - t)),
-      halfWidth * 1.7,
+      halfWidth * 1.9,
       strong,
     );
   }
@@ -3773,8 +4218,9 @@ const spanStart = () => (span >= axisEnd ? 0 : clamp(cycle - span / 2, 0, axisEn
 
 /** Where everything goes, and which stretches are in view. */
 function chartNow() {
-  const left = Math.max(16, width * 0.024);
-  const right = width - Math.max(left, cardWidth + 8) - 26;
+  const margin = Math.max(16, width * 0.024);
+  const left = width - legendWidth - cardWidth > 480 ? Math.max(margin, legendWidth + 16) : margin;
+  const right = width - Math.max(margin, cardWidth + 8) - 26;
   const from = spanStart();
   const two = beside >= 0;
   const top = readingsBottom + (two ? 36 : 22);
@@ -3803,10 +4249,10 @@ function chartNow() {
 /** Draw the chart, `alpha` of it, and over it the cycle in view and what is under the pointer. */
 function drawLife(alpha) {
   chart = chartNow();
-  const { from, right, fine, panels } = chart;
+  const { from, left, right, fine, panels } = chart;
   const lived = lives[shown].live ? cycles : '';
   const compares = compared().join('-');
-  const size = [width, height, density, readingsBottom, right];
+  const size = [width, height, density, readingsBottom, left, right];
   const key = [from, span, chosen, ...size, fine, compares, !!words, lived].join();
   if (key !== chartKey) {
     chartKey = key;
@@ -4195,6 +4641,7 @@ function showReadings() {
   const phase = life.phase[cycle] !== undefined ? life.phase[cycle] / 1000 : (row?.phase ?? 0);
   const held = life.alive[cycle];
   $('cycle').textContent = `Cycle ${thousands(cycle)}`;
+  $('count').textContent = `${thousands(cycle)} / ${thousands(cycles - 1)}`;
   $('breath').replaceChildren(
     'breath ',
     element('em', breath),
@@ -4220,6 +4667,10 @@ function showReadings() {
   lastEvent = life.events[countWhile(life.events, (event) => event.cycle <= cycle) - 1] ?? null;
   showNow();
   if (hinted || onlyInstant()) showNews();
+  const still = $('step-on').disabled || !life.events.length;
+  $('event-before').disabled = still || life.events[0].cycle >= cycle;
+  $('event-next').disabled = still || life.events.at(-1).cycle <= cycle;
+  showCounts();
 }
 
 /** The line under the field: what is shown alone, or the last crystal that formed or concluded. */
@@ -4227,9 +4678,9 @@ function showNews() {
   const line = $('event');
   const instant = onlyInstant() && !isolated;
   line.hidden = !lastEvent && !isolated && !instant;
-  $('event-before').hidden = $('event-next').hidden = !!isolated || !hinted || instant;
+  line.className = !isolated && !instant && lastEvent ? (lastEvent.formed ? 'formed' : 'concluded') : '';
   if (isolated) {
-    const [, what] = FIELD_LEGEND.find(([name]) => name === isolated);
+    const [, what] = FIELD_THINGS.find(([name]) => name === isolated);
     line.textContent = `Only ${what}. Show all`;
   } else if (instant) {
     if (lives[shown].stateAlone) line.textContent = 'There is only this instant';
@@ -4272,9 +4723,8 @@ function choose(i) {
 /** Take note of what the card covers, so the scene and the chart make room for it. */
 function noteCard() {
   const { hidden, offsetHeight, offsetLeft } = $('card');
-  const below = matchMedia('(max-width: 760px)').matches;
-  cardHeight = !hidden && below ? offsetHeight + 8 : 0;
-  cardWidth = !hidden && !below ? width - offsetLeft : 0;
+  cardHeight = !hidden && stacked.matches ? offsetHeight + 8 : 0;
+  cardWidth = !hidden && !stacked.matches ? width - offsetLeft : 0;
 }
 
 /** Show the card of the construct chosen, as it is in the cycle in view. */
@@ -4301,6 +4751,20 @@ function showCard() {
   if (wasHidden) stir(1500);
 }
 
+/** Add to the card a line of buttons under what they have in common: [text, act, hint] of each. */
+function offerIn(card, title, buttons) {
+  if (!buttons.length) return;
+  const row = element('div', null, card);
+  row.className = 'actions';
+  element('span', title, row);
+  for (const [text, act, hint] of buttons) {
+    const button = element('button', text, row);
+    button.title = hint;
+    button.ariaLabel = `${title} ${text}`;
+    button.onclick = act;
+  }
+}
+
 /** Make the card: its name, the ampoule, where it comes from, where to see it, its edges and its proofs. */
 function makeCard(card, i, whole) {
   const name = shownName(table.name[i]);
@@ -4318,24 +4782,23 @@ function makeCard(card, i, whole) {
   ampoule.className = 'ampoule';
   ampoule.innerHTML = AMPOULE;
   element('dl', null, card).id = 'card-facts';
-  const actions = element('div', null, card);
-  actions.className = 'actions';
-  const offer = (text, act, hint = '') => {
-    const button = element('button', text, actions);
-    button.title = hint;
-    button.onclick = act;
-  };
   const { x, y, born, formed, concluded } = table;
-  for (const parent of new Set([x[i], y[i]]))
-    if (parent >= 0 && table.name[parent])
-      offer(`Comes from ${shortName(parent)}`, () => choose(parent), table.name[parent]);
-  if (whole) {
-    if (born[i] > 0) offer(`See it born, c${born[i]}`, () => watchFrom(born[i]));
-    if (formed[i] > born[i]) offer(`See it crystallize, c${formed[i]}`, () => watchFrom(formed[i]));
-    if (concluded[i] >= 0 && born[i] >= 0)
-      offer(`See it conclude, c${concluded[i]}`, () => watchFrom(concluded[i]));
-  }
-  if (!actions.children.length) actions.remove();
+  const parents = [...new Set([x[i], y[i]])].filter((parent) => parent >= 0 && table.name[parent]);
+  offerIn(
+    card,
+    'Comes from',
+    parents.map((parent) => [shortName(parent), () => choose(parent), table.name[parent]]),
+  );
+  const moments = [
+    ['born', born[i] > 0 && born[i]],
+    ['crystallize', formed[i] > born[i] && formed[i]],
+    ['conclude', concluded[i] >= 0 && born[i] >= 0 && concluded[i]],
+  ].filter(([, at]) => whole && at !== false);
+  offerIn(
+    card,
+    'See it',
+    moments.map(([what, at]) => [`${what} c${at}`, () => watchFrom(at), `See it ${what}, in cycle ${at}`]),
+  );
   const edges = element('div', null, card);
   edges.className = 'edges';
   edges.id = 'card-edges';
@@ -5583,6 +6046,7 @@ function showMeasures() {
   $('measures').innerHTML =
     `<div class="sheet">${life.stateAlone ? instantSheet(life) : lifeSheet(life)}</div>`;
   for (const place of $('measures').querySelectorAll('[data-plot]')) drawPlot(place);
+  makeIndex();
   const select = $('compare-measures');
   if (select) select.onchange = () => compareWith(+select.value);
   const search = $('crystal-search');
@@ -5594,6 +6058,27 @@ function showMeasures() {
       listCrystals();
     };
   }
+}
+
+/** List at the side the questions there are, to go to each; the one being read is marked. */
+function makeIndex() {
+  const index = element('nav');
+  index.className = 'index';
+  index.ariaLabel = 'The questions';
+  const titles = [...$('measures').querySelectorAll('h3')];
+  const buttons = titles.map((title) => {
+    const button = element('button', title.textContent, index);
+    button.onclick = () => title.parentNode.scrollIntoView();
+    return button;
+  });
+  $('measures').prepend(index);
+  const mark = () => {
+    const top = $('measures').getBoundingClientRect().top + 120;
+    const read = titles.filter((title) => title.getBoundingClientRect().top < top).length - 1;
+    buttons.forEach((button, k) => button.toggleAttribute('aria-current', k === Math.max(0, read)));
+  };
+  $('measures').onscroll = mark;
+  mark();
 }
 
 /** Show them again without losing the place. */
@@ -5628,9 +6113,8 @@ function lifeSheet(life) {
 
 /** What there is of a state.json alone: its instant. */
 function instantSheet(life) {
-  const open = action('open', 'Open another life');
   return [
-    `<header><h2>An instant of ${escapeHtml(theLife(shown))}</h2><div class="tools">${open}</div></header>`,
+    `<header><h2>An instant of ${escapeHtml(theLife(shown))}</h2></header>`,
     originSection(life),
     section('What was there at that moment?', countOf(life.instant.row, life.constructs, life.length - 1)),
   ].join('');
@@ -5661,12 +6145,12 @@ function headerOf(life) {
       : list.map(sentence).join('. ');
   const compare = life.source !== 'report' && canCompare(shown);
   const tools = [
-    action('open', 'Open another life'),
     compare &&
       `<label>Compare with <select id="compare-measures">${comparableOptions(shown)}</select></label>`,
     two && `<span>${list.map((l, k) => dot(k) + escapeHtml(nameOf(l))).join(' ')}</span>`,
   ];
-  return `<header><h2>${escapeHtml(title)}</h2><div class="tools">${tools.filter(Boolean).join('')}</div></header>`;
+  const row = tools.filter(Boolean).join('');
+  return `<header><h2>${escapeHtml(title)}</h2>${row && `<div class="tools">${row}</div>`}</header>`;
 }
 
 // ── is it an ordinary life? ──────────────────────────────────────────────────
@@ -6224,7 +6708,6 @@ async function compareWith(l) {
 
 // ── what a press does ────────────────────────────────────────────────────────
 const MEASURE_ACTIONS = {
-  open: () => showLives(),
   verify(_, button) {
     button.disabled = true;
     verify(lives[shown]);
@@ -7373,13 +7856,14 @@ function showLives() {
     `<button data-do="open" data-with="${l}"${l === shown ? ' aria-current="true"' : ''}><b>${escapeHtml(capital(nameOf(l)))}</b><span>${escapeHtml(lifeInWords(life))}</span></button>`;
   const takesFolders = 'webkitdirectory' in HTMLInputElement.prototype && !touch.matches;
   const drops = touch.matches ? '' : ', or drop them anywhere';
-  showLegend(false);
+  showLegend(isNarrow() ? false : undefined);
+  showKeys(false);
   panel.innerHTML = [
     '<strong>Lives</strong><button class="close" data-do="close" aria-label="Close">×</button>',
     ordersHtml(),
     `<div class="list">${saved.map(lineOf).join('')}</div>`,
     `<p>To open one of yours, choose the files of a folder of <i>sirisys_runs</i>, a life saved from here or a report of <i>live_c2.py</i>${drops}. They do not leave this machine.</p>`,
-    `<div class="buttons">${action('files', 'Choose files', '', 'choose-files')}${takesFolders ? action('files', 'Choose a folder', '', 'choose-folder') : ''}</div>`,
+    `<div class="buttons">${takesFolders ? action('files', 'Choose a folder', '', 'choose-folder') : ''}${action('files', 'Choose files', takesFolders ? 'quiet' : '', 'choose-files')}</div>`,
     '<input type="file" id="choose-files" multiple hidden><input type="file" id="choose-folder" webkitdirectory hidden>',
   ].join('');
   for (const id of ['choose-files', 'choose-folder'])
@@ -7415,7 +7899,7 @@ $('lives').onclick = (event) => {
   const button = event.target.closest('button');
   if (button) LIVES_ACTIONS[button.dataset.do]?.(button.dataset.with);
 };
-$('life-name').onclick = $('life-name-narrow').onclick = () => {
+$('life-name').onclick = () => {
   if ($('lives').hidden) showLives();
   else $('lives').hidden = true;
 };
@@ -7446,7 +7930,7 @@ function setView(name) {
   markView();
   for (const one of VIEWS) stage.classList.toggle(one, one === view);
   $('measures').hidden = view !== 'measures';
-  for (const id of ['zoom-out', 'zoom-in', 'help']) $(id).disabled = view === 'measures';
+  $('gaze').hidden = view === 'measures';
   overlay.setAttribute('aria-label', CAPTIONS[view][0]);
   hovered = null;
   if (quoted) showQuote('');
@@ -7481,61 +7965,64 @@ function setView(name) {
   stir(1800);
 }
 
-// ── the legend: what each thing is and, in the scene, that thing alone ───────
-const TOUCH_GESTURES = [
-  ['Drag', 'turn'],
-  ['Pinch', 'zoom'],
-  ['Tap', 'a construct'],
-];
-const GESTURES = [
-  ['Drag', 'turn'],
-  ['Wheel, or pinch', 'zoom'],
-  ['Click', 'a construct'],
-  ['Space', 'pause'],
-  ['← →', 'a cycle; with Shift, a breath'],
-  ['W A S D', 'turn'],
-  ['Q E', 'the event before, the next'],
-  ['1 2 3 4', 'the four views'],
-  ['/', 'find a crystal'],
-  ['N', 'the next crystal'],
-  ['0', 'back to the framing'],
-  ['O', 'the lives'],
-  ['F', 'full screen'],
-];
+// ── the legend: what each thing is, how many there are and, in the scene, that thing alone ──
 
 /** Show the legend of the view, or not; without saying which, as the reader left it or as the width allows. */
 function showLegend(open) {
   if (open !== undefined) legendOpen = open;
-  const byItself = width >= 1100 && height >= 560 && view === 'field' && ready;
-  const shows = (legendOpen ?? byItself) && view !== 'measures';
+  const apart = width / 2 - limitRadius > 310; // it would not cover the field
+  const byItself = apart && height >= 620 && view === 'field' && ready;
   const legend = $('legend');
-  legend.hidden = !shows;
-  $('help').setAttribute('aria-pressed', shows);
-  if (!shows) return;
+  const offered = ready && view !== 'measures';
+  legend.hidden = !offered || !(legendOpen ?? byItself);
+  legendWidth = !legend.hidden && !isNarrow() ? legend.offsetLeft + legend.offsetWidth : 0;
+  stir();
+  $('legend-open').hidden = !offered || !legend.hidden;
+  if (legend.hidden) return;
   if (isNarrow() && chosen >= 0) choose(-1);
   const inLanes = view === 'life' && !!lives[shown]?.lanes;
   const [title, caption] = inLanes ? LANES_CAPTION : CAPTIONS[view];
-  const icon = (name) => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICONS[name]}</svg>`;
-  let things;
-  if (view === 'life') {
-    const list = inLanes ? LANES_LEGEND : LIFE_LEGEND;
-    things = (words ? [...list, QUESTION_LEGEND] : list).map(
-      ([name, what]) => `<span>${icon(name)}${what}</span>`,
-    );
-  } else
-    things = FIELD_LEGEND.map(
-      ([name, what]) =>
-        `<button data-thing="${name}" aria-pressed="${isolated === name}">${icon(name)}${what}</button>`,
-    );
-  const gestures = (touch.matches ? TOUCH_GESTURES : GESTURES)
-    .map(([gesture, what]) => `<dt>${gesture}</dt><dd>${what}</dd>`)
-    .join('');
-  const help = `<dl class="gestures">${gestures}</dl><button class="quiet" id="measure-frames">Measure the frame rate, 17 seconds</button>`;
   legend.innerHTML = [
-    `<strong>${title}</strong><p>${caption}</p><div class="things">${things.join('')}</div>`,
-    legendOpen || !byItself ? help : '',
-    isNarrow() || !byItself ? '<button class="close" aria-label="Close">×</button>' : '',
+    `<strong>${title}</strong><button class="close" aria-label="Close the legend">×</button>`,
+    `<p>${caption}</p>`,
+    view === 'life' ? lifeThings(inLanes) : fieldThings(),
   ].join('');
+  showCounts();
+}
+
+const iconOf = (name) => `<svg viewBox="0 0 20 20" aria-hidden="true">${ICONS[name]}</svg>`;
+
+/** The things of the field, by groups: each a button that leaves it alone in the scene. */
+function fieldThings() {
+  const thing = ([name, what]) =>
+    `<button data-thing="${name}" aria-pressed="${isolated === name}">${iconOf(name)}<span>${what}</span><b></b></button>`;
+  return FIELD_LEGEND.map(
+    ([group, things]) => `<h4>${group}</h4><div class="things">${things.map(thing).join('')}</div>`,
+  ).join('');
+}
+
+/** The things of the chart: they are only named. */
+function lifeThings(inLanes) {
+  const list = inLanes ? LANES_LEGEND : LIFE_LEGEND;
+  const things = (words ? [...list, QUESTION_LEGEND] : list).map(
+    ([name, what]) => `<div>${iconOf(name)}<span>${what}</span></div>`,
+  );
+  return `<div class="things">${things.join('')}</div>`;
+}
+
+/** Put in the legend how many of each thing there are in the cycle in view, without the Zero Points. */
+function showCounts() {
+  if ($('legend').hidden || view === 'life' || !rows[cycle]) return;
+  const counts = { umbra: 0, unit: 0, crystal: 0, conflict: 0, true: 0, false: 0, both: 0, neither: 0 };
+  eachConstruct(rows[cycle], (i, layer) => {
+    if (!isZeroPoint(i)) counts[legendNameOf(i, { layer })]++;
+  });
+  eachEdge(rows[cycle], (_source, _target, state) => counts[STATES[state].toLowerCase()]++);
+  for (const button of $('legend').querySelectorAll('[data-thing]')) {
+    const count = counts[button.dataset.thing];
+    writeIn(button.lastChild, count === undefined ? '' : thousands(count));
+    button.classList.toggle('none', count === 0);
+  }
 }
 
 /** Show one thing of the legend alone; again, everything. */
@@ -7552,17 +8039,98 @@ function isolate(name) {
 $('legend').onclick = (event) => {
   const button = event.target.closest('button');
   if (!button) return;
-  if (button.id === 'measure-frames') measureFrames();
-  else if (button.className === 'close') {
+  if (button.className === 'close') {
     showLegend(false);
-    $('help').focus();
+    $('legend-open').focus();
   } else isolate(button.dataset.thing);
+};
+$('legend-open').onclick = () => showLegend(true);
+
+// ── the keys and the gestures, told ──────────────────────────────────────────
+const TOUCH_GESTURES = [
+  [
+    'With the hand',
+    [
+      ['Drag', 'turn the field; in Life, move along the cycles'],
+      ['Pinch', 'zoom'],
+      ['Tap', 'choose a construct; the empty field, let it go'],
+    ],
+  ],
+];
+const GESTURES = [
+  [
+    'With the mouse',
+    [
+      ['Drag', 'turn'],
+      ['Wheel, pinch', 'zoom'],
+      ['Click', 'choose a construct'],
+    ],
+  ],
+  [
+    'The time',
+    [
+      ['Space', 'pause, or go on'],
+      ['← →', 'a cycle; with Shift, a breath'],
+      ['Q E', 'the event before, the next'],
+    ],
+  ],
+  [
+    'The gaze',
+    [
+      ['W A S D', 'turn'],
+      ['+ −', 'zoom'],
+      ['0', 'back to the framing'],
+    ],
+  ],
+  [
+    'The page',
+    [
+      ['1 2 3 4', 'the four views'],
+      ['N', 'the next crystal'],
+      ['/', 'find a crystal'],
+      ['L', 'the legend'],
+      ['O', 'the lives'],
+      ['F', 'full screen'],
+      ['Esc', 'let go of what is open or chosen'],
+    ],
+  ],
+];
+
+/** Show the keys and the gestures, or put them away. */
+function showKeys(open) {
+  const panel = $('keys');
+  panel.hidden = !open;
+  $('help').setAttribute('aria-pressed', open);
+  if (!open) return;
+  $('lives').hidden = true;
+  const keyOf = (key) =>
+    key
+      .split(' ')
+      .map((k) => `<kbd>${k}</kbd>`)
+      .join('');
+  const lineOf = ([key, what], byHand) => `<dt>${byHand ? key : keyOf(key)}</dt><dd>${what}</dd>`;
+  const groups = (touch.matches ? TOUCH_GESTURES : GESTURES).map(
+    ([group, keys], g) =>
+      `<section><h4>${group}</h4><dl>${keys.map((line) => lineOf(line, !g)).join('')}</dl></section>`, // the first, by hand
+  );
+  const measure =
+    ready && view !== 'measures'
+      ? '<button class="quiet" id="measure-frames">Measure the frame rate, 17 seconds</button>'
+      : '';
+  panel.innerHTML = `<strong>Keys and gestures</strong><button class="close" aria-label="Close">×</button><div class="groups">${groups.join('')}</div>${measure}`;
+}
+
+$('keys').onclick = (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  showKeys(false);
+  if (button.id === 'measure-frames') measureFrames();
+  else $('help').focus();
 };
 
 // ── the buttons ──────────────────────────────────────────────────────────────
 const PLAY_ICON = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 const PAUSE_ICON = '<svg viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/></svg>';
-const NEXT_SPEED = { 1: 4, 4: 0.25, 0.25: 1 };
 const ZOOM_STEP = 1.35;
 
 /** Put on the button what a press will do. */
@@ -7581,13 +8149,6 @@ function togglePlaying() {
   }
   markPlaying();
   stir();
-}
-
-/** Put on the button the speed there is. */
-function markSpeed() {
-  const slow = speed === 0.25;
-  $('speed').textContent = slow ? '¼×' : `${speed}×`;
-  $('speed').setAttribute('aria-label', `Speed, ${slow ? 'a quarter' : speed}. Change it`);
 }
 
 /** Come closer, or go away: in Life, showing fewer cycles or more. */
@@ -7622,15 +8183,16 @@ $('views').onclick = (event) => {
   const button = event.target.closest('button');
   if (button) setView(button.dataset.view);
 };
-$('help').onclick = () => showLegend($('legend').hidden);
+$('help').onclick = () => showKeys($('keys').hidden);
+$('reframe').onclick = reframe;
 $('zoom-in').onclick = () => zoomBy(ZOOM_STEP);
 $('zoom-out').onclick = () => zoomBy(1 / ZOOM_STEP);
 $('play').onclick = togglePlaying;
 $('step-back').onclick = () => stepBy(-1);
 $('step-on').onclick = () => stepBy(1);
-$('speed').onclick = () => {
-  speed = NEXT_SPEED[speed];
-  markSpeed();
+$('speed').onchange = ({ target }) => {
+  speed = +target.value;
+  overlay.focus({ preventScroll: true });
 };
 $('full-screen').onclick = () => setFull(!full);
 $('event').onclick = () => {
@@ -7897,6 +8459,7 @@ function chooseCrystal(d) {
 /** Let go of one thing at a time; false if there is nothing to let go of. */
 function letGo() {
   if (!$('lives').hidden) $('lives').hidden = true;
+  else if (!$('keys').hidden) showKeys(false);
   else if (chosen >= 0) choose(-1);
   else if (isolated) showAll();
   else if (legendOpen) showLegend(false);
@@ -7936,7 +8499,8 @@ const KEYS = {
   f: () => setFull(!full),
   o: () => $('life-name').click(),
   '/': searchCrystals,
-  '?': () => showLegend($('legend').hidden),
+  l: () => showLegend($('legend').hidden),
+  '?': () => showKeys($('keys').hidden),
   Escape: letGo,
 };
 addEventListener('keydown', (event) => {
@@ -7963,17 +8527,18 @@ let sceneOpacity = 0;
 /** Lay out what goes under the readings: the limit, in Field, and the chart. */
 function layOut() {
   const readings = $('readings');
-  const under = readings.offsetTop + readings.offsetHeight;
+  const foot = readings.offsetTop + readings.offsetHeight;
   const narrow = isNarrow();
-  stage.style.setProperty('--under-readings', `${under - 12}px`);
-  readingsBottom = under - (narrow ? 14 : 26);
+  stage.style.setProperty('--under-readings', `${foot - 12}px`);
+  readingsBottom = foot - (narrow ? 14 : 26);
   if (view === 'life') {
-    const compares = narrow && !$('compare-life').parentNode.hidden;
-    readingsBottom = narrow ? readingsBottom + (compares ? 34 : 0) : Math.max(readingsBottom, 50);
+    readingsBottom = stacked.matches ? readingsBottom + 44 : Math.max(readingsBottom, 50); // the zoom goes between
   }
   const tall = width < height * 1.15;
   const top = tall ? readingsBottom - 14 : 8;
-  const bottom = height - 36;
+  // Under the limit go, on a phone, the controls of the gaze; and with a model, its words
+  const under = height > 540 && (stacked.matches || words) ? (stacked.matches ? 98 : 86) : 36;
+  const bottom = height - under;
   limitRadius = Math.max(50, Math.min(width / 2 - 20, (bottom - top) / 2 - 18));
   limitY = (top + bottom) / 2;
   if (tall) limitY = Math.max(limitY, Math.min(bottom - limitRadius - 18, height * 0.54));
@@ -7990,7 +8555,10 @@ function resize() {
   sceneScale = Math.min(density, Math.sqrt(2.6e6 / (width * height)));
   pacing.settled = false;
   layOut();
-  if (!ready) return;
+  if (!ready) {
+    drawGauge(0);
+    return;
+  }
   showLegend();
   drawTimeline();
   if (chosen >= 0) showCard();
@@ -8164,6 +8732,15 @@ function drawGauge(share) {
     overlayPen.arc(width / 2, height / 2, radius, -Math.PI / 2, -Math.PI / 2 + turn);
     overlayPen.stroke();
   }
+  overlayPen.strokeStyle = '#2a2f3a';
+  for (const degrees of LIMIT_MARKS) {
+    const [x, y] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+    const long = degrees % 90 ? 5 : 10;
+    overlayPen.beginPath();
+    overlayPen.moveTo(width / 2 + x * (radius - long), height / 2 + y * (radius - long));
+    overlayPen.lineTo(width / 2 + x * (radius + long), height / 2 + y * (radius + long));
+    overlayPen.stroke();
+  }
 }
 
 /** Leave the stage empty, saying what is coming. */
@@ -8171,10 +8748,11 @@ function clearStage(text) {
   ready = false;
   $('wait').hidden = false;
   askInstead(text, []);
-  for (const id of ['readings', 'news', 'card', 'nothing']) $(id).hidden = true;
+  for (const id of ['readings', 'event', 'card', 'nothing', 'gaze', 'keys', 'now']) $(id).hidden = true;
   sceneCanvas.style.opacity = sceneOpacity = 0;
   showLegend(false);
   legendOpen = null;
+  $('legend-open').hidden = true;
   drawGauge(0);
 }
 
@@ -8290,7 +8868,8 @@ function beginLife(life) {
   ready = true;
   app.classList.remove('bare');
   $('wait').hidden = true;
-  $('readings').hidden = $('news').hidden = !life.scene;
+  $('readings').hidden = !life.scene;
+  $('gaze').hidden = view === 'measures';
   $('event').hidden = false;
   if (!greeted) greet();
   tide.phase = (life.phase[cycle] ?? (rows[cycle]?.[BREATH][1] || 0)) / 1000;
@@ -8314,9 +8893,8 @@ function beginLife(life) {
 function greet() {
   greeted = true;
   $('event').textContent = touch.matches
-    ? 'Drag, pinch or tap a construct'
-    : 'Drag to turn, click a construct, press ? for the rest';
-  $('event-before').hidden = $('event-next').hidden = true;
+    ? 'Drag to turn, tap a construct to know it'
+    : 'Drag to turn, click a construct to know it';
   setTimeout(firstGesture, 12e3);
 }
 
@@ -8338,7 +8916,7 @@ function offerComparison(l) {
 
 /** Say which life is in view. */
 function showName({ name }) {
-  $('life-name').textContent = $('life-name-narrow').textContent = capital(name);
+  $('life-name').textContent = capital(name);
   document.title = `${capital(name)} — STRATA`;
 }
 
@@ -8364,7 +8942,7 @@ async function measureFrames() {
   isolated = null;
   choose(-1);
   speed = 1;
-  markSpeed();
+  $('speed').value = speed;
   if (!playing) togglePlaying();
   if (cycle < 200) goTo(Math.min(640, cycles - 1), true);
   box.hidden = false;
@@ -8391,7 +8969,7 @@ async function measureFrames() {
   frameProbe = null;
   setView(before.view);
   speed = before.speed;
-  markSpeed();
+  $('speed').value = speed;
   span = before.span;
   if (playing !== before.playing) togglePlaying();
   const size = `${Math.round(width)} × ${Math.round(height)} at ${fixed(sceneScale, 2)}`;
@@ -8466,7 +9044,7 @@ new IntersectionObserver(([entry]) => {
 startWebGL();
 markView();
 markPlaying();
-markSpeed();
+$('full-screen').hidden = !document.fullscreenEnabled && self === top; // on an iPhone the page fills it already
 requestAnimationFrame(frame);
 start();
 </script>
