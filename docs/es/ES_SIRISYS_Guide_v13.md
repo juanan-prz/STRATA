@@ -114,7 +114,7 @@ Después abre `http://127.0.0.1:8000` (una repetición, `http://127.0.0.1:8001`)
 | `--profile minimal` | Sin narración ni percepto de la hora del día: el campo solo percibe la máquina en la que corre (`standard` por defecto) |
 | `--delay-ms N` | Pausa entre ciclos, en milisegundos (80 por defecto; ninguna en una repetición) |
 | `--replay EJECUCIÓN` | Vuelve a vivir una ejecución grabada y compara su ledger: su carpeta en `sirisys_runs/`, `last`, la última, o un informe de `live_c2.py` (§3.3) |
-| `--host` | Dirección en la que escucha (por defecto `127.0.0.1`: solo esta máquina) |
+| `--host` | Dirección en la que escucha (por defecto `127.0.0.1`: solo esta máquina). Las páginas de otros sitios abiertas en el mismo navegador no pueden darle órdenes |
 | `--port` | Puerto web (8000 por defecto; 8001 para una repetición) |
 
 **No hay semilla.** El framework no tiene generador pseudoaleatorio: cada elección se deriva de la cabeza del ledger y de la cuestión que se decide. Con `--stream N` y sin modelo, dos ejecuciones son idénticas; con `live`, las lecturas de la propia máquina hacen única cada ejecución.

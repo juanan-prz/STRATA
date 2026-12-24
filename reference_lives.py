@@ -37,10 +37,8 @@ HERE = Path(__file__).resolve().parent
 PAGE = HERE / "Sirisys_Visualizer.html"
 PLACE = re.compile(r'(<script type="text/plain" id="reference">)([^<]*)(</script>)')
 STREAMS, CYCLES = 24, 10_000
-PROFILES = {
-    "minimal": False,
-    "standard": True,
-}  # whether it perceives the hour (without a model, all they differ in)
+# Whether each profile perceives the hour: without a model, all they differ in
+PROFILES = {"minimal": False, "standard": True}
 EVERY = 20  # cycles between two readings of the population
 
 

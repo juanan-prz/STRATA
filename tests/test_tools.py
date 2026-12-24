@@ -708,7 +708,8 @@ with contextlib.redirect_stdout(io.StringIO()):
     srv.serve(srv.parse_args(['--delay-ms', '0']))
 routes = uvicorn.APP.routes
 class Request:
-    def __init__(self, body): self.body = body
+    def __init__(self, body, origin='http://here'):
+        self.body, self.headers = body, {{'origin': origin, 'host': 'here'}}
     async def json(self):
         if self.body is None: raise ValueError('no body')
         return self.body
@@ -716,6 +717,8 @@ async def go():
     control = routes[('POST', '/api/control/{{action}}')]
     replies = [(await control(action, Request(body))).content
                for action, body in (('play', None), ('reset', {{'stream': 'abc'}}), ('pause', [1, 2]))]
+    foreign = [(await control('play', Request(None, origin))).status_code
+               for origin in ('http://elsewhere', 'null')]
     # two malformed messages; the life followed from its start, one step, half a second for its
     # message; then play, and a step while playing: one more cycle and the engine pauses itself;
     # then another run followed; then, with a margin for a machine under load, the client goes
@@ -725,6 +728,7 @@ async def go():
                         json.dumps({{'action': 'play'}}), 0.3, json.dumps({{'action': 'step'}}), 1.5,
                         follow('another'), 0.5]
     class Socket:
+        headers = {{'host': 'here'}}
         async def accept(self): pass
         async def send_text(self, text): sent.append(json.loads(text))
         async def receive_text(self):
@@ -733,13 +737,19 @@ async def go():
                 if isinstance(item, str): return item
                 await asyncio.sleep(item)
             raise fastapi.WebSocketDisconnect()
+    class Foreign:
+        headers = {{'host': 'here', 'origin': 'http://elsewhere'}}
+        async def accept(self): foreign.append('accepted')
+        async def close(self): foreign.append('closed')
+    await asyncio.wait_for(routes[('WS', '/ws')](Foreign()), 10)
     await asyncio.wait_for(routes[('WS', '/ws')](Socket()), 10)
     get = lambda path, *a, **k: routes[('GET', path)](*a, **k)
     cycles = [m['cycle'] for m in sent if m['type'] == 'cycle']
     table, *rows = gzip.decompress(get('/api/life/{{j}}', 0).content).decode().splitlines()
     since = json.loads(get('/api/since/{{cycle}}', 1, run=name).content)
     async with uvicorn.APP.lifespan(uvicorn.APP): pass
-    print(json.dumps({{'replies': replies, 'sent': [m['type'] for m in sent], 'cycles': cycles,
+    print(json.dumps({{'foreign': foreign, 'replies': replies,
+                      'sent': [m['type'] for m in sent], 'cycles': cycles,
                       'heading': json.loads(get('/api/life').content)[0], 'rows': len(rows),
                       'beyond': get('/api/life/{{j}}', 7).status_code,
                       'since': [m['cycle'] for m in since],
@@ -758,12 +768,14 @@ output = (p.stdout + p.stderr).strip()
 web = json.loads(p.stdout.strip().splitlines()[-1]) if p.returncode == 0 and p.stdout.strip() else {}
 replies, sent = web.get("replies", [{}] * 3), web.get("sent", [])
 check(
-    "malformed control requests get an answer, not an error (a bad stream, a body that is not an object)",
+    "malformed control requests get an answer, not an error (a bad stream, a body that is not an object); "
+    "and the page of another site neither orders the engine nor follows its life",
     replies[0].get("ok")
     and replies[1].get("ok") is False
     and "stream" in replies[1].get("error", "")
-    and replies[2] == {"ok": True, "running": False},
-    str(replies)[:90] if web else output[-90:],
+    and replies[2] == {"ok": True, "running": False}
+    and web["foreign"] == [403, 403, "closed"],
+    f"{web['foreign']} {replies}"[:90] if web else output[-90:],
 )
 lived_there = web.get("cycles", [])
 check(
@@ -1768,7 +1780,7 @@ page = (ROOT / "Sirisys_Visualizer.html").read_text(encoding="utf-8")
 
 def declared(name: str) -> Any:  # noqa: ANN401 — a number, a string or a list
     """Return the value of the page's `const <name> = …`: a number, or a list of literals."""
-    found = re.search(rf"^(?:const |  ){name} = (.*?)[;,]\s*(?://[^\n]*)?\n", page, re.MULTILINE | re.DOTALL)
+    found = re.search(rf"^const {name} = (.*?);\s*(?://[^\n]*)?\n", page, re.MULTILINE | re.DOTALL)
     return json.loads(found[1].replace("'", '"')) if found else None
 
 
@@ -1805,7 +1817,7 @@ def relations_of(kind: str) -> set[str]:
     return set(re.findall(r'"([A-Z]+)"', found[1] if found else ""))
 
 
-read_in_page = [set(re.findall(r"'([A-Z]+)'", found)) for found in re.findall(r"n\((\[[^\]]*\])\)", page)]
+read_in_page = [set(declared(name) or ()) for name in ("LEMNISCATE_RELATIONS", "OMEGA_RELATIONS")]
 check(
     "the page tells the framework's own names: the Zero Points, the conflicts, the approaches to the "
     "Sombunal, the I and its negative, and the relations of the LEMNISCATE mode",
@@ -1870,20 +1882,23 @@ check(
 # against what the view recorded as the run was lived
 node = shutil.which("node")
 if node:
-    reader = page[page.index("/* ── Places ──") : page.index("/* ── Helpers")]
-    reader += page[page.index("/* ── Reading a ledger ──") : page.index("/* ── Measures")]
+    reader = page[page.index("// WHAT A RECORDING HOLDS") : page.index("// SMALL TOOLS")]
+    reader += page[page.index("// READING A LEDGER") : page.index("// MEASURES")]
     (stub / "reader.mjs").write_text(
         "import fs from 'fs';\nconst clamp = (x, a, b) => Math.max(a, Math.min(b, x));\n"
+        "const nap = () => new Promise((resolve) => setTimeout(resolve));\n"
         f"{reader}\nconst [, , folder, altered] = process.argv;\n"
         "const file = (f) => new Blob([fs.readFileSync(f)]);\n"
-        "const life = await readLedger([{ blob: file(folder + '/ledger.jsonl'), gz: false }], () => {});\n"
-        "const wrong = await readLedger([{ blob: file(altered), gz: false }], () => {});\n"
+        "const life = await readLedger([{ blob: file(folder + '/ledger.jsonl') }]);\n"
+        "const wrong = await readLedger([{ blob: file(altered) }]);\n"
         "const state = JSON.parse(fs.readFileSync(folder + '/state.json', 'utf8'));\n"
-        "const tide = tideOf(life), last = instantOf(state, life.M, life.at);\n"
-        "const { n, b, c, d, g } = life.M;\n"
-        "console.log(JSON.stringify({ count: life.count, head: life.head, bad: life.bad, len: life.len,\n"
-        "  wrong: wrong.bad, row: last.row, name: n, tide,\n"
-        "  crystals: n.map((x, i) => [x, b[i], c[i], d[i], g[i]]).filter((x) => x[2] >= 0) }));\n",
+        "const tide = tideOf(life), last = instantOf(state, life.constructs);\n"
+        "const { name, born, formed, concluded, generation } = life.constructs;\n"
+        "const { count, head, broken, length } = life;\n"
+        "console.log(JSON.stringify({ count, head, broken, length, name, tide,\n"
+        "  wrong: wrong.broken, row: last.row,\n"
+        "  crystals: name.map((n, i) => [n, born[i], formed[i], concluded[i], generation[i]])\n"
+        "    .filter((crystal) => crystal[2] >= 0) }));\n",
         encoding="utf-8",
     )
     proofs = (first_run / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
@@ -1911,7 +1926,7 @@ if node:
         by(known[2], 5)
     )
     off = (
-        [abs(a - b) for a, b in zip(found["tide"]["tol"], as_seen[1]["tol"], strict=True)]
+        [abs(a - b) for a, b in zip(found["tide"]["tolerance"], as_seen[1]["tol"], strict=True)]
         if found
         else [9999]
     )
@@ -1920,9 +1935,9 @@ if node:
         "its cycles and its generation; from the state, the last instant, construct by construct and edge by "
         "edge; the tolerance, near what it was; and in a ledger with one proof changed, which one",
         found
-        and (found["bad"], found["count"], found["head"][:16])
+        and (found["broken"], found["count"], found["head"][:16])
         == (None, as_seen[0]["proofs"], as_seen[0]["head"])
-        and found["len"] == as_seen[0]["cycles"]
+        and found["length"] == as_seen[0]["cycles"]
         and sorted(c for c in found["crystals"] if c[0] not in S.ZERO_POINTS)
         == sorted([n, b, c, d, g] for n, b, c, d, _, g, _ in as_seen[1]["cr"])
         and same_constructs

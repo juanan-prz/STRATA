@@ -151,6 +151,11 @@ BOTH_FLOOR, MIN_REFERENCES = _prune_default("both_floor"), _prune_default("min_r
 EXCHANGE_QUANTUM = getattr(S.TetralemmaEngine, "EXCHANGE_QUANTUM", None)
 
 
+# =============================================================================
+# INTEGRITY: the framework's own laws, before anything is measured
+# =============================================================================
+
+
 def integrity_checks() -> tuple[dict[str, bool], str]:
     """Check, in the loaded framework, the mechanisms this report measures.
 
@@ -234,6 +239,11 @@ def integrity_checks() -> tuple[dict[str, bool], str]:
         is not None,
     }
     return checks, hashlib.sha256(src.encode()).hexdigest()[:16]
+
+
+# =============================================================================
+# THE ARMS: what the model is given to touch, in each
+# =============================================================================
 
 
 class ArmIntermediary(S.LLMIntermediary):
@@ -337,6 +347,11 @@ def meaningless(length: int, key: str) -> str:
     letters = "".join(chr(ord("a") + int(c, 16)) for c in digits)
     text = " ".join(letters[i : i + 6] for i in range(0, len(letters), 6))[:length]
     return text[:-1] + letters[0] if text.endswith(" ") else text
+
+
+# =============================================================================
+# A LIFE, MEASURED
+# =============================================================================
 
 
 def cycle_metrics(ss: "Session") -> "Record":
@@ -573,6 +588,11 @@ def run_arm(
     }
 
 
+# =============================================================================
+# WHAT THE LIVES SAY TOGETHER
+# =============================================================================
+
+
 def summarize(runs: "list[Record]") -> "Record":
     """Summarize one arm.
 
@@ -650,6 +670,11 @@ def compare_runs(a: "Record", b: "Record") -> "Record":
         "diverged_at_cycle": parted,
         "example_different_answers": example,
     }
+
+
+# =============================================================================
+# THE COMMAND LINE AND THE CONSOLE
+# =============================================================================
 
 
 class Console:
@@ -800,6 +825,11 @@ def print_header(
     else:
         log(f"  cycles x seeds     : {args.cycles} x {args.seeds}")
     log(f"  both_floor {BOTH_FLOOR}  min_references {MIN_REFERENCES}  quantum {EXCHANGE_QUANTUM}")
+
+
+# =============================================================================
+# THE RUN
+# =============================================================================
 
 
 def check_model(

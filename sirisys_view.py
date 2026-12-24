@@ -82,6 +82,7 @@ if TYPE_CHECKING:  # the static checkers read the current framework; at run time
 
     Vector = NDArray[np.float64]
 
+# ── the recording ────────────────────────────────────────────────────────────
 FORMAT = 1  # of the recording: a view refuses a later one
 CYCLES = 1000  # cycles in a stretch
 KEPT = 1000  # cycles whose messages are kept for the views that follow the life
@@ -91,12 +92,10 @@ STATES = ("TRUE", "FALSE", "BOTH", "NEITHER", "CONFLICT")  # by the number a row
 COLUMNS = ("id", "n", "l", "b", "c", "d", "s", "g", "h", "x", "y", "u", "k")
 TENSION_SHOWN = 9.99  # the most a tension is told as, against what its layer is asked
 
+# ── places (N3) ──────────────────────────────────────────────────────────────
 DEPTH = 0.35  # how far the breath draws the field in: the framework's BREATH_DEPTH, here of a distance
-SELF = (
-    0.21,
-    0.08,
-    0.17,
-)  # the I's path around the center: half-widths of its lemniscate, seen from the front
+# The I's path around the center: the half-widths of its lemniscate, seen from the front
+SELF = (0.21, 0.08, 0.17)
 NEAR, FAR = 0.30, 0.95  # no construct is placed nearer the center, nor farther (the limit is 1: TMC p.8)
 APART = 0.375  # two constructs closer than this push each other away
 STEPS = 12  # of the relaxation, each cycle
@@ -105,6 +104,11 @@ STEPS = 12  # of the relaxation, each cycle
 def compact(value: object) -> str:
     """Write a value as the recording does: JSON, without spaces."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+# =============================================================================
+# PLACES (at the top of this file)
+# =============================================================================
 
 
 def _hash(text: str, salt: int) -> float:
@@ -211,6 +215,11 @@ class Places:
         return p
 
 
+# =============================================================================
+# A LIFE, READ CYCLE BY CYCLE
+# =============================================================================
+
+
 @dataclass(slots=True)
 class Seen:
     """What the view knows of one construct of the life."""
@@ -228,9 +237,8 @@ class Seen:
     operand: int = 0  # times it has been an operand
     products: int = 0
     before: tuple[int, int] = (0, 0)  # operand and products, before the open stretch
-    left: list[int] = field(
-        default_factory=list[int]
-    )  # a crystal's: cycle, value, each time the value changes
+    # What a crystal has left: cycle, value, each time the value changes
+    left: list[int] = field(default_factory=list[int])
 
     def columns(self) -> tuple[object, ...]:
         """Return its entry in each of COLUMNS."""
@@ -747,6 +755,11 @@ class LifeView:
                 (folder / f"view.{j:06d}.jsonl.gz").write_bytes(data)
         self.folder = folder
         self._write_heading()
+
+
+# =============================================================================
+# THE LIVES A FOLDER OF RUNS KEEPS
+# =============================================================================
 
 
 def saved_lives(runs: Path) -> "list[Record]":

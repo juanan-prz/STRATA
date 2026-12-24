@@ -114,7 +114,7 @@ Then open `http://127.0.0.1:8000` (a replay: `http://127.0.0.1:8001`). `Ctrl+C` 
 | `--profile minimal` | No narration and no time-of-day percept: the field perceives only the machine it runs on (`standard` by default) |
 | `--delay-ms N` | Pause between cycles, in milliseconds (default 80; none in a replay) |
 | `--replay RUN` | Lives a recorded run again and compares its ledger: its folder in `sirisys_runs/`, `last`, the latest, or a report of `live_c2.py` (§3.3) |
-| `--host` | Address to listen on (default `127.0.0.1`: this machine only) |
+| `--host` | Address to listen on (default `127.0.0.1`: this machine only). The pages of other sites open in the same browser cannot give it orders |
 | `--port` | Web port (default 8000; 8001 for a replay) |
 
 **No seed.** The framework has no pseudo-random generator: every choice derives from the ledger head and the question being decided. With `--stream N` and no model, two runs are identical; with `live`, the machine's own readings make each run unique.

@@ -45,7 +45,8 @@ INTERFACE (what the visualizer uses)
                                  {"type": "stale", "run": <run>} if they are no longer kept or it is
                                  not the life in progress: read the life again; any other
                                  {"action": ...} is a control, answered with an ack
-  Any number of views can follow a life, each from where it is.
+  Any number of views can follow a life, each from where it is. A page of another
+  site, open in the same browser, can neither order nor follow it.
 
 THE CRITERIA
   The engine measures the instance as run_report.py does (sirisys_measures.
@@ -114,12 +115,13 @@ import tempfile
 import threading
 import time
 from collections import deque
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Mapping
 from importlib.util import find_spec
 from itertools import groupby
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NoReturn, cast
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -169,6 +171,11 @@ MODEL_HINTS = {
 log = logging.getLogger("sirisys")
 
 
+# =============================================================================
+# WHAT CAN BE PERCEIVED
+# =============================================================================
+
+
 def parse_stream(value: object) -> int | None:
     """Read a stream: 'live' (this machine's percepts) → None; N → the synthetic stream N.
 
@@ -204,6 +211,11 @@ def _stream_arg(value: str) -> int | None:
 def _framework_sha() -> str:
     """Return the sha256[:16] of the framework that runs."""
     return hashlib.sha256(FRAMEWORK.path.read_bytes()).hexdigest()[:16]
+
+
+# =============================================================================
+# THE EXPERIMENT: a life as it is lived
+# =============================================================================
 
 
 class ExperimentEngine:
@@ -574,7 +586,9 @@ class ExperimentEngine:
         log.info("Experiment state saved to %s", self.run_dir)
 
 
-# ── REPLAY (at the top of this file) ─────────────────────────────────────
+# =============================================================================
+# REPLAY (at the top of this file)
+# =============================================================================
 
 
 class RecordedFailure(Exception):  # noqa: N818 — what the run recorded, not an error of the replay
@@ -934,9 +948,8 @@ class ReportReplay(ReplayEngine):
             lines.append({"cycle": cycle, "answers": [answer for *_, answer in of_cycle]})
         percepts = [{"cycle": n, "percepts": line} for n, line in enumerate(report["percept_sequence"])]
         records = {PerceptRecord.FILE: percepts, "criteria.json": [{"result": report["criteria"]}]}
-        if (
-            not answered or len(labels) == report["llm_calls"]
-        ):  # else some call left no label: which, is not known
+        # With fewer labels than calls, some left none, and which is not known
+        if not answered or len(labels) == report["llm_calls"]:
             records[AnswerRecord.FILE] = lines
         for file, entries in records.items():
             text = "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries)
@@ -965,6 +978,22 @@ class ReportReplay(ReplayEngine):
             return
         shutil.copytree(self.source, self.place)
         log.info("The life of the report is now a run: %s", self.place)
+
+
+# =============================================================================
+# THE INTERFACE (at the top of this file)
+# =============================================================================
+
+
+def _foreign(headers: Mapping[str, str]) -> bool:
+    """Whether a request comes from the page of another site, open in the same browser.
+
+    A browser says in Origin which page asks; the page of this server has its own
+    host there. No other site may hold, end or follow a life. What is not a
+    browser (curl, a script) sends no Origin.
+    """
+    origin = headers.get("origin")
+    return origin is not None and urlsplit(origin).netloc != headers.get("host")
 
 
 def _options(body: object) -> dict[str, object]:
@@ -1148,6 +1177,8 @@ def create_app(engine: ExperimentEngine) -> "FastAPI":
 
     @app.post("/api/control/{action}")
     async def api_control(action: str, request: Request) -> JSONResponse:
+        if _foreign(request.headers):
+            return JSONResponse({"ok": False, "error": "asked from another site"}, 403)
         body: object = None  # no body, or not JSON: no options
         with contextlib.suppress(ValueError):
             body = await request.json()
@@ -1155,11 +1186,19 @@ def create_app(engine: ExperimentEngine) -> "FastAPI":
 
     @app.websocket("/ws")
     async def ws_endpoint(ws: WebSocket) -> None:
+        if _foreign(ws.headers):
+            await ws.close()
+            return
         await _serve_socket(engine, ws, WebSocketDisconnect)
 
     _serve_life(app, engine)
     _serve_runs(app, engine)
     return app
+
+
+# =============================================================================
+# THE COMMAND LINE
+# =============================================================================
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

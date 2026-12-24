@@ -69,6 +69,11 @@ SAMPLES_KEPT = 10  # the first answers of each kind kept to judge them, and the 
 SYSCTL = "/usr/sbin/sysctl"  # macOS
 
 
+# =============================================================================
+# THE MACHINE
+# =============================================================================
+
+
 def _processor() -> str:
     """Return the processor's name, best effort: sysctl on macOS, /proc/cpuinfo on Linux."""
     try:
@@ -127,6 +132,11 @@ def describe_machine(rec: Result) -> str:
         f"psutil {rec['psutil']}" if rec["psutil"] else "no psutil",
     ]
     return " · ".join(p for p in parts if p)
+
+
+# =============================================================================
+# THE CRITERIA OF A LIFE
+# =============================================================================
 
 
 def _window_means(values: list[float], window: int = WINDOW) -> list[float]:
@@ -313,6 +323,11 @@ class LifeCriteria:
             if held is not True:
                 return held
         return True
+
+
+# =============================================================================
+# THE MODEL: what it said, and whether it answers
+# =============================================================================
 
 
 def prompt_kind(prompt: str) -> str:
@@ -631,6 +646,11 @@ class ModelHealth:
         seconds = time.perf_counter() - t
         llm.history[:] = saved
         return seconds if answer.strip() and health.failures == failures else None
+
+
+# =============================================================================
+# THE RECORDS OF A LIFE: what it perceived, and what the model answered
+# =============================================================================
 
 
 def percepts_line(events: "list[Percept]") -> str:
