@@ -5,7 +5,7 @@
 The experiment engine and what the view reads of a life, the model backends,
 the profiles, the web layer, the model-health watch, the replay of a run, the
 experiment tools (run_report.py, live_c2.py, soak.py, measure_phase3.py), and
-the names and constants the visualizers share with the framework.
+the names and constants the visualizer shares with the framework.
 No API key, no Ollama and no FastAPI needed: a local fake model, and a stub in
 place of the web framework.
 Usage: python3 tests/test_tools.py
@@ -44,6 +44,8 @@ from sirisys_testkit import (
 )
 
 import field_topology
+import reference_lives
+import sirisys_view
 from sirisys_measures import (
     AnswerRecord,
     LifeCriteria,
@@ -1691,276 +1693,178 @@ check(
 )
 
 
-# A view that drifts from the code it shows is wrong without an error anywhere. Each
-# visualizer is one file that opens alone, so the names and constants it shares with
-# the framework are written in it; these checks read them from both files and compare
-# them with the framework and with each other. The formulas the inspector mirrors are
-# not compared here: that needs a browser.
-check.section("7 · The visualizers and the framework")
+# A view that drifts from the code it shows is wrong without an error anywhere. The visualizer is
+# one file that opens alone, so the names and constants it shares with the framework and with
+# sirisys_view.py are written in it: these checks read them there, and run its ledger reader
+# where Node.js is installed.
+check.section("7 · The visualizer and the framework")
+page = (ROOT / "Sirisys_Visualizer.html").read_text(encoding="utf-8")
 
 
-def declared(html: str, name: str) -> str:
-    """Return the right-hand side of a visualizer's top-level `const <name> = …;`."""
-    found = re.search(rf"^const {name} = (.*?);[ \t]*(?://[^\n]*)?\n", html, re.MULTILINE | re.DOTALL)
-    return found.group(1) if found else ""
+def declared(name: str) -> Any:  # noqa: ANN401 — a number, a string or a list
+    """Return the value of the page's `const <name> = …`: a number, or a list of literals."""
+    found = re.search(rf"^(?:const |  ){name} = (.*?)[;,]\s*(?://[^\n]*)?\n", page, re.MULTILINE | re.DOTALL)
+    return json.loads(found[1].replace("'", '"')) if found else None
 
 
-def quoted(text: str) -> list[str]:
-    """Return the single-quoted strings in `text`."""
-    return re.findall(r"'([^']*)'", text)
-
-
-def tokens(html: str) -> dict[str, str]:
-    """Return the colour tokens of a visualizer: the custom properties of its :root."""
-    root = re.search(r":root\s*\{(.*?)\}", html, re.DOTALL)
-    return dict(re.findall(r"(--[\w-]+):\s*([^;]+?)\s*;", root.group(1) if root else ""))
-
-
-views = {
-    name: (ROOT / f).read_text(encoding="utf-8")
-    for name, f in (("live", "Sirisys_Live_Visualizer.html"), ("inspector", "Sirisys_Static_Visualizer.html"))
+shared = {
+    "BREATH_DEPTH": S.BREATH_DEPTH,
+    "BREATH_PERIOD": S.BREATH_PERIOD,
+    "THRESHOLD_UNIT_1": S.THRESHOLD_UNIT_1,
+    "THRESHOLD_APPARENT": S.THRESHOLD_APPARENT,
+    "APPARENT_FLOOR": S.APPARENT_FLOOR,
+    "BOTH_FLOOR": S.BOTH_FLOOR,
+    "DECAY": S.InternalClock.DECAY,
+    "ERA_CAPACITY": S.InternalClock.ERA_CAPACITY,
+    "EXCHANGE_QUANTUM": S.TetralemmaEngine.EXCHANGE_QUANTUM,
+    "STRETCH": CYCLES,
+    "SELF": list(sirisys_view.SELF),
+    "NEAREST": sirisys_view.NEAR,
+    "FARTHEST": sirisys_view.FAR,
+    "APART": sirisys_view.APART,
+    "STATES": [state.name for state in sorted(S.TetraState, key=lambda t: STATES.index(t.name))],
 }
-framework_source = server.FRAMEWORK.path.read_text(encoding="utf-8")
-modes_source = inspect.getsource(S.ConcordancyField.compute_existence_mode)
-framework_names = {
-    "layers": [layer.name for layer in sorted(S.Layer, key=lambda layer: layer.value)],
-    "states": [s.value for s in S.TetraState],
-    "modes": set(re.findall(r'return "([A-Z]+)"', modes_source)),
-    "zero points": set(S.ZERO_POINTS),
-    "anchors": set(S.ANCHORS),
-    "Lagrangian points": {p.value for p in S.LagrangianPoint},
-}
-drift = []
-for view, html in views.items():
-    zero_points = set(quoted(declared(html, "ZERO_POINTS")))
-    anchors = set(quoted(declared(html, "ANCHORS"))) | (
-        zero_points if "...ZERO_POINTS" in declared(html, "ANCHORS") else set()
-    )
-    carried = {
-        "layers": quoted(declared(html, "LAYERS")),
-        "states": quoted(declared(html, "STATES")),
-        "modes": set(quoted(declared(html, "MODES"))),
-        "zero points": zero_points,
-        "anchors": anchors,
-        "Lagrangian points": set(re.findall(r"\b(L\d):", declared(html, "LAGRANGE"))),
-    }
-    drift += [f"{view}: {what}" for what in framework_names if carried[what] != framework_names[what]]
-    if declared(html, "APPARENT") != str(S.Layer.APPARENT.value):
-        drift.append(f"{view}: APPARENT")
+drift = {name: (declared(name), value) for name, value in shared.items() if declared(name) != value}
 check(
-    "both visualizers carry the framework's names: layers and edge states in order, existence modes, "
-    "Zero Points, anchors, Lagrangian points",
-    not drift,
-    ", ".join(drift) or "live and inspector agree with the framework",
+    "the page's constants are the framework's and sirisys_view.py's: the breath, the thresholds, the floors, "
+    "the clock, the exchange quantum, the order of the states, the stretches, the places",
+    not drift and sirisys_view.DEPTH == S.BREATH_DEPTH,
+    str(drift or f"{len(shared)} constants agree"),
 )
-
-inspector = views["inspector"]
+modes_source = inspect.getsource(S.ConcordancyField.compute_existence_mode)
 
 
 def relations_of(kind: str) -> set[str]:
     """Return the proof relations compute_existence_mode counts for one mode."""
     found = re.search(rf"{kind}_relations\s*=\s*\{{([^}}]*)\}}", modes_source)
-    return set(re.findall(r'"([A-Z]+)"', found.group(1) if found else ""))
+    return set(re.findall(r'"([A-Z]+)"', found[1] if found else ""))
 
 
-LEDGER_ONLY = {"TERMINATE", "SHIFT"}  # sealed in the ledger, never attached to a construct
-HISTORICAL = {"INTENSIFY"}  # carried by the proofs of instances saved before v13.14
-constants = {
-    "ERA_CAPACITY": S.InternalClock.ERA_CAPACITY,
-    "DECAY": S.InternalClock.DECAY,
-    "VC_UNSTABLE": S.Sombunal.VC_THRESHOLD,
-    "EXCHANGE_QUANTUM": S.TetralemmaEngine.EXCHANGE_QUANTUM,
-    "PHASE_EPSILON": S.PHASE_EPSILON,
-    "APPARENT_FLOOR": S.APPARENT_FLOOR,
-    "BOTH_FLOOR": S.BOTH_FLOOR,
-}
-drift = [name for name, value in constants.items() if float(declared(inspector, name) or "nan") != value]
-for kind in ("omega", "lemniscate"):
-    if set(quoted(declared(inspector, f"{kind.upper()}_RELATIONS"))) != relations_of(kind):
-        drift.append(f"{kind.upper()}_RELATIONS")
-if (
-    set(quoted(declared(inspector, "PROOF_RELATIONS")))
-    != (set(re.findall(r'relation\s*=\s*"([A-Z]+)"', framework_source)) - LEDGER_ONLY) | HISTORICAL
-):
-    drift.append("PROOF_RELATIONS")
+read_in_page = [set(re.findall(r"'([A-Z]+)'", found)) for found in re.findall(r"n\((\[[^\]]*\])\)", page)]
 check(
-    "the inspector's constants are the framework's: the clock, the Vc threshold, the exchange quantum, "
-    "how close to a turn of the breath counts as the turn, the support floors, the relations of each "
-    "existence mode, the relations a construct's proofs can carry",
-    not drift,
-    ", ".join(drift) or f"{len(constants) + 3} constants agree",
+    "the page tells the framework's own names: the Zero Points, the conflicts, the approaches to the "
+    "Sombunal, the I and its negative, and the relations of the LEMNISCATE mode",
+    all(re.match(r"^Z\d::", name) for name in S.ZERO_POINTS)
+    and r"/^Z\d::/" in page
+    and {"I::Am", "I::AmNot", "SYSTEM"} == set(S.ANCHORS) - set(S.ZERO_POINTS)
+    and all(f"'{name}'" in page for name in ("I::Am", "I::AmNot", "SYSTEM", "[CONFLICT", "SOMBUNAL"))
+    and read_in_page == [relations_of("lemniscate"), relations_of("omega")],
+    str(read_in_page),
 )
-
-live_tokens, inspector_tokens = tokens(views["live"]), tokens(inspector)
-shared = set(live_tokens) & set(inspector_tokens)
-differ = sorted(t for t in shared if live_tokens[t] != inspector_tokens[t])
-# Written once in each file, alike: the strata and the landmarks, the breath, the Sombunal's horizon,
-# how an edge state, a channel and a mode are drawn and written, how a view is fitted
-SHARED = (
-    "EXCHANGE_QUANTUM",
-    "PHASE_EPSILON",
-    "APPROACH",
-    "LAYER_NOTATION",
-    "layerText",
-    "RINGS",
-    "BREATH_DRAWN",
-    "HORIZON",
-    "LANDMARKS",
-    "APPROACH_ANGLE",
-    "LABEL_ZOOM",
-    "channelProgress",
-    "breathHalf",
-    "landmarkName",
-    "landmarkAngle",
-    "SHAPE_GROWTH",
-    "sizeOf",
-    "EDGE_STYLE",
-    "SUPPORT",
-    "weightAlpha",
-    "STATE_MEANING",
-    "MODE_SIGN",
-    "MODE_MEANING",
-    "modeText",
-    "LAGRANGE",
-    "lagrangeText",
-    "ARROW_ZOOM",
-    "MARK_ZOOM",
-    "QUIET",
-    "FIT_MARGIN",
-    "FIT_MIN_SPAN",
-    "FOLLOW_EASE",
+asked_of_server = set(re.findall(r"[`'](/api/[a-z]+)", page))
+check(
+    "the page is one file: it brings nothing from outside, and asks the server only for what it serves",
+    not re.findall(
+        r"(?:src|href)=\"https?:|url\(\s*['\"]?https?:|@import|^import\b|\bimport\s*\(", page, re.MULTILINE
+    )
+    and not re.findall(r"https?://(?!www\.w3\.org/|127\.0\.0\.1)[\w.]+", page)
+    and asked_of_server
+    and all(route in inspect.getsource(server) for route in asked_of_server),
+    ", ".join(sorted(asked_of_server)),
 )
-unlike = [
-    name
-    for name in SHARED
-    if not declared(views["live"], name) or declared(views["live"], name) != declared(inspector, name)
-]
+controls = reference_lives.read()
 
 
-def function(html: str, name: str) -> str:
-    """Return the whole of a visualizer's top-level `function <name>(…) {…}`.
-
-    The body is the first brace after the parameter list, which may hold braces of its own
-    (a destructured parameter with defaults).
-    """
-    found = re.search(rf"^function {name}\(", html, re.MULTILINE)
-    if not found:
-        return ""
-    depth, at = 1, found.end()
-    while depth and at < len(html):  # to the parenthesis that closes the parameters
-        depth += {"(": 1, ")": -1}.get(html[at], 0)
-        at += 1
-    depth, start = 0, html.index("{", at)
-    at = start
-    for at in range(start, len(html)):  # `at`: where the body ends
-        depth += {"{": 1, "}": -1}.get(html[at], 0)
-        if depth == 0:
-            break
-    return html[found.start() : at + 1]
+def cut_at(life: dict[str, Any], cycles: int) -> dict[str, Any]:
+    """Return a control life as if it had ended at `cycles`."""
+    crystals = zip(*(life["cr"][k::4] for k in range(4)), strict=True)
+    series = {
+        name: [
+            v
+            for pair in zip(life[name][::2], life[name][1::2], strict=True)
+            if pair[0] < cycles
+            for v in pair
+        ]
+        for name in ("tol", "I")
+    }
+    return {
+        "cr": [v for a, b, g, e in crystals if a < cycles for v in (a, b if b < cycles else -1, g, e)],
+        **series,
+        "n": life["n"][: -(-cycles // reference_lives.EVERY)],
+        "cfb": [c for c in life["cfb"] if c < cycles],
+    }
 
 
-DRAWN_ALIKE = (
-    "mix",
-    "shapeOf",
-    "inFirstBreath",
-    "stratumOf",
-    "pinnedAt",
-    "frameRadius",
-    "drawBreath",
-    "drawHorizon",
-    "drawStrata",
-    "drawStrataNames",
-    "drawChannel",
-    "drawConstruct",
-    "drawName",
-    "supportText",
-    "tracePolygon",
-    "traceShape",
-    "line",
-    "ring",
-    "arrowhead",
-    "drawRelation",
-    "edgeMark",
-    "fittedView",
-    "setFollow",
-    "steerView",
-    "renderBreakdown",
-    "renderLagrangian",
-    "buildFilters",
-    "foldableSections",
-    "foldableLegend",
-    "panelToggles",
-    "toggleHelp",
-    "placeTooltip",
-    "hideTooltip",
-)
-unlike += [
-    f"{name}()"
-    for name in DRAWN_ALIKE
-    if not function(views["live"], name) or function(views["live"], name) != function(inspector, name)
-]
+relived = {profile: reference_lives.gist(0, profile, 240) for profile in reference_lives.PROFILES}
 check(
-    "the two views agree with each other: the strata, the landmarks, "
-    "the breath and the horizon, how each edge state, channel and mode is drawn and written, the functions "
-    "they draw, fit, fold and hide panels and place the tooltip with, every colour token both define",
-    not unlike and len(shared) > 20 and not differ,
-    ", ".join(unlike + differ)
-    or f"{len(SHARED)} declarations, {len(DRAWN_ALIKE)} functions and {len(shared)} colour tokens alike",
+    "the control lives in the page are of this framework (if not: python3 reference_lives.py), "
+    f"{reference_lives.STREAMS} of each profile, and one lived again is the same",
+    controls
+    and controls["sha"] == hashlib.sha256(server.FRAMEWORK.path.read_bytes()).hexdigest()[:16]
+    and controls["framework"] == server.FRAMEWORK.version
+    and (controls["cycles"], controls["every"]) == (reference_lives.CYCLES, reference_lives.EVERY)
+    and all(len(controls["lives"][p]) == reference_lives.STREAMS for p in reference_lives.PROFILES)
+    and all(
+        {k: v for k, v in relived[p].items() if k != "head"} == cut_at(controls["lives"][p][0], 240)
+        for p in reference_lives.PROFILES
+    ),
+    f"v{controls.get('framework')}, {controls.get('sha')}",
 )
-# A crystal's first breath, as the views mark it, is the framework's: the turn of the carrier since its
-# mark (ConcordancyField.turned_since), short of a full turn by more than PHASE_EPSILON (the UCO's rule)
-uco_source = inspect.getsource(S.UCO.apply)
-check(
-    "both views mark a crystal's first breath as the UCO spares it: while the carrier has turned less than "
-    "a full turn since it crystallized",
-    "2 * Math.PI * (breaths - mark[0]) + phase - mark[1] < 2 * Math.PI - PHASE_EPSILON"
-    in function(inspector, "inFirstBreath")
-    and "2 * np.pi * (self.breaths - mark[0]) + self.breath_phase - mark[1]"
-    in inspect.getsource(S.ConcordancyField.turned_since)
-    and "field.turned_since(c.first_breath_from) < 2 * np.pi - PHASE_EPSILON" in uco_source,
-)
-check(
-    "both views draw how far a BOTH channel has gone toward its closure as the tetralemma closes it: its "
-    "weight times its age in BOTH, against the exchange quantum",
-    "e.weight * e.both_age / EXCHANGE_QUANTUM" in declared(inspector, "channelProgress")
-    and "e.weight * e.both_age < self.EXCHANGE_QUANTUM" in inspect.getsource(S.TetralemmaEngine),
-)
-live = views["live"]
-log_kinds = set(re.findall(r"^\s*(\w+): \[", declared(live, "LOG_KINDS"), re.MULTILINE)) | set(
-    re.findall(r"(?:\{|, )(\w+): \[", declared(live, "LOG_KINDS"))
-)
-on_snapshot = function(live, "logSnapshot")
-check(
-    "the live log gives one entry to a cycle, its conclusions in it, and entries of their own to crystals, "
-    "conflicts and the breath; the narration is said under the field and hidden in the log until asked for; "
-    "the Stop Chasm's cap is the framework's",
-    log_kinds == {"event", "crystal", "conflict", "sombunal", "narration", "model"}
-    and quoted(declared(live, "LOG_HIDDEN")) == ["narration"]
-    and "snap.concluded.map(" in function(live, "logCycle")
-    and "'terminate'" not in live
-    and "log(cycle, 'narration  ' + snap.narration, 'narration')" in on_snapshot
-    and "renderVoice(snap.narration)" in function(live, "applySnapshot")
-    and "setText('voice-text', text)" in function(live, "renderVoice")
-    and declared(live, "STOP_CHASM") == str(S.ConcordancyOperator.MAX_CONFLICTS_PER_CYCLE),
-    f"kinds {sorted(log_kinds)}",
-)
-closing = function(live, "closedChannels")
-check(
-    "the live view flashes a channel that closed since the previous snapshot as the framework closes it: "
-    "BOTH turned TRUE, or BOTH again with its age started over (re-armed in the same scan); never on an "
-    "anchor, which banks nothing",
-    "before.state === 'BOTH'" in closing
-    and "e.state === 'TRUE'" in closing
-    and "e.both_age < before.both_age" in closing
-    and "if (!ANCHORS.has(end)) pulse(end, 'closure')" in function(live, "applySnapshot")
-    and "endpoint in ANCHORS" in inspect.getsource(S.TetralemmaEngine._bank_quo),
-)
-on_status = function(views["live"], "updateStatus")
-another = "if (st.run && currentRun && st.run !== currentRun && st.run !== discardedRun) clearField();"
-check(
-    "the live view clears the field as soon as the server's status names another instance than the one on "
-    "screen (a server restarted with the page open), and then asks for that instance's history",
-    another in on_status and on_status.index(another) < on_status.index("fetchHistory()"),
-)
+
+# The ledger reader, on the first run of section 1: what it finds with the ledger and the state alone,
+# against what the view recorded as the run was lived
+node = shutil.which("node")
+if node:
+    reader = page[page.index("/* ── Places ──") : page.index("/* ── Helpers")]
+    reader += page[page.index("/* ── Reading a ledger ──") : page.index("/* ── Measures")]
+    (stub / "reader.mjs").write_text(
+        "import fs from 'fs';\nconst clamp = (x, a, b) => Math.max(a, Math.min(b, x));\n"
+        f"{reader}\nconst [, , folder, altered] = process.argv;\n"
+        "const file = (f) => new Blob([fs.readFileSync(f)]);\n"
+        "const life = await readLedger([{ blob: file(folder + '/ledger.jsonl'), gz: false }], () => {});\n"
+        "const wrong = await readLedger([{ blob: file(altered), gz: false }], () => {});\n"
+        "const state = JSON.parse(fs.readFileSync(folder + '/state.json', 'utf8'));\n"
+        "const tide = tideOf(life), last = instantOf(state, life.M, life.at);\n"
+        "const { n, b, c, d, g } = life.M;\n"
+        "console.log(JSON.stringify({ count: life.count, head: life.head, bad: life.bad, len: life.len,\n"
+        "  wrong: wrong.bad, row: last.row, name: n, tide,\n"
+        "  crystals: n.map((x, i) => [x, b[i], c[i], d[i], g[i]]).filter((x) => x[2] >= 0) }));\n",
+        encoding="utf-8",
+    )
+    proofs = (first_run / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
+    proofs[700] = proofs[700].replace('"meta": {', '"meta": {"x": 1, ', 1)
+    (stub / "altered.jsonl").write_text("\n".join(proofs) + "\n", encoding="utf-8")
+    p = subprocess.run(  # noqa: S603 — Node.js, on the page's own reader
+        [node, "reader.mjs", str(first_run), "altered.jsonl"],
+        cwd=stub,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    found = json.loads(p.stdout) if p.returncode == 0 else {}
+    recorded_table, recorded_rows = last_stretch
+    as_seen = json.loads((first_run / "view.json").read_text(encoding="utf-8"))
+    as_recorded = {e["n"]: i for i, e in recorded_table.items()}
+    renumber = {i: as_recorded.get(n) for i, n in enumerate(found.get("name", []))}
+    last_row = found["row"] if found else [[], [], [], [], [], []]
+    known = recorded_rows[-1]
+    same_constructs = sorted((renumber[i], *rest) for i, *rest in by(last_row[1], 4)) == sorted(
+        by(known[1], 4)
+    )
+    same_edges = sorted((renumber[a], renumber[b], *rest) for a, b, *rest in by(last_row[2], 5)) == sorted(
+        by(known[2], 5)
+    )
+    off = (
+        [abs(a - b) for a, b in zip(found["tide"]["tol"], as_seen[1]["tol"], strict=True)]
+        if found
+        else [9999]
+    )
+    check(
+        "the page's ledger reader (with Node.js): from the ledger, the chain whole and every crystal, with "
+        "its cycles and its generation; from the state, the last instant, construct by construct and edge by "
+        "edge; the tolerance, near what it was; and in a ledger with one proof changed, which one",
+        found
+        and (found["bad"], found["count"], found["head"][:16])
+        == (None, as_seen[0]["proofs"], as_seen[0]["head"])
+        and found["len"] == as_seen[0]["cycles"]
+        and sorted(c for c in found["crystals"] if c[0] not in S.ZERO_POINTS)
+        == sorted([n, b, c, d, g] for n, b, c, d, _, g, _ in as_seen[1]["cr"])
+        and same_constructs
+        and same_edges
+        and sorted(off)[int(len(off) * 0.9)] <= 60
+        and found["wrong"]["at"] == 700,
+        f"{len(found['crystals'])} crystals, {found['count']} proofs" if found else p.stderr[-200:],
+    )
 
 check.finish()

@@ -41,9 +41,10 @@ INTERFACE (what the visualizer uses)
                                  · speed {"cycle_delay_ms": N}   (a replay takes no reset)
     WS   /ws                     the status first, and again when the engine starts or stops;
                                  {"action": "follow", "run": <run>, "from": <cycle>} brings the message
-                                 of every cycle after that one, as it is lived ({"type": "stale"} if they
-                                 are no longer kept, or the run is another: read the life again); any
-                                 other {"action": ...} is a control, answered with an ack
+                                 of every cycle after that one, as it is lived, or
+                                 {"type": "stale", "run": <run>} if they are no longer kept or it is
+                                 not the life in progress: read the life again; any other
+                                 {"action": ...} is a control, answered with an ack
   Any number of views can follow a life, each from where it is.
 
 THE CRITERIA
@@ -900,8 +901,8 @@ class _Follower:
             return []
         made = self.engine.since(self.run, self.cycle)
         if made is None:
-            self.run = ""
-            return ['{"type":"stale"}']
+            stale, self.run = self.run, ""
+            return [json.dumps({"type": "stale", "run": stale})]
         self.cycle += len(made)
         return made
 
@@ -924,14 +925,14 @@ async def _serve_socket(engine: ExperimentEngine, ws: "WebSocket", disconnected:
         told = (status["running"], status["run"])  # what the client was last told
         while True:
             cycle_ended.clear()  # before reading, so nothing lived after it is missed
-            for text in follower.messages():
-                await ws.send_text(text)
             if (engine.running, engine.run_name) != told:
                 # Started or stopped otherwise: by itself (a step ended, the model watch
                 # tripped, a cycle raised) or by another client
                 status = engine.status()
                 told = (status["running"], status["run"])
                 await ws.send_text(json.dumps({"type": "status", **status}))
+            for text in follower.messages():
+                await ws.send_text(text)
             receiving = receiving or asyncio.create_task(ws.receive_text())
             waking = asyncio.create_task(cycle_ended.wait())
             done, _ = await asyncio.wait(
