@@ -6,7 +6,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STRATA</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23800000'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%237fffff' stroke-width='1.6'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d11'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='none' stroke='%234af0c4' stroke-width='1.6'/%3E%3C/svg%3E">
 <!--
   SIRISYS visualizer: a life of the field, to see it, to be in it and to measure it.
 
@@ -47,21 +48,31 @@
 /* ============================================================================
    THE STYLES
 
-   Maroon and cyan are the two colors of the cover of TMC, 800000 and 7fffff,
-   which add up to ffffff; and the titles are in its letter, a Century Schoolbook.
+   An instrument: graphite around the field, thin lines, and one color of its own,
+   mint, for what is chosen, where one is and what can be pressed. It is never
+   data: the colors of the field are in the script, with their sources. Figures,
+   names and controls are in the monospaced letter of the system; sentences, in
+   its sans.
    ============================================================================ */
 :root {
   color-scheme: dark;
-  --maroon: #800000;
-  --cyan: #7fffff;
-  --ivory: #f1ebdc;
-  --dim: #cdbfb6;
-  --deep: #020208;
-  --dock: #180404;
-  --line: #7fffff4d;
-  --under-pointer: #80000080;
-  --titles: Schola, 'Century Schoolbook', 'New Century Schoolbook', Georgia, serif;
-  --text: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --deep: #020208; /* under the field */
+  --ground: #07080a;
+  --panel: #0b0d11;
+  --raised: #12151b;
+  --edge: #1c2028;
+  --edge-strong: #2a2f3a;
+  --bright: #eef1f6;
+  --text: #b8c0cc;
+  --dim: #8f98a9;
+  --accent: #4af0c4;
+  --accent-soft: #4af0c41f;
+  --accent-edge: #4af0c466;
+  --alarm: #ff7d92;
+  --under-pointer: #ffffff0d;
+  --shadow: 0 6px 24px #0000008c;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 /* ── the basics ───────────────────────────────────────────────────────────── */
@@ -74,19 +85,17 @@
 }
 body {
   margin: 0;
-  background: var(--deep);
-  color: var(--ivory);
-  font: 16.5px/1.55 var(--text);
+  background: var(--ground);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 h2,
-.name {
-  font-family: var(--titles);
-  font-weight: 400;
+h3 {
+  color: var(--bright);
+  font-weight: 600;
   text-wrap: balance;
-}
-h2 {
-  line-height: 1.2;
 }
 p {
   margin: 0 0 12px;
@@ -102,27 +111,27 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 select {
-  font: inherit;
-  color: var(--ivory);
+  font: 12.5px var(--mono);
+  color: var(--bright);
   appearance: none;
   -webkit-appearance: none;
-  background: #2a0808
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f1ebdc' stroke-width='1.6'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")
+  background: var(--raised)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238f98a9' stroke-width='1.6'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")
     no-repeat right 10px center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge-strong);
   border-radius: 4px;
-  min-height: 36px;
+  min-height: 34px;
   padding: 2px 30px 2px 10px;
   max-width: 260px;
   text-overflow: ellipsis;
 }
 select option {
-  background: #2a0808;
-  color: #f1ebdc;
+  background: #12151b;
+  color: #eef1f6;
 }
 /* for who hears the page */
 .unseen {
@@ -144,15 +153,13 @@ select option {
 
 /* ── the bar, the stage and the dock: nothing of the scene is under the controls ── */
 .app {
-  --gutter: max(16px, 2.4vw);
+  --gutter: max(16px, 1.6vw);
   display: grid;
   grid-template: 'bar' auto 'stage' minmax(0, 1fr) 'dock' auto / minmax(0, 1fr);
   height: 100vh;
   height: 100svh;
   min-height: 420px;
   background: var(--deep);
-  color: var(--ivory);
-  font-size: 15px;
   -webkit-tap-highlight-color: transparent;
 }
 .app.full {
@@ -163,7 +170,7 @@ select option {
   z-index: 9;
 }
 .app.bare .views,
-.app.bare .dock {
+.app.bare .dock > * {
   visibility: hidden;
 } /* no life is open */
 
@@ -171,17 +178,25 @@ select option {
   grid-area: bar;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 18px;
+  height: 52px;
   padding: 0 var(--gutter);
-  background: var(--maroon);
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+.brand {
+  color: var(--bright);
+  font: 600 13px var(--mono);
+  letter-spacing: 0.16em;
 }
 .name {
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 20px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bright);
+  font: 12.5px var(--mono);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -192,26 +207,34 @@ select option {
   display: inline-block;
   width: 0.42em;
   height: 0.42em;
-  margin: 0 0 0.22em 0.5em;
-  border: solid;
-  border-width: 0 1.6px 1.6px 0;
+  margin: 0 0 0.22em 0.8em;
+  border: solid var(--dim);
+  border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
 .views {
   display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 5px;
+  background: var(--ground);
 }
 .views button {
-  min-height: 48px;
-  padding: 0 18px;
+  height: 30px;
+  padding: 0 16px;
   border: 0;
-  border-block: 3px solid transparent;
+  border-radius: 3px;
   background: none;
-  color: #f1ebdcd9;
+  color: var(--dim);
+  font: 12.5px var(--mono);
   white-space: nowrap;
 }
 .views button[aria-pressed='true'] {
-  color: var(--cyan);
-  border-bottom-color: var(--cyan);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
 }
 
 .stage {
@@ -246,7 +269,7 @@ select option {
 }
 #overlay:focus-visible,
 .timeline:focus-visible {
-  outline: 1px solid #7fffffa0;
+  outline: 1px solid var(--accent-edge);
 }
 #overlay:focus-visible {
   outline-offset: -3px;
@@ -258,19 +281,21 @@ select option {
   z-index: 6;
   display: grid;
   place-items: center;
-  border: 2px dashed var(--cyan);
-  border-radius: 8px;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
   background: #020208d9;
-  font: 400 26px var(--titles);
+  color: var(--bright);
+  font: 500 20px var(--sans);
 }
 
 .dock {
   grid-area: dock;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px var(--gutter);
-  background: var(--dock);
+  gap: 2px;
+  padding: 7px var(--gutter);
+  background: var(--panel);
+  border-top: 1px solid var(--edge);
 }
 .dock button {
   flex: none;
@@ -279,30 +304,34 @@ select option {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: none;
-  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font: 12.5px var(--mono);
 }
 .dock button[aria-pressed='true'] {
-  color: var(--cyan);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .dock button:disabled {
   opacity: 0.35;
 }
 .dock svg,
 .news svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .dock #play {
   margin: 0 2px;
+  border: 1px solid var(--accent-edge);
   border-radius: 50%;
-  background: var(--maroon);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .dock #play svg {
   fill: currentColor;
@@ -312,6 +341,9 @@ select option {
   height: 44px;
   margin: 0 12px;
   position: relative;
+  border-radius: 4px;
+  background: var(--ground);
+  box-shadow: 0 0 0 1px var(--edge);
   cursor: pointer;
   touch-action: none;
 }
@@ -326,12 +358,10 @@ select option {
   position: absolute;
   left: 0;
   top: 0;
-  padding: 12px var(--gutter) 26px;
+  padding: 14px var(--gutter) 26px;
   pointer-events: none;
   color: var(--dim);
-  font-size: 14px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
+  font: 12.5px/1.6 var(--mono);
   text-shadow:
     0 0 4px var(--deep),
     0 0 10px var(--deep);
@@ -341,10 +371,16 @@ select option {
   display: block;
 }
 .readings b {
-  color: var(--ivory);
-  font-size: 24px;
+  margin-bottom: 4px;
+  color: var(--bright);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.readings em {
+  color: var(--bright);
+  font-style: normal;
 }
 .stage.inside .readings {
   right: 0;
@@ -358,7 +394,7 @@ select option {
 .stage.life .readings div {
   display: flex;
   align-items: baseline;
-  gap: 20px;
+  gap: 22px;
 }
 #life-name-narrow {
   display: none;
@@ -368,11 +404,10 @@ select option {
   min-height: 44px;
   margin: 6px 0 4px;
   padding: 0 12px;
-  border: 1px solid #7fffff66;
+  border: 1px solid var(--accent-edge);
   border-radius: 4px;
-  background: #020208b3;
-  color: var(--cyan);
-  font-size: 14px;
+  background: #0b0d11e6;
+  color: var(--accent);
   text-align: left;
   pointer-events: auto;
 }
@@ -385,16 +420,17 @@ select option {
   color: var(--dim);
 }
 #now.on {
-  color: var(--cyan);
+  color: var(--accent);
 }
 #now.on::before {
   content: '';
   display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 7px;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
   border-radius: 50%;
-  background: var(--cyan);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
   vertical-align: 1px;
 }
 .stage.life #now {
@@ -406,13 +442,13 @@ select option {
   left: 50%;
   bottom: 40px;
   width: max-content;
-  max-width: min(30em, calc(100% - 28px));
+  max-width: min(32em, calc(100% - 28px));
   margin: 0;
   padding: 8px 18px;
   transform: translateX(-50%);
   background: radial-gradient(closest-side, #020208e6 40%, #02020800);
-  color: var(--ivory);
-  font: 400 clamp(18px, 1.7vw, 23px)/1.3 var(--titles);
+  color: var(--bright);
+  font: 400 clamp(16px, 1.35vw, 20px)/1.4 var(--sans);
   text-align: center;
   text-wrap: balance;
   opacity: 0;
@@ -425,10 +461,10 @@ select option {
 #words.tip {
   bottom: 44px;
   padding: 7px 14px;
+  border: 1px solid var(--edge-strong);
   border-radius: 4px;
-  background: #14040bf2;
-  box-shadow: 0 0 0 1px #7fffff33;
-  font: 14px/1.35 var(--text);
+  background: var(--panel);
+  font: 13px/1.4 var(--sans);
   transition: none;
 }
 
@@ -436,7 +472,7 @@ select option {
   position: absolute;
   left: 8px;
   right: 8px;
-  bottom: 0;
+  bottom: 4px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -449,8 +485,8 @@ select option {
   pointer-events: auto;
 }
 .news svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 #event-before,
 #event-next {
@@ -463,9 +499,9 @@ select option {
 #event {
   min-height: 34px;
   padding: 4px 14px;
-  border-radius: 17px;
+  border-radius: 4px;
   background: #020208a6;
-  font-size: 14px;
+  font: 12.5px var(--mono);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -484,10 +520,13 @@ select option {
   display: none;
   position: absolute;
   right: var(--gutter);
-  top: 8px;
+  top: 9px;
   z-index: 1;
   color: var(--dim);
-  font-size: 14px;
+  font-size: 13px;
+}
+.compare select {
+  margin-left: 6px;
 }
 .stage.life .compare {
   display: block;
@@ -501,7 +540,7 @@ select option {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 24px;
   text-align: center;
   pointer-events: none;
@@ -518,22 +557,34 @@ select option {
   visibility: hidden;
 } /* the lives are over it */
 #nothing p {
-  max-width: 26em;
+  max-width: 28em;
   margin: 0 0 6px;
-  font: 400 clamp(18px, 1.7vw, 22px)/1.35 var(--titles);
+  color: var(--bright);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.4;
   text-wrap: balance;
 }
 
 /* ── the panes: the lives, the legend, the card, the frame rate ───────────── */
 .pane {
   position: absolute;
-  border: 1px solid #7fffff3d;
+  border: 1px solid var(--edge-strong);
   border-radius: 6px;
-  background: #12030c;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  line-height: 1.45;
   opacity: 0.995;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
 } /* wholly opaque, Chrome at times leaves the scene under it black */
 .pane p {
   color: var(--dim);
+}
+.pane strong {
+  color: var(--bright);
+  font-size: 14px;
+  font-weight: 600;
 }
 .close {
   position: absolute;
@@ -543,53 +594,57 @@ select option {
   height: 44px;
   border: 0;
   background: none;
-  font-size: 22px;
+  color: var(--dim);
+  font-size: 20px;
   line-height: 1;
 }
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .buttons button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--maroon);
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 12.5px var(--mono);
+}
+button.quiet,
+.buttons button.quiet,
+.actions button {
+  border: 1px solid var(--edge-strong);
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--bright);
+  font: 12.5px/1.35 var(--mono);
 }
 button.quiet {
-  min-height: 44px;
+  min-height: 40px;
   padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: none;
-  font-size: 14px;
 }
 .buttons button.quiet {
-  padding: 0 18px;
-  font-size: inherit;
+  padding: 0 16px;
 }
 .doubt {
-  color: #ff9d92 !important;
+  color: var(--alarm) !important;
 }
 
 #lives {
   left: var(--gutter);
   top: 12px;
   z-index: 4;
-  width: min(400px, calc(100% - 2 * var(--gutter)));
+  width: min(430px, calc(100% - 2 * var(--gutter)));
   max-height: calc(100% - 24px);
   overflow: auto;
-  padding: 16px 18px;
-  font-size: 14.5px;
-  line-height: 1.45;
+  padding: 15px 18px;
 }
 #lives > strong {
   display: block;
   margin: 0 40px 10px 0;
-  font: 400 20px var(--titles);
 }
 #lives p {
   margin: 14px 0 12px;
@@ -597,16 +652,20 @@ button.quiet {
 .orders {
   margin: 0 0 10px;
   padding: 0 0 14px;
-  border-bottom: 1px solid #7fffff24;
+  border-bottom: 1px solid var(--edge);
 }
 .orders > b,
 .orders > span {
   display: block;
 }
+.orders > b {
+  color: var(--bright);
+  font-weight: 600;
+}
 .orders > span {
   margin: 0 0 10px;
   color: var(--dim);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .orders .buttons + span {
   margin: 10px 0 0;
@@ -616,7 +675,7 @@ button.quiet {
 }
 .orders select,
 .tools select {
-  min-height: 44px;
+  min-height: 40px;
   margin-left: 6px;
 }
 .list {
@@ -634,28 +693,28 @@ button.quiet {
 }
 .list b {
   display: block;
-  font-weight: 600;
+  color: var(--bright);
+  font: 500 12.5px/1.6 var(--mono);
 }
 .list span {
   color: var(--dim);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .list [aria-current] {
-  background: #80000059;
+  background: var(--accent-soft);
 }
 .list [aria-current] b {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .legend {
   left: var(--gutter);
   bottom: 14px;
-  width: 276px;
-  max-height: calc(100% - 116px);
+  width: 272px;
+  max-height: calc(100% - 122px);
   overflow: auto;
-  padding: 14px 16px;
-  font-size: 14px;
-  line-height: 1.45;
+  padding: 13px 16px;
+  font-size: 13px;
   transition: opacity 0.5s;
 }
 .stage.dawn .legend {
@@ -665,7 +724,6 @@ button.quiet {
 .legend strong {
   display: block;
   margin: 0 0 4px;
-  font-size: 15px;
 }
 .legend p {
   margin: 0 0 10px;
@@ -679,30 +737,34 @@ button.quiet {
   display: flex;
   gap: 10px;
   align-items: center;
-  min-height: 32px;
+  min-height: 31px;
   padding: 2px 8px;
   border: 0;
   border-radius: 4px;
   background: none;
+  color: var(--text);
   text-align: left;
 }
 .things button[aria-pressed='true'] {
-  background: #7fffff24;
-  color: var(--cyan);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .things svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
 }
 .gestures {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 3px 12px;
+  gap: 3px 14px;
   margin: 12px 0 0;
   padding-top: 12px;
-  border-top: 1px solid #7fffff24;
-  font-size: 13.5px;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.gestures dt {
+  font: 12px/1.6 var(--mono);
 }
 .gestures dd {
   margin: 0;
@@ -716,7 +778,7 @@ button.quiet {
 .card {
   right: var(--gutter);
   top: 14px;
-  width: 300px;
+  width: 306px;
   max-height: calc(100% - 28px);
   overflow: auto;
   padding: 14px 16px;
@@ -724,8 +786,6 @@ button.quiet {
   grid-template-columns: 24px 1fr;
   gap: 0 16px;
   align-items: start;
-  font-size: 14px;
-  line-height: 1.45;
 }
 .stage.life .card {
   top: 54px;
@@ -738,20 +798,18 @@ button.quiet {
   grid-column: 1 / -1;
 }
 .card strong {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   padding-right: 34px;
-  font-size: 15px;
-  line-height: 1.35;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .card strong small {
   display: block;
   color: var(--dim);
-  font-size: 13px;
-  font-weight: 400;
+  font: 400 11.5px/1.5 var(--mono);
 }
 .ampoule {
-  height: 112px;
+  height: 122px;
 }
 .ampoule svg {
   width: 22px;
@@ -760,8 +818,9 @@ button.quiet {
 }
 .card dl {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   margin: 0;
+  font: 12px/1.6 var(--mono);
 }
 .card dl div {
   display: flex;
@@ -773,42 +832,40 @@ button.quiet {
 }
 .card dd {
   margin: 0;
+  color: var(--bright);
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 .actions {
   display: grid;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 .actions button {
-  min-height: 44px;
+  min-height: 38px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: none;
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: 12px;
   text-align: left;
   overflow-wrap: anywhere;
 }
 .edges {
   display: grid;
-  margin: 10px -8px 0;
+  margin: 12px -8px 0;
 }
 .edges p {
   margin: 0 8px 2px;
+  font-size: 13px;
 }
 .edges button {
   display: grid;
-  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  grid-template-columns: 2.9em minmax(0, 1fr) auto;
   gap: 4px;
   align-items: center;
-  min-height: 32px;
+  min-height: 31px;
   padding: 2px 8px;
   border: 0;
   border-radius: 4px;
   background: none;
+  font: 12px var(--mono);
   text-align: left;
 }
 .edges i {
@@ -823,7 +880,6 @@ button.quiet {
 .edges b {
   color: var(--dim);
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 .card details {
   margin-top: 10px;
@@ -839,14 +895,13 @@ button.quiet {
   padding: 0;
   overflow: auto;
   list-style: none;
-  font-size: 13px;
+  font: 12px/1.6 var(--mono);
 }
 .card li b {
   display: inline-block;
-  min-width: 3.4em;
-  color: var(--cyan);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  min-width: 4em;
+  color: var(--accent);
+  font-weight: 500;
 }
 
 #frame-rate {
@@ -859,7 +914,7 @@ button.quiet {
 }
 #frame-rate pre {
   margin: 0 0 12px;
-  font: 14px/1.5 inherit;
+  font: 12.5px/1.6 var(--mono);
   white-space: pre-wrap;
 }
 
@@ -869,11 +924,11 @@ button.quiet {
   inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--deep);
-  font-size: 15px;
-  line-height: 1.5;
+  background: var(--ground);
   user-select: text;
   -webkit-user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
 }
 #measures:focus-visible {
   outline-offset: -3px;
@@ -884,7 +939,7 @@ button.quiet {
   gap: 0 56px;
   max-width: 1180px;
   margin: auto;
-  padding: 22px var(--gutter) 40px;
+  padding: 28px var(--gutter) 40px;
 }
 .sheet > header,
 .sheet > .wide {
@@ -892,13 +947,15 @@ button.quiet {
 }
 .sheet h2 {
   max-width: 40ch;
-  margin: 0 0 14px;
-  font-size: clamp(22px, 2.3vw, 30px);
+  margin: 0 0 16px;
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
 }
 .sheet h3 {
   margin: 0 0 4px;
-  font-size: 18px;
-  line-height: 1.35;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .sheet p {
   max-width: 76ch;
@@ -908,30 +965,33 @@ button.quiet {
 .sheet p.caption {
   min-height: 42px;
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 13px;
 }
 .sheet p.note {
   margin: 12px 0 0;
 }
 .sheet section {
-  padding: 16px 0 26px;
-  border-top: 1px solid #ffffff24;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--edge);
+}
+.sheet section button.quiet {
+  margin: 6px 8px 0 0;
+}
+.sheet #crystal-search {
+  margin: 8px 0 6px;
 }
 .tools {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 22px;
   align-items: center;
-  padding-bottom: 20px;
+  padding-bottom: 22px;
   color: var(--dim);
-}
-.tools button {
-  color: var(--ivory);
 }
 .dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   margin: 0 6px 0 10px;
   border-radius: 50%;
 }
@@ -943,22 +1003,22 @@ button.quiet {
 }
 [data-plot] svg {
   display: block;
-  font-size: 13px;
+  font: 11.5px var(--mono);
 }
 
 /* a line: what is measured, its picture and its value */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 15em) minmax(0, 1fr) minmax(0, 13em);
+  grid-template-columns: minmax(0, 15em) minmax(0, 1fr) minmax(0, 15em);
   gap: 2px 20px;
   align-items: center;
-  padding: 5px 0;
+  padding: 6px 0;
 }
 .row.plain {
   grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
 }
 .sheet section:not(.wide) .row {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 9em);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 10em);
 }
 .sheet .count .row {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) !important;
@@ -966,11 +1026,11 @@ button.quiet {
 .row small {
   display: block;
   color: var(--dim);
-  font-size: 13px;
-  line-height: 1.35;
+  font: 12.5px/1.4 var(--sans);
 }
 .value {
-  font-variant-numeric: tabular-nums;
+  color: var(--bright);
+  font: 13px/1.5 var(--mono);
 }
 .count .value {
   text-align: right;
@@ -984,7 +1044,7 @@ button.quiet {
   display: grid;
   gap: 2px;
   padding: 4px 0;
-  background: linear-gradient(90deg, #ffffff14 80%, #0000 80%);
+  background: linear-gradient(90deg, #ffffff12 80%, #0000 80%);
 }
 .track::after {
   content: '';
@@ -998,7 +1058,7 @@ button.quiet {
 .track i {
   display: block;
   height: 8px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 3px 3px 0;
 }
 
 /* a list of cycles to go to */
@@ -1022,16 +1082,15 @@ button.quiet {
 }
 .moments b {
   flex: none;
-  min-width: 2.6em;
-  color: var(--cyan);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  min-width: 3em;
+  color: var(--accent);
+  font: 500 12.5px var(--mono);
   text-align: right;
 }
 .moments small {
   display: block;
   color: var(--dim);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .said span {
   display: -webkit-box;
@@ -1047,27 +1106,25 @@ button.quiet {
 }
 .sheet .names {
   max-width: none;
-  font-size: 14px;
-  line-height: 1.9;
+  font: 12px/2 var(--mono);
 }
 .names span {
-  margin-right: 14px;
+  margin-right: 16px;
   white-space: nowrap;
 }
 .names b {
-  color: var(--cyan);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 500;
 }
 #crystal-search {
   width: min(100%, 360px);
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge-strong);
   border-radius: 4px;
-  background: #14040b;
-  color: var(--ivory);
-  font: inherit;
+  background: var(--raised);
+  color: var(--bright);
+  font: 13px var(--mono);
 }
 #crystal-search::placeholder {
   color: var(--dim);
@@ -1075,61 +1132,104 @@ button.quiet {
 
 /* ── under the pointer ────────────────────────────────────────────────────── */
 @media (hover: hover) {
-  .name:hover {
-    color: var(--cyan);
+  .name:hover,
+  .tools select:hover,
+  .compare select:hover,
+  button.quiet:hover,
+  .actions button:hover {
+    border-color: #48505f;
   }
-  .views button:hover {
-    color: #fff;
+  .views button:not([aria-pressed='true']):hover,
+  .news button:hover,
+  .close:hover {
+    color: var(--bright);
   }
-  .news button:hover {
-    color: var(--ivory);
-  }
-  .dock button:not(:disabled):hover {
-    background: #80000099;
+  .dock button:not(:disabled):not([aria-pressed='true']):not(#play):hover {
+    background: var(--under-pointer);
+    color: var(--bright);
   }
   .dock #play:not(:disabled):hover,
   .buttons button:not(.quiet):hover {
-    background: #a00c0c;
+    background: #4af0c438;
   }
-  .list button:hover,
+  .list button:not([aria-current]):hover,
   .moments button:hover,
   .things button:not([aria-pressed='true']):hover,
-  .actions button:hover,
-  .edges button:hover,
-  button.quiet:hover {
+  .edges button:hover {
     background: var(--under-pointer);
   }
+}
+
+/* ── under the finger: a little more room ─────────────────────────────────── */
+@media (pointer: coarse) {
+  .bar {
+    height: 56px;
+  }
+  .name,
+  .views button {
+    height: 40px;
+  }
+  .buttons button,
+  button.quiet,
+  .actions button,
+  .orders select,
+  .tools select,
+  #crystal-search {
+    min-height: 44px;
+  }
+  select,
+  #crystal-search {
+    font-size: 16px;
+  } /* under it, the iPhone zooms the page in */
 }
 
 /* ── narrow: the name of the life goes with the readings; the card and the legend, below ── */
 @media (max-width: 760px) {
   .bar {
+    height: 48px;
     padding: 0;
+  }
+  .brand {
+    display: none;
   }
   .views {
     flex: 1;
+    align-self: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
   .views button {
     flex: 1;
+    height: auto;
     padding: 0 4px;
-    font-size: 15px;
+    border-radius: 0;
+    font-size: 13px;
+  }
+  .views button[aria-pressed='true'] {
+    background: none;
+    box-shadow: inset 0 -2px var(--accent);
   }
   .name {
     display: none;
   }
+  .app.bare .bar {
+    padding: 0 var(--gutter);
+  }
   .app.bare .views {
     display: none;
   }
-  .app.bare .name {
+  .app.bare .brand {
     display: block;
-    padding: 0 var(--gutter);
   }
 
   .dock {
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2px 0;
-    padding: 6px 10px 8px;
+    gap: 4px 0;
+    padding: 8px 10px;
   }
   .dock button {
     width: min(44px, 12%);
@@ -1153,6 +1253,7 @@ button.quiet {
     align-items: start;
     gap: 0 12px;
     padding-bottom: 14px;
+    font-size: 12px;
     background: linear-gradient(#020208d9, #02020800);
   }
   .readings > div,
@@ -1160,7 +1261,7 @@ button.quiet {
     display: block;
   }
   .readings div + div {
-    padding-top: 3px;
+    padding-top: 5px;
     text-align: right;
   }
   .readings span {
@@ -1179,7 +1280,7 @@ button.quiet {
     border: 0;
     background: none;
     color: var(--dim);
-    font-size: 14px;
+    font: 12.5px var(--mono);
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
@@ -1193,6 +1294,7 @@ button.quiet {
   }
   .compare select {
     min-height: 32px;
+    font-size: 12.5px;
   }
 
   #lives {
@@ -1215,7 +1317,7 @@ button.quiet {
   .things button,
   .things span {
     min-height: 44px;
-    line-height: 1.25;
+    line-height: 1.3;
   }
   .card,
   .stage.life .card {
@@ -1234,16 +1336,17 @@ button.quiet {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .card strong small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .card dl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px 10px;
+    gap: 5px 10px;
   }
   .card dl div {
     display: block;
-    line-height: 1.3;
-  }
-  .card dt {
-    font-size: 13px;
+    line-height: 1.4;
   }
   .card dd {
     text-align: left;
@@ -1253,17 +1356,20 @@ button.quiet {
   }
   .actions {
     grid-template-columns: 1fr 1fr;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .actions button {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .edges button {
+    min-height: 36px;
+  }
 
   .sheet {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 16px;
+    padding-top: 20px;
   }
   .moments {
     grid-template-columns: minmax(0, 1fr);
@@ -1299,14 +1405,25 @@ button.quiet {
     justify-content: center;
     align-items: stretch;
     gap: 6px;
+    height: auto;
     padding: 0;
+    border: 0;
+    border-right: 1px solid var(--edge);
+  }
+  .brand,
+  .app.bare .brand {
+    display: none;
   }
   .name {
+    display: block;
     width: 0;
     min-width: 100%;
-    padding: 4px 8px 4px 19px;
-    font-size: 15px;
-    line-height: 1.3;
+    height: auto;
+    padding: 4px 8px 4px 16px;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    line-height: 1.5;
     text-align: left;
     white-space: normal;
   }
@@ -1320,15 +1437,21 @@ button.quiet {
   }
   .views {
     flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
   .views button {
     flex: 0 0 auto;
-    padding: 0 16px;
-    border: 0;
-    border-left: 3px solid transparent;
+    height: 44px;
+    padding: 0 22px 0 16px;
+    border-radius: 0;
+    text-align: left;
   }
   .views button[aria-pressed='true'] {
-    border-left-color: var(--cyan);
+    box-shadow: inset 2px 0 var(--accent);
   }
   .dock {
     flex-wrap: nowrap;
@@ -1339,12 +1462,22 @@ button.quiet {
     flex: 1 1 100px;
     margin: 0 10px;
   }
+  #model {
+    max-width: 204px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stage.life #model {
+    max-width: none;
+  }
   .stage.life .readings,
   .stage.life .readings div {
     gap: 14px;
   }
   .stage.life .readings {
     white-space: nowrap;
+    font-size: 12px;
   }
   .stage.life .readings,
   .stage.life .readings div + div,
@@ -1391,6 +1524,7 @@ button.quiet {
 <body>
 <div class="app" id="app">
   <header class="bar">
+    <span class="brand">STRATA</span>
     <button class="name" id="life-name" title="Lives (O)">Lives</button>
     <div class="views" id="views" role="group" aria-label="View">
       <button data-view="field">Field</button>
@@ -1601,21 +1735,24 @@ function writeIn(node, text) {
 // =============================================================================
 // COLORS, SIGNS AND WORDS
 //
-// The state is never told by its color alone: it always goes with its sign, the
-// ones of the tetralemma in TMC p.17. Maroon and cyan are the colors of the
-// cover of TMC, 800000 and 7fffff, which add up to ffffff (TMC p.111).
+// The page's own color, ACCENT, says what is chosen, where one is and what can be
+// pressed; it is never data. The state of a concordance is never told by its color
+// alone: it always goes with its sign, the ones of the tetralemma in TMC p.17. TRUE
+// and FALSE are 7fffff and 800000 (this one, lighter, to be seen on black), which
+// add up to the ffffff of BOTH (TMC p.111).
 // =============================================================================
-const CYAN = '#7fffff';
-const IVORY = '#f1ebdc';
-const DIM = '#cdbfb6';
+const ACCENT = '#4af0c4';
+const BRIGHT = '#eef1f6';
+const DIM = '#98a1b2';
 const DEEP = '#020208';
 const AMBER = '#f0a63a';
 const YELLOW = '#ffff9c';
 const VIOLET = '#8f92ff';
 const MAGENTA = '#c04bc0';
-const WARNING = '#d0453c';
+const ALARM = '#ff5571';
+const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"; // the letter on the canvases, as in the styles
 const SIGNS = ['+', '−', '±', '○'];
-const STATE_COLORS = [CYAN, WARNING, '#ffffff', '#9a9aa8', '#9a9aa8']; // the last, a conflict's
+const STATE_COLORS = ['#7fffff', '#d0453c', '#ffffff', '#9a9aa8', '#9a9aa8']; // the last, a conflict's
 const STATE_RGB = STATE_COLORS.map((color) =>
   [1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16) / 255),
 );
@@ -1665,7 +1802,7 @@ const ICONS = {
   lifeRequired: '<path d="M1 12c3-6 6-6 9 0s6 6 9 0" stroke="#c04bc0" stroke-width="2" fill="none"/>',
   lifeUnit: '<path d="M2 15l4-6 4 5 4-9 4 4" stroke="#ffff9c" stroke-width="1.6" fill="none"/>',
   lifeUmbra: '<path d="M2 15l4-3 4 3 4-4 4 3" stroke="#8f92ff" stroke-width="1.6" fill="none"/>',
-  lifeQuestion: '<path d="M4 10h12" stroke="#f1ebdc" stroke-width="5" stroke-dasharray="2 3"/>',
+  lifeQuestion: '<path d="M4 10h12" stroke="#eef1f6" stroke-width="5" stroke-dasharray="2 3"/>',
 };
 
 // ── the four views ───────────────────────────────────────────────────────────
@@ -2853,9 +2990,9 @@ const CENTER_GAP = 0.125; // what would cross the center goes this far around it
 // ── writing ──────────────────────────────────────────────────────────────────
 
 /** Write a text on the canvas, with a dark edge so it reads over anything. */
-function writeText(text, x, y, { color = IVORY, alpha = 1, size = 13, align = 'center' } = {}) {
+function writeText(text, x, y, { color = BRIGHT, alpha = 1, size = 12, align = 'center' } = {}) {
   pen.globalAlpha = alpha;
-  pen.font = `600 ${size}px -apple-system,'Segoe UI',Roboto,sans-serif`;
+  pen.font = `500 ${size}px ${MONO}`;
   pen.textAlign = align;
   pen.lineWidth = 3.5;
   pen.strokeStyle = '#020208d9';
@@ -2868,7 +3005,7 @@ function writeText(text, x, y, { color = IVORY, alpha = 1, size = 13, align = 'c
 /** Circle what is chosen, or what is under the pointer. */
 function drawRing(p, lineWidth = 2, alpha = 1) {
   pen.globalAlpha = alpha;
-  pen.strokeStyle = CYAN;
+  pen.strokeStyle = ACCENT;
   pen.lineWidth = lineWidth;
   pen.beginPath();
   pen.arc(p.x, p.y, clamp(p.scale * 0.055, 12, 60), 0, TAU);
@@ -3678,7 +3815,7 @@ function drawLife(alpha) {
   pen.globalAlpha = alpha;
   pen.drawImage(chartCanvas, 0, 0, width, height);
   pen.globalAlpha = 0.9 * alpha;
-  pen.fillStyle = CYAN;
+  pen.fillStyle = ACCENT;
   pen.fillRect(chart.x(cycle) - 0.75, panels[0].top, 1.5, chart.bottom + 7 - panels[0].top);
   if (hovered?.onLife) drawHovered(alpha);
   pen.globalAlpha = 1;
@@ -3702,7 +3839,7 @@ function paintChart() {
     pen.restore();
     if (panel.life.selfState) paintSelf(panel);
     if (chart.two)
-      writeText(capital(nameOf(panel.l)), chart.left, panel.top - 3, { size: 14, align: 'left' });
+      writeText(capital(nameOf(panel.l)), chart.left, panel.top - 3, { size: 13, align: 'left' });
   }
   writeCaptions();
   if (words) paintWords();
@@ -3738,7 +3875,7 @@ function paintTensions({ y }) {
       if (trace[last] < from || trace[0] > to) continue;
       const mine = i === chosen;
       pen.globalAlpha = mine ? 1 : closeUp ? 0.75 : 0.26;
-      pen.strokeStyle = mine ? CYAN : trace[1] < 0 ? VIOLET : YELLOW;
+      pen.strokeStyle = mine ? ACCENT : trace[1] < 0 ? VIOLET : YELLOW;
       pen.beginPath();
       pen.moveTo(x(trace[0]), y(trace[1]));
       if (!last) pen.lineTo(x(trace[0] + 0.8), y(trace[1]));
@@ -3746,7 +3883,7 @@ function paintTensions({ y }) {
       pen.stroke();
       if (table.formed[i] !== trace[last] + 1) continue;
       pen.globalAlpha *= 0.6;
-      pen.strokeStyle = mine ? CYAN : table.state[i] === BOTH ? '#ffffff' : AMBER;
+      pen.strokeStyle = mine ? ACCENT : table.state[i] === BOTH ? '#ffffff' : AMBER;
       pen.beginPath();
       pen.moveTo(x(trace[last]), y(trace[last + 1]));
       pen.lineTo(x(table.formed[i]), y(breathsY(FULL_BREATHS)));
@@ -3806,7 +3943,7 @@ function paintCrystals({ l, life, y }) {
     if (end < from || formed > to) continue;
     const mine = isChosen(crystal);
     pen.globalAlpha = mine ? 1 : dimmed * (step < 0.3 ? 0.6 : 1);
-    pen.strokeStyle = mine ? CYAN : state === BOTH && !life.lanes ? '#ffffff' : AMBER;
+    pen.strokeStyle = mine ? ACCENT : state === BOTH && !life.lanes ? '#ffffff' : AMBER;
     pen.beginPath();
     if (life.lanes) {
       pen.lineWidth = mine ? 3 : clamp(laneHeight * 0.55, 0.8, 3);
@@ -3872,12 +4009,12 @@ function paintWords() {
     const a = clamp(x(start), left, right);
     const b = clamp(x(end), left, right);
     pen.globalAlpha = 0.75;
-    pen.fillStyle = WARNING;
+    pen.fillStyle = ALARM;
     for (let at = a; at < b - 1; at += 5) pen.fillRect(at, bottom + 10, 2, 12);
     if (b - a > 100) writeText('the model does not answer', (a + b) / 2, bottom + 21);
   }
   pen.globalAlpha = 0.9;
-  pen.fillStyle = IVORY;
+  pen.fillStyle = BRIGHT;
   for (const [c, question] of words.questions)
     if (question && c >= from && c <= to) pen.fillRect(x(c) - 1.5, bottom + 10, 3, 12);
 }
@@ -3975,7 +4112,7 @@ function drawTimeline() {
   if (chosen >= 0 && table.born[chosen] >= 0) {
     const from = x(table.born[chosen]);
     const to = x(table.concluded[chosen] >= 0 ? table.concluded[chosen] : cycles - 1);
-    timelinePen.fillStyle = CYAN;
+    timelinePen.fillStyle = ACCENT;
     timelinePen.fillRect(from, h - 3, Math.max(2, to - from), 3);
   }
   if (timelineHover >= 0) {
@@ -3983,16 +4120,16 @@ function drawTimeline() {
     const at = x(timelineHover);
     timelinePen.fillStyle = '#ffffff80';
     timelinePen.fillRect(at - 0.5, 0, 1, foot);
-    timelinePen.font = '600 13px -apple-system,Segoe UI,Roboto,sans-serif';
+    timelinePen.font = `500 12px ${MONO}`;
     timelinePen.textAlign = toLeft ? 'right' : 'left';
-    timelinePen.fillStyle = IVORY;
-    timelinePen.strokeStyle = '#180404';
+    timelinePen.fillStyle = BRIGHT;
+    timelinePen.strokeStyle = '#07080a';
     timelinePen.lineWidth = 4;
     timelinePen.strokeText(timelineHover, at + (toLeft ? -6 : 6), 13);
     timelinePen.fillText(timelineHover, at + (toLeft ? -6 : 6), 13);
   }
   const now = clamp(x(cycle), 1, w - 1);
-  timelinePen.fillStyle = CYAN;
+  timelinePen.fillStyle = ACCENT;
   timelinePen.fillRect(now - 1, 4, 2, foot + 1);
   timelinePen.beginPath();
   timelinePen.arc(clamp(now, 5, w - 5), 5, 5, 0, TAU);
@@ -4056,15 +4193,19 @@ function showReadings() {
   const row = rows[cycle] && breathOf(rows[cycle]);
   const breath = life.breaths[cycle] ?? row?.breath ?? 0;
   const phase = life.phase[cycle] !== undefined ? life.phase[cycle] / 1000 : (row?.phase ?? 0);
-  const crystals = plural(life.alive[cycle], 'crystal');
+  const held = life.alive[cycle];
   $('cycle').textContent = `Cycle ${thousands(cycle)}`;
-  $('breath').textContent = `breath ${breath}, ${phase < Math.PI ? 'contracting' : 'expanding'}`;
-  $('crystals').textContent = crystals;
+  $('breath').replaceChildren(
+    'breath ',
+    element('em', breath),
+    phase < Math.PI ? ', contracting' : ', expanding',
+  );
+  $('crystals').replaceChildren(element('em', thousands(held)), held === 1 ? ' crystal' : ' crystals');
   const state = selfStateNow();
   $('self').hidden = state === undefined;
   if (state !== undefined) {
-    const holds = element('span', `${SIGNS[state]} ${STATES[state]}`);
-    holds.style.cssText = `display:inline;color:${STATE_COLORS[state]}`;
+    const holds = element('em', `${SIGNS[state]} ${STATES[state]}`);
+    holds.style.color = STATE_COLORS[state];
     $('self').replaceChildren('the I holds ', holds);
   }
   $('model').hidden = !words;
@@ -4074,7 +4215,7 @@ function showReadings() {
   }
   if (!playing || document.activeElement !== timeline) {
     timeline.setAttribute('aria-valuenow', cycle);
-    timeline.setAttribute('aria-valuetext', `Cycle ${cycle}, breath ${breath}, ${crystals}`);
+    timeline.setAttribute('aria-valuetext', `Cycle ${cycle}, breath ${breath}, ${plural(held, 'crystal')}`);
   }
   lastEvent = life.events[countWhile(life.events, (event) => event.cycle <= cycle) - 1] ?? null;
   showNow();
@@ -4879,7 +5020,7 @@ function placeAtRest(constructs, row, contraction, phase) {
 // not, the figure stands alone, and it is said why.
 // =============================================================================
 const LIFE_COLORS = ['#d58a1e', '#3f8fd0']; // of the life in view, and of the one beside it
-const GREY = '#8c8a96';
+const GREY = '#7d8596';
 const AFTER_GENESIS = 100; // the cycles from which generations and phases are counted
 const LOW_TOLERANCE = 600; // under it, in thousandths, the field crystallizes as it contracts
 
@@ -5190,8 +5331,8 @@ function momentsOf(life) {
 // =============================================================================
 const PLOT_LEFT = 48; // where the plot begins, past the scale
 const FOOT = 26; // under it, for the axis
-const LINE = '#ffffff24';
-const RANGE_FILL = '#8c8a9640'; // the usual range
+const LINE = '#262b35';
+const RANGE_FILL = '#8a92a333'; // the usual range
 
 const svgText = (x, y, text, anchor = 'start') =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${DIM}">${text}</text>`;
@@ -5278,7 +5419,7 @@ const PLOTS = {
         const [, least, most] = range?.survival[age / step] ?? [];
         const usual = range ? `; the usual range, ${fixed(100 * least)} to ${percent(most)}` : '';
         return {
-          mark: svgLine(x(age), top, x(age), foot, CYAN) + dots.join(''),
+          mark: svgLine(x(age), top, x(age), foot, ACCENT) + dots.join(''),
           text: `After ${age} cycles: ${sayEach((k) => percent(survivalAt(curves[k], age)))}${usual}`,
         };
       },
@@ -5318,7 +5459,7 @@ const PLOTS = {
         12,
       ),
       usual
-        ? `<path d="${svgPath(usual)}" fill="none" stroke="#b9b7c2" stroke-width="1.5" stroke-dasharray="4 3"/>`
+        ? `<path d="${svgPath(usual)}" fill="none" stroke="#b8c0cc" stroke-width="1.5" stroke-dasharray="4 3"/>`
         : '',
       svgText(PLOT_LEFT, tall - 6, 'expanded'),
       svgText((PLOT_LEFT + right) / 2, tall - 6, 'contracted', 'middle'),
@@ -5386,7 +5527,7 @@ const PLOTS = {
 };
 
 const slotMark = (left, right, top, foot) =>
-  `<path d="M${left} ${top}H${right}V${foot}H${left}z" fill="#7fffff14"/>`;
+  `<path d="M${left} ${top}H${right}V${foot}H${left}z" fill="#4af0c414"/>`;
 
 /** Draw a plot in its place, and say under it what the pointer is on. */
 function drawPlot(place) {
@@ -8015,8 +8156,8 @@ function drawGauge(share) {
   overlayPen.clearRect(0, 0, width, height);
   overlayPen.lineWidth = 1.5;
   for (const [color, turn] of [
-    ['#5c5a66', TAU],
-    [CYAN, TAU * share],
+    ['#2a2f3a', TAU],
+    [ACCENT, TAU * share],
   ]) {
     overlayPen.strokeStyle = color;
     overlayPen.beginPath();
@@ -8329,13 +8470,5 @@ markSpeed();
 requestAnimationFrame(frame);
 start();
 </script>
-<style>
-/* The letter of the titles: TeX Gyre Schola, a free Century Schoolbook (GUST Font License) */
-@font-face {
-  font-family: Schola;
-  font-display: swap;
-  src: url(data:font/woff2;base64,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) format('woff2');
-}
-</style>
 </body>
 </html>
