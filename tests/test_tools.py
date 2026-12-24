@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Juan A. Pérez-Gómez
 """Everything around the field.
 
-The experiment engine, the model backends, the profiles, the web layer, the
-model-health watch, the experiment tools (run_report.py, live_c2.py, soak.py,
-measure_phase3.py), and the names and constants the visualizers share with the
-framework.
+The experiment engine and what the view reads of a life, the model backends,
+the profiles, the web layer, the model-health watch, the replay of a run, the
+experiment tools (run_report.py, live_c2.py, soak.py, measure_phase3.py), and
+the names and constants the visualizers share with the framework.
 No API key, no Ollama and no FastAPI needed: a local fake model, and a stub in
 place of the web framework.
 Usage: python3 tests/test_tools.py
@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the repository: the framework and its tools
 
+import gzip
 import hashlib
 import inspect
 import json
@@ -23,10 +24,10 @@ import math
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import time
 from collections.abc import Callable, Iterable
-from itertools import pairwise
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -51,6 +52,7 @@ from sirisys_measures import (
     Translations,
     percepts_line,
 )
+from sirisys_view import COLUMNS, CYCLES, DEPTH, KEPT, STATES, LifeView, criteria_rows, saved_lives
 
 with quiet():
     import Sirisys_Server as server
@@ -105,167 +107,242 @@ def run(args: list[str], folder: Path, timeout: float = 300, **env: str) -> subp
     )
 
 
-check.section("1 · Experiment engine (no web server needed)")
+def live_through(
+    engine: server.ExperimentEngine, until: Callable[[], object], press_play: bool = False
+) -> list[dict[str, Any]]:
+    """Let the engine cycle until `until()`.
+
+    With press_play, Play again whenever it pauses itself.
+
+    Returns:
+        The message of every cycle it has lived (at most the last KEPT).
+    """
+    engine.running = True
+    end = time.time() + 120
+    while not until() and time.time() < end:
+        if press_play and not engine.running:
+            engine.control("play")
+        time.sleep(0.01)
+    engine.running = False
+    with engine._cycle_lock:  # the cycle under way has ended
+        made = engine.since(engine.run_name, max(-1, engine.cycle - 1 - KEPT))
+    return [json.loads(m) for m in made or ()]
+
+
+def stretch_of(data: bytes) -> tuple[dict[int, dict[str, Any]], list[list[list[int]]]]:
+    """Read a stretch: its constructs, by number, and its rows."""
+    table, *rows = [json.loads(line) for line in gzip.decompress(data).decode().splitlines()]
+    entries = zip(*(table[c] for c in COLUMNS), strict=True)
+    return {e[0]: dict(zip(COLUMNS, e, strict=True)) for e in entries}, rows
+
+
+def by(row: list[int], width: int) -> list[tuple[int, ...]]:
+    """Return one part of a row, entry by entry."""
+    return list(zip(*(row[k::width] for k in range(width)), strict=True))
+
+
+check.section("1 · The experiment engine, and what the view reads of a life")
 with quiet():
     engine = server.ExperimentEngine(stream=0, delay_ms=0, runs_dir=scratch())
-    engine.running = True
-    wait_for(lambda: engine.cycle >= 30)
-    engine.running = False
-    time.sleep(0.2)
-snapshots, first_run, history = engine.drain(), engine.run_dir, engine.history()
-cycles_run, head_then = engine.cycle, engine.ledger.head
-expected = {
-    "run",
-    "cycle",
-    "T",
-    "constructs",
-    "edges",
-    "apparents",
-    "terminations",
-    "concluded",
-    "field",
-    "ledger",
-    "instability",
-    "modes",
-    "layers",
-    "action",
-    "breath",
-    "breath_phase",
-    "halo",
-    "crystallized",
-    "model_watch",
-    "metabolism",
-}
-
-
-def support_reads_as_it_holds(field: Any, constructs: list[dict[str, Any]]) -> bool:  # noqa: ANN401
-    """Return whether each crystal's support in a snapshot reads as ConcordancyField.edge_holds tests it.
-
-    Held by a BOTH edge exactly when one holds, and the strongest ageing support
-    still holding as many breaths ahead as the snapshot says, and not one more.
-    Anchors and open constructs carry none.
-    """
-    for c in constructs:
-        layer, s = S.Layer(c["layer"]), c.get("support")
-        if layer != S.Layer.APPARENT or c["name"] in S.ANCHORS:
-            if s is not None:
-                return False
-            continue
-        into = [e for e in field.edges if e.tgt == c["name"]]
-        ageing = [e for e in into if e.state != S.TetraState.BOTH]
-        both = any(e.state == S.TetraState.BOTH and field.edge_holds(e, into_crystal=True) for e in into)
-        if s is None or s["edges"] != len(into) or (s["both_from"] is not None) != both:
-            return False
-        left = s["breaths_left"]
-        if left is not None and not (
-            any(field.edge_holds(e, True, ahead=math.floor(left - 0.01)) for e in ageing)
-            and not any(field.edge_holds(e, True, ahead=math.ceil(left + 0.01)) for e in ageing)
-        ):
-            return False
-    return True
-
-
-crystal_cards = sum(1 for c in snapshots[-1]["field"]["constructs"] if c.get("support"))
+    messages = live_through(engine, lambda: engine.cycle >= 600)
+first_run, cycles_run, head_then = engine.run_dir, engine.cycle, engine.ledger.head
+header, summary, words = json.loads(engine.heading())
+table, rows = stretch_of(engine.stretch(0) or b"")
+living = engine.ss.field
+BOTH = S.TetraState.BOTH
 check(
-    "cycles stream as snapshots, and each crystal's support in them reads as the framework's existence test "
-    "holds it (a BOTH edge, or the breaths its strongest ageing support has left)",
-    len(snapshots) >= 30
-    and expected <= snapshots[-1].keys()
-    and all("energy" in c for c in snapshots[-1]["field"]["constructs"])
-    and crystal_cards > 0
-    and support_reads_as_it_holds(engine.ss.field, snapshots[-1]["field"]["constructs"]),
-    f"{len(snapshots)} snapshots; {crystal_cards} crystals with their support",
-)
-check("snapshot is JSON-serializable", bool(json.dumps(snapshots[-1])))
-last, field_now = snapshots[-1], engine.ss.field
-halo_now = {
-    "banked": field_now.halo_total,
-    "repaired": field_now.halo_repaired,
-    "to_null": field_now.halo_to_null,
-}
-by_name = {c["name"]: c for c in last["field"]["constructs"]}
-marks = {
-    n: list(c.first_breath_from) if c.first_breath_from else None for n, c in field_now.constructs.items()
-}
-check(
-    "each snapshot carries the breath's phase, the Halo's account and, for each construct, its dominant "
-    "state and the mark of its first breath, as the framework holds them",
-    last.get("breath_phase") == field_now.breath_phase
-    and last.get("halo") == halo_now
-    and all(by_name[n].get("dominant") == field_now.dominant_state(n).name for n in field_now.constructs)
-    and all(by_name[n].get("first_breath_from", "absent") == marks[n] for n in field_now.constructs)
-    and any(marks.values()),
-    f"phase {last.get('breath_phase', float('nan')):.2f}; "
-    f"{sum(1 for m in marks.values() if m)} crystals with their first breath marked",
-)
-crystallized = sum(len(s["crystallized"]) for s in snapshots)
-check(
-    "a snapshot says which of the cycle's promotions crystallized, from the field's own record",
-    all(set(s["crystallized"]) <= set(s["promoted_names"]) for s in snapshots)
-    and 0
-    < crystallized
-    == snapshots[-1]["apparents"] - snapshots[0]["apparents"] + len(snapshots[0]["crystallized"]),
-    f"{crystallized} of {sum(s['promoted'] for s in snapshots)} promotions",
+    "every cycle leaves the view a message and a row, from the first, and they carry the same row; the "
+    "heading says which life it is, its length and its ledger",
+    [m["cycle"] for m in messages] == list(range(cycles_run))
+    and [m["row"] for m in messages] == rows
+    and (header["name"], header["cycles"], header["percepts"], header["stream"])
+    == (first_run.name, cycles_run, "synthetic", 0)
+    and header["head"] == messages[-1]["ledger"][1] == head_then[:16]
+    and header["proofs"] == engine.ledger.count
+    and header["sha"] == hashlib.sha256(server.FRAMEWORK.path.read_bytes()).hexdigest()[:16]
+    and words is None,
+    f"{cycles_run} cycles, {len(table)} constructs",
 )
 
-# The metabolism: born minus concluded is the change in the population, every cycle
-flows = [s["metabolism"] for s in snapshots]
-balanced = all(
-    m["born"] - sum(m["concluded"].values()) == s["constructs"] - p["constructs"]
-    for p, s, m in zip(snapshots, snapshots[1:], flows[1:], strict=False)
+# The last row against the field it reads
+breath, constructs, edges, operations, _, _, places = rows[-1]
+named = {i: e["n"] for i, e in table.items()}
+shown = {named[i]: (layer, state, value) for i, layer, state, value in by(constructs, 4)}
+edge_rows = by(edges, 5)
+crystals = [n for n, c in living.constructs.items() if c.layer == S.Layer.APPARENT and n not in S.ANCHORS]
+check(
+    "the last row is the field as the framework holds it: the breath, every construct with its layer and "
+    "its dominant state, and every edge with its state",
+    breath
+    == [
+        round(living.contraction * 1000),
+        round(living.breath_phase * 1000),
+        living.breaths,
+        round(living.tolerance * 1000),
+    ]
+    and {n: v[:2] for n, v in shown.items()}
+    == {n: (c.layer.value, STATES.index(living.dominant_state(n).name)) for n, c in living.constructs.items()}
+    and [(named[a], named[b], STATES[k]) for a, b, k, _, _ in edge_rows]
+    == [(e.src, e.tgt, e.state.name) for e in living.edges],
+    f"{len(shown)} constructs, {len(edge_rows)} edges",
+)
+
+
+def strength_holds(e: Any, percent: int) -> bool:  # noqa: ANN401 — a ConcordancyEdge
+    """Return whether a row's strength for an edge says what ConcordancyField.edge_holds does (to 1%)."""
+    into = living.constructs[e.tgt].layer == S.Layer.APPARENT
+    floor = 100 * (S.BOTH_FLOOR if e.state == BOTH else S.APPARENT_FLOOR if into else S.EDGE_FLOOR)
+    return abs(percent - floor) <= 1 or living.edge_holds(e, into_crystal=into) == (percent > floor)
+
+
+def breaths_hold(name: str, tenths: int) -> bool:
+    """Return whether a crystal's support lasts the breaths a row says, as edge_holds tests it."""
+    into = [e for e in living.edges if e.tgt == name]
+    ageing = [e for e in into if e.state != BOTH]
+    if tenths < 0:
+        return any(e.state == BOTH and living.edge_holds(e, into_crystal=True) for e in into)
+    return (
+        not tenths or any(living.edge_holds(e, True, ahead=math.floor(tenths / 10 - 0.06)) for e in ageing)
+    ) and not any(living.edge_holds(e, True, ahead=math.ceil(tenths / 10 + 0.06)) for e in ageing)
+
+
+quantum = S.TetralemmaEngine.EXCHANGE_QUANTUM
+in_both = [(e, gone) for e, (*_, gone) in zip(living.edges, edge_rows, strict=True) if e.state == BOTH]
+check(
+    "an edge's strength holds or not as the framework's existence test says; a crystal's support lasts the "
+    "breaths the row gives it, and not one more; a BOTH edge goes toward its closing as the tetralemma "
+    "closes it",
+    crystals
+    and all(strength_holds(e, r[3]) for e, r in zip(living.edges, edge_rows, strict=True) if e.src != e.tgt)
+    and all(breaths_hold(n, shown[n][2]) for n in crystals)
+    and in_both
+    and all(gone == round(100 * min(1, e.weight * e.both_age / quantum)) for e, gone in in_both),
+    f"{len(crystals)} crystals, {len(in_both)} BOTH edges",
 )
 check(
-    "each snapshot says what its cycle did to the population: born minus concluded is the change, "
-    "every cycle",
-    balanced
-    and all(
-        m["risen"] + m["crystallized"] == s["promoted"] and m["unseen"] <= m["born"]
-        for s, m in zip(snapshots, flows, strict=True)
+    "the operations of a cycle are its [::], and a product of one carries its parents and its generation",
+    all(
+        (table[z]["x"], table[z]["y"]) == (x, y) and table[z]["g"] == 1 + max(table[x]["g"], table[y]["g"])
+        for m, r in zip(messages, rows, strict=True)
+        for x, y, z, _ in by(r[3], 4)
+        if z >= 0 and table[z]["b"] == m["cycle"] and table[z]["g"]
     )
-    and sum(m["unseen"] for m in flows) > 0,
-    f"{sum(m['born'] for m in flows)} born ({sum(m['unseen'] for m in flows)} never on a snapshot), "
-    f"{sum(sum(m['concluded'].values()) for m in flows)} concluded",
+    and sum(1 for e in table.values() if e["g"]) > 0
+    and len(by(operations, 4))
+    == sum(1 for op in engine.ss.concordancy.ops_log if op["cycle"] == cycles_run - 1),
+    f"{sum(len(r[3]) // 4 for r in rows)} operations, {max(e['g'] for e in table.values())} generations",
 )
-records = history["records"]
+
+# The population, cycle by cycle, from the messages alone: what a view that follows the life has
+here: set[int] = set()
+followed = True
+for m in messages:
+    here = (here | {b[0] for b in m["born"]}) - set(m["concluded"])
+    followed = followed and here == set(m["row"][1][::4])
+formed = [i for m in messages for i, _ in m["crystallized"]]
 check(
-    "the history adds the cycles up breath by breath, for the whole instance",
-    history["run"] == first_run.name
-    and history["through_cycle"] == snapshots[-1]["cycle"]
-    and [r["breaths"][0] for r in records] == sorted({m["breath"] for m in flows})
+    "born and concluded, message by message, give the population of every row; the crystals are the "
+    "Apparents the framework counts, each with the state it crystallized in",
+    followed
+    and summary["n"] == [len(r[1]) // 4 for r in rows]
+    and summary["a"][-1] == len(crystals)
+    and [c[0] for c in summary["cr"]] == [named[i] for i in formed]
     and all(
-        sum(r[k] for r in records) == sum(m[k] for m in flows)
-        for k in ("born", "unseen", "risen", "crystallized")
+        STATES[state] == c.crystal_state.name
+        for n, _, _, _, state, _, _ in summary["cr"]
+        if (c := living.constructs.get(n)) is not None and c.crystal_state is not None
     )
-    and records[-1]["population"] == snapshots[-1]["layers"],
-    f"{len(records)} breaths, cycles 0–{history['through_cycle']}",
+    and len(summary["cfb"]) == sum(1 for e in table.values() if e["n"].startswith("[CONFLICT::")),
+    f"{len(formed)} crystallized, {summary['a'][-1]} in the field; {len(summary['cfb'])} conflicts",
 )
-bare = fresh_framework()  # the same cycles, with nothing watching
-bare.set_ledger(bare.ProofLedger(scratch() / "ledger.jsonl"))
+halo_now = [round(v, 2) for v in (living.halo_total, living.halo_repaired, living.halo_to_null)]
+check(
+    "the breath's phase and contraction, the tolerance and the Halo's account in the heading are the field's",
+    summary["halo"] == messages[-1]["halo"] == halo_now
+    and (summary["k"][-1], summary["ph"][-1], summary["tol"][-1]) == (breath[0], breath[1], breath[3]),
+    f"Halo {halo_now}",
+)
+
+# Where the field is drawn: the same life has the same places, and nothing is drawn at the center
+bare = fresh_framework()  # the same cycles, with nothing serving them
+bare.set_ledger(bare.ProofLedger(None))
 with quiet():
     session = bare.new_session()
+    again, seen_then = LifeView(bare, session, {}), []
     for n in range(cycles_run):
-        bare.run_cycle(
+        r = bare.run_cycle(
             session, n, percepts=bare.synthetic_percepts(n, 0, True), **server.PROFILES["standard"]
         )
+        again.after_cycle(n, r["percepts"])
+        alive = session.field.constructs
+        modes = {k for k, c in alive.items() if session.field.compute_existence_mode(c) == "LEMNISCATE"}
+        seen_then.append((modes - set(S.ANCHORS), {p["tgt"] for p in r["percepts"]} & set(alive)))
+at = {named[i]: [v / 200 for v in p] for i, p in zip(constructs[::4], by(places, 3), strict=True)}
+ties: list[tuple[int, float]] = []  # each edge's strength and length, the breath's drawing in undone
+for row in rows[1::7]:
+    place = dict(zip(row[1][::4], by(row[6], 3), strict=True))
+    drawn_in = 1 - DEPTH * row[0][0] / 1000
+    ties += [
+        (hold, math.dist(place[a], place[b]) / drawn_in)
+        for a, b, _, hold, _ in by(row[2], 5)
+        if a != b and not {named[a], named[b]} & set(S.ZERO_POINTS)
+    ]
+pulled = statistics.correlation(*zip(*ties, strict=True), method="ranked")
+far = {n: math.hypot(*p) for n, p in at.items() if n not in S.ZERO_POINTS}
+me, negative = at["I::Am"], at["I::AmNot"]
+check(
+    "the same life is always in the same places, whatever watches it; the more an edge holds, the closer "
+    "its ends; nothing but the I comes near the center nor reaches the limit, and its negative is on the "
+    "other side",
+    [row[6] for row in stretch_of(again.stretch(0) or b"")[1]] == [row[6] for row in rows]
+    and pulled < -0.85
+    and all(0.29 < d < 0.96 for n, d in far.items() if n not in {"I::Am", "I::AmNot"})
+    and all(abs(a + b) < 0.011 for a, b in zip(me[::2], negative[::2], strict=True)),
+    f"strength against distance: rank correlation {pulled:.2f}; from {min(far.values()):.2f} to "
+    f"{max(far.values()):.2f} of the radius",
+)
+check(
+    "every row says which constructs were perceived in its cycle and which are in LEMNISCATE mode",
+    [tuple({named[i] for i in part} for part in (row[5], row[4])) for row in rows] == seen_then
+    and any(m for m, _ in seen_then),
+    f"{sum(len(m) for m, _ in seen_then)} in LEMNISCATE, {sum(len(p) for _, p in seen_then)} perceived",
+)
 kept = [percepts_line(events) for events in PerceptRecord.read(S, first_run / PerceptRecord.FILE)]
 check(
     "serving the field changes nothing in it: the same ledger head as the bare cycle; "
     "it keeps, cycle by cycle, the percepts it gave the field",
     bare.get_ledger().head == head_then
-    and kept[:cycles_run] == [percepts_line(bare.synthetic_percepts(n, 0, True)) for n in range(cycles_run)],
+    and kept == [percepts_line(bare.synthetic_percepts(n, 0, True)) for n in range(cycles_run)],
     f"{cycles_run} cycles, head {head_then[:12]}…; {len(kept)} cycles of percepts kept",
+)
+number = {n: i for i, n in named.items() if i in constructs[::4]}
+of_me = engine.proofs(number["I::Am"]) or {}
+chain = living.constructs["I::Am"]
+order = {r["chain_hash"]: n for n, r in enumerate(read_jsonl(first_run / "ledger.jsonl"))}
+sealed_in = [
+    next(m["cycle"] for m in messages if order[p.chain_hash] < m["ledger"][0])
+    for p in chain.proof_chain[-20:]
+]
+check(
+    "the last proofs of a construct in the field, each with the cycle that sealed it; none for one that "
+    "has concluded",
+    of_me["total"] == chain.proofs_total
+    and [r for _, r in of_me["last"]] == [p.relation for p in chain.proof_chain[-20:]]
+    and [c for c, _ in of_me["last"]] == sealed_in
+    and engine.proofs(next(i for i, e in table.items() if e["d"] >= 0)) is None,
+    f"I::Am: {of_me['total']} proofs, the last at cycle {of_me['last'][-1][0]}",
 )
 with quiet():  # the visualizer's buttons
     engine.control("pause")
     time.sleep(0.1)
-    at = engine.cycle
+    at_cycle = engine.cycle
     time.sleep(0.2)
-    held = engine.cycle == at
+    held = engine.cycle == at_cycle
     engine.control("step")
     wait_for(lambda: not engine.step_once)
-    one = engine.cycle == at + 1
+    one = engine.cycle == at_cycle + 1
     engine.control("play")
-    wait_for(lambda: engine.cycle >= at + 5)
+    wait_for(lambda: engine.cycle >= at_cycle + 5)
     engine.control("step")  # while playing: one more cycle, then paused
     wait_for(lambda: not engine.step_once)
     time.sleep(0.1)
@@ -276,20 +353,28 @@ check(
     held and one and stopped and speed == {"ok": True, "cycle_delay_ms": 5} and unknown["ok"] is False,
     f"held {held}, one cycle {one}, paused after step {stopped}, {unknown.get('error')}",
 )
+last_stretch = stretch_of(engine.stretch(0) or b"")
 with quiet():
     reset = engine.control("reset", stream="live")
 ended = json.loads((first_run / "state.json").read_text(encoding="utf-8"))
 criteria_saved = json.loads((first_run / "criteria.json").read_text(encoding="utf-8"))
+recorded = json.loads((first_run / "view.json").read_text(encoding="utf-8"))
 check(
-    "reset opens a new run folder, old one kept (its state, its criteria and its percepts, through its "
-    "last cycle), and starts its history again",
+    "reset opens a new run folder, old one kept: its state, its criteria, its percepts through its last "
+    "cycle, and its view, as it was served; a view of the old one is told to read the new",
     reset["ok"]
-    and engine.run_dir != first_run
+    and reset["run"] == engine.run_dir.name != first_run.name
     and criteria_saved["cycles"]
     == ended["cycle"]
+    == recorded[0]["cycles"]
     == len(PerceptRecord.read(S, first_run / PerceptRecord.FILE))
     and set(LifeCriteria.RULE) <= set(criteria_saved["checks"])
-    and engine.history() == {"run": engine.run_dir.name, "through_cycle": -1, "records": []},
+    and recorded[1]["crit"] == criteria_rows(criteria_saved["result"])
+    and stretch_of((first_run / "view.000000.jsonl.gz").read_bytes()) == last_stretch
+    and engine.since(first_run.name, 10) is None
+    and engine.since(engine.run_name, -1) == []
+    and engine.stretch(0) is None
+    and json.loads(engine.heading())[0]["cycles"] == 0,
     f"{first_run.name} → {engine.run_dir.name}; {ended['cycle']} cycles kept",
 )
 check("old run's ledger verifies", S.verify_ledger(first_run / "ledger.jsonl")["ok"])
@@ -301,57 +386,62 @@ with quiet():
     stepped_into_new = engine.cycle
     engine.shutdown()
 check("a reset drops a step not yet taken: the new instance starts paused at cycle 0", stepped_into_new == 0)
-check("shutdown saves the current run", (engine.run_dir / "state.json").exists())
-
-# Without sirisys_measures.py (REQUIREMENTS): the server runs, says the criteria are not measured, and
-# refuses a replay, saying why
-bare_server = scratch()
-for f in ("Sirisys_Server.py", "sirisys_loader.py", server.FRAMEWORK.file):
-    shutil.copy(ROOT / f, bare_server / f)
-(bare_server / "unmeasured.py").write_text(
-    "import json, time, Sirisys_Server as srv\n"
-    "e = srv.ExperimentEngine(0, 0, srv.HERE / 'sirisys_runs')\n"
-    "e.running = True\n"
-    "while e.cycle < 5: time.sleep(0.01)\n"
-    "e.shutdown()\n"
-    "print(json.dumps({'criteria': e.status()['criteria'], 'cycles': e.cycle,\n"
-    "                  'records': sorted(p.name for p in e.run_dir.iterdir()),\n"
-    "                  'replay': srv.replay_refused(e.run_dir)}))\n",
-    encoding="utf-8",
-)
-p = run(["unmeasured.py"], bare_server, 120)
-unmeasured = json.loads(p.stdout.splitlines()[-1]) if p.returncode == 0 and p.stdout.strip() else {}
+runs_kept = {x["run"]: x for x in saved_lives(engine.runs_dir)}
 check(
-    "without sirisys_measures.py the server still runs and says the criteria are not measured, keeps no "
-    "record of percepts or answers, and refuses a replay, saying why",
-    unmeasured.get("criteria") == {"unavailable": "sirisys_measures.py not found"}
-    and unmeasured["cycles"] >= 5
-    and "percepts.jsonl" not in unmeasured["records"]
-    and "sirisys_measures.py not found" in (unmeasured["replay"] or ""),
-    str(unmeasured)[:100] if unmeasured else (p.stdout + p.stderr)[-120:],
+    "shutdown saves the current run; the saved runs are listed, the latest first, each with its header, and "
+    "of their files only those a view reads can be asked for",
+    (engine.run_dir / "state.json").exists()
+    and list(runs_kept) == sorted((p.name for p in engine.runs_dir.iterdir()), reverse=True)
+    and runs_kept[first_run.name]["header"] == recorded[0]
+    and {"ledger.jsonl", "view.json", "view.000000.jsonl.gz"} <= set(runs_kept[first_run.name]["files"])
+    and runs_kept[engine.run_name]["header"] is None  # it never lived a cycle
+    and server.run_file(engine.runs_dir, first_run.name, "view.json") == first_run / "view.json"
+    and server.run_file(engine.runs_dir, first_run.name, PerceptRecord.FILE) is None
+    and server.run_file(engine.runs_dir, "..", "view.json") is None
+    and server.run_file(engine.runs_dir, first_run.name, "../view.json") is None,
+    f"{len(runs_kept)} runs",
 )
 
-# A long instance: past HISTORY_KEPT records the oldest are merged in pairs, nothing lost
-kept, server.HISTORY_KEPT = server.HISTORY_KEPT, 4
+# A long life: its stretches close as it goes, and the messages of its first cycles are let go
 with quiet():
-    long = server.ExperimentEngine(stream=0, delay_ms=0, runs_dir=scratch())
-    long.running = True
-    wait_for(lambda: long.history()["records"] and long.history()["records"][-1]["breaths"][1] >= 9)
-    long.running = False
-    time.sleep(0.2)
-    merged, last_cycle = long.history(), long.cycle - 1
-    long.shutdown()
-server.HISTORY_KEPT = kept
-spans = [r["breaths"] for r in merged["records"]]
+    S.set_ledger(S.ProofLedger(None))
+    ss, folder = S.new_session(S.LLMIntermediary(backend="none")), scratch()
+    long = LifeView(S, ss, {"name": "long"}, folder)
+    for c in range(CYCLES + 40):
+        events = S.synthetic_percepts(c, 0, False)
+        S.run_cycle(ss, c, percepts=events, narrate=False, include_hour=False)
+        long.after_cycle(c, events)
+        if c == CYCLES + 9:  # a crash now would lose the open stretch alone
+            shutil.copy(folder / "view.json", folder / "then.json")
+    long.close()
+closed = json.loads((folder / "then.json").read_text(encoding="utf-8"))
+one_, two = (stretch_of((folder / f"view.{j:06d}.jsonl.gz").read_bytes()) for j in (0, 1))
+grown = json.loads((folder / "view.json").read_text(encoding="utf-8"))
+uses = dict.fromkeys(two[0], 0)
+for r in one_[1]:
+    for x, y, _, _ in by(r[3], 4):
+        for i in (x, y):
+            if i in uses:
+                uses[i] += 1
 check(
-    "a long history stays bounded: the oldest breaths merged in pairs, every cycle still counted",
-    len(spans) <= 5
-    and spans[0][0] == 0
-    and all(a[1] + 1 == b[0] for a, b in pairwise(spans))
-    and merged["records"][0]["cycles"][0] == 0
-    and merged["through_cycle"] == last_cycle
-    and all(a["cycles"][1] + 1 == b["cycles"][0] for a, b in pairwise(merged["records"])),
-    f"breaths {spans}",
+    "a stretch closes every 1000 cycles, and the heading with it, whole; the next one brings what is still "
+    "in the field, how often each had been an operand, and its parents",
+    closed[0]["cycles"] == CYCLES
+    and len(closed[1]["n"]) == CYCLES
+    and grown[0]["cycles"] == len(grown[1]["n"]) == CYCLES + 40
+    and (len(one_[1]), len(two[1])) == (CYCLES, 40)
+    and {i: e["u"] for i, e in two[0].items() if i in one_[0]} == {i: uses[i] for i in two[0] if i in one_[0]}
+    and all(set(r[1][::4]) <= set(two[0]) for r in two[1])
+    and all(p < 0 or p in two[0] for i in two[1][-1][1][::4] for p in (two[0][i]["x"], two[0][i]["y"]))
+    and not list(folder.glob("*.tmp")),
+    f"{len(one_[0])} constructs in the first stretch, {len(two[0])} in the second",
+)
+check(
+    f"a view can take up the life anywhere in its last {KEPT} cycles; further back, it must read it again",
+    len(long.since(CYCLES) or ()) == 39
+    and len(long.since(39) or ()) == KEPT
+    and long.since(38) is None
+    and long.since(CYCLES + 39) == [],
 )
 
 check.section("2 · Model backends")
@@ -558,7 +648,13 @@ check(
 )
 
 old = scratch()  # a framework without the canonical cycle
-for f in ("Sirisys_Server.py", "sirisys_loader.py"):
+for f in (
+    "Sirisys_Server.py",
+    "sirisys_loader.py",
+    "sirisys_measures.py",
+    "sirisys_view.py",
+    "field_topology.py",
+):
     shutil.copy(ROOT / f, old / f)
 (old / "Sirisys_Framework_v12_9.py").write_text('"""A framework older than v13.1."""\n', encoding="utf-8")
 p = run(["Sirisys_Server.py", "--help"], old, 60, SIRISYS_FRAMEWORK="Sirisys_Framework_v12_9.py")
@@ -580,12 +676,13 @@ stub = scratch()
     " def websocket(self,p): return self._r(('WS',p))\n"
 )
 (stub / "fastapi" / "responses.py").write_text(
-    "class HTMLResponse:\n def __init__(self,content='',status_code=200): self.content=content; "
-    "self.status_code=status_code\nclass JSONResponse:\n def __init__(self,content): self.content=content\n"
+    "class Response:\n def __init__(self,content='',status_code=200,media_type=None): self.content=content; "
+    "self.status_code=status_code\nclass HTMLResponse(Response): pass\nclass FileResponse(Response): pass\n"
+    "class JSONResponse(Response): pass\n"
 )
 (stub / "uvicorn.py").write_text("APP=None\ndef run(app,**k):\n global APP; APP=app\n")
 (stub / "web.py").write_text(f"""
-import sys, asyncio, io, contextlib, json, pathlib
+import sys, asyncio, io, contextlib, gzip, json, pathlib
 sys.path.insert(0, {str(stub)!r}); sys.path.insert(0, {str(ROOT)!r}); sys.argv = ['web']
 import Sirisys_Server as srv, uvicorn, fastapi
 srv.HERE = pathlib.Path({str(stub)!r})
@@ -601,14 +698,17 @@ async def go():
     control = routes[('POST', '/api/control/{{action}}')]
     replies = [(await control(action, Request(body))).content
                for action, body in (('play', None), ('reset', {{'stream': 'abc'}}), ('pause', [1, 2]))]
-    # two malformed messages, one step, half a second for its snapshot; then play, and a step
-    # while playing: one more cycle and the engine pauses itself; then, with a margin for a
-    # machine under load, the client goes
-    sent, script = [], ['[1]', 'not json', json.dumps({{'action': 'step'}}), 0.5,
-                        json.dumps({{'action': 'play'}}), 0.3, json.dumps({{'action': 'step'}}), 1.5]
+    # two malformed messages; the life followed from its start, one step, half a second for its
+    # message; then play, and a step while playing: one more cycle and the engine pauses itself;
+    # then another run followed; then, with a margin for a machine under load, the client goes
+    name = routes[('GET', '/api/status')]().content['run']
+    follow = lambda run: json.dumps({{'action': 'follow', 'run': run, 'from': -1}})
+    sent, script = [], ['[1]', 'not json', follow(name), json.dumps({{'action': 'step'}}), 0.5,
+                        json.dumps({{'action': 'play'}}), 0.3, json.dumps({{'action': 'step'}}), 1.5,
+                        follow('another'), 0.5]
     class Socket:
         async def accept(self): pass
-        async def send_json(self, o): sent.append(o)
+        async def send_text(self, text): sent.append(json.loads(text))
         async def receive_text(self):
             while script:
                 item = script.pop(0)
@@ -616,13 +716,23 @@ async def go():
                 await asyncio.sleep(item)
             raise fastapi.WebSocketDisconnect()
     await asyncio.wait_for(routes[('WS', '/ws')](Socket()), 10)
-    history = routes[('GET', '/api/history')]().content
+    get = lambda path, *a, **k: routes[('GET', path)](*a, **k)
+    cycles = [m['cycle'] for m in sent if m['type'] == 'cycle']
+    table, *rows = gzip.decompress(get('/api/life/{{j}}', 0).content).decode().splitlines()
+    since = json.loads(get('/api/since/{{cycle}}', 1, run=name).content)
     async with uvicorn.APP.lifespan(uvicorn.APP): pass
-    print(json.dumps({{'replies': replies, 'sent': [m.get('type') for m in sent], 'history': history,
-                      'snapshot_cycles': [m['cycle'] for m in sent if m.get('type') == 'cycle'],
-                      'acks': [m.get('stepping') for m in sent if m.get('type') == 'ack'],
-                      'told': [m['running'] if m.get('type') == 'status' else m['status']['running']
-                               for m in sent if m.get('type') in ('status', 'ack')]}}))
+    print(json.dumps({{'replies': replies, 'sent': [m['type'] for m in sent], 'cycles': cycles,
+                      'heading': json.loads(get('/api/life').content)[0], 'rows': len(rows),
+                      'beyond': get('/api/life/{{j}}', 7).status_code,
+                      'since': [m['cycle'] for m in since],
+                      'elsewhere': get('/api/since/{{cycle}}', 1, run='another').content,
+                      'proofs': get('/api/proofs/{{construct}}', 0).content,
+                      'runs': [r['run'] for r in get('/api/runs').content] == [name],
+                      'file': str(get('/api/runs/{{run}}/{{file}}', name, 'view.json').content),
+                      'guarded': get('/api/runs/{{run}}/{{file}}', '..', 'web.py').status_code,
+                      'acks': [m.get('stepping') for m in sent if m['type'] == 'ack'],
+                      'told': [m['running'] if m['type'] == 'status' else m['status']['running']
+                               for m in sent if m['type'] in ('status', 'ack')]}}))
 asyncio.run(go())
 """)
 p = run(["web.py"], stub, 60)
@@ -637,43 +747,36 @@ check(
     and replies[2] == {"ok": True, "running": False},
     str(replies)[:90] if web else output[-90:],
 )
+lived_there = web.get("cycles", [])
 check(
-    "WebSocket: status first, malformed messages ignored, a step acknowledged and its snapshot sent, "
-    "exits when the client goes",
-    sent[:1] == ["status"] and web.get("acks", [])[:1] == [True] and "cycle" in sent[sent.index("ack") :],
-    f"{len(sent)} messages, {sent.count('cycle')} snapshot(s)" if web else output[-90:],
+    "WebSocket: status first, malformed messages ignored, a step acknowledged; the life followed from its "
+    "start brings every cycle's message, once and in order, and another run is told to be read again",
+    sent[:1] == ["status"]
+    and web.get("acks", [])[:1] == [True]
+    and len(lived_there) > 1
+    and lived_there == list(range(len(lived_there)))
+    and sent.count("stale") == 1
+    and sent[-1] == "stale",
+    f"{len(sent)} messages, {len(lived_there)} cycles" if web else output[-90:],
 )
 told = web.get("told", [])
-history, seen = web.get("history") or {}, web.get("snapshot_cycles", [])
-check(
-    "GET /api/history: the instance's metabolism, through the last cycle it ran",
-    history.get("records")
-    and history["through_cycle"] >= max(seen, default=0) >= 0
-    and history["records"][-1]["cycles"][1] == history["through_cycle"]
-    and sum(r["born"] for r in history["records"]) > 0,
-    f"{len(history.get('records', []))} breath(s), through cycle {history.get('through_cycle')}"
-    if web
-    else output[-90:],
-)
 check(
     "WebSocket: when the engine pauses itself (a step while playing), the client is told",
     web.get("acks") == [True, None, True] and True in told and told[-1] is False,
     f"running as told: {told}" if web else output[-90:],
 )
-
-# Nobody reading: the queue keeps only the latest snapshots, so memory stays flat
-with quiet():
-    unread = server.ExperimentEngine(stream=2, delay_ms=0, runs_dir=scratch())
-    unread.running = True
-    wait_for(lambda: unread.cycle >= server.MAX_PENDING + 20, 120)
-    unread.running = False
-    time.sleep(0.2)
-    pending = unread.drain()
-    unread.shutdown()
 check(
-    f"unread snapshots are capped at the latest {server.MAX_PENDING}",
-    len(pending) == server.MAX_PENDING and pending[-1]["cycle"] == unread.cycle - 1,
-    f"{unread.cycle} cycles, {len(pending)} kept",
+    "the life is served as it goes: its heading, its open stretch, the cycles after one, the proofs of a "
+    "construct; and the saved runs, of whose files nothing else can be asked for",
+    web
+    and web["heading"]["cycles"] == web["rows"] == len(lived_there)
+    and web["beyond"] == web["guarded"] == 404
+    and web["since"] == lived_there[2:]
+    and web["elsewhere"] == "null"
+    and web["proofs"]["total"] >= len(web["proofs"]["last"])
+    and web["runs"]
+    and web["file"].endswith("view.json"),
+    f"{web['rows']} rows" if web else output[-90:],
 )
 
 check.section("4 · Model health")
@@ -739,37 +842,12 @@ with quiet(), environment(SIRISYS_LLM_BACKEND="ollama", OLLAMA_HOST=model.url):
 server.log.disabled = False
 said = (status["model"]["watch"] or {}).get("reason") or ""
 check(
-    "experiment mode pauses once when the model watch trips, says why in its status and "
-    "snapshots, and Play goes on",
-    paused
-    and status["model"]["active"]
-    and "in a row failed" in said
-    and went_on
-    and watched.drain()[-1]["model_watch"]["tripped"],
+    "experiment mode pauses once when the model watch trips, says why in its status, and Play goes on",
+    paused and status["model"]["active"] and "in a row failed" in said and went_on,
     f"paused at cycle {paused_at}: {said[:50]}",
 )
 
 check.section("5 · The replay of a run (Sirisys_Server.py --replay)")
-
-
-def every_snapshot(
-    engine: server.ExperimentEngine, until: Callable[[], object], press_play: bool = False
-) -> list[dict[str, Any]]:
-    """Return every snapshot the engine makes until `until()`.
-
-    With press_play, Play again whenever it pauses itself.
-    """
-    taken: list[dict[str, Any]] = []
-    engine.running = True
-    end = time.time() + 120
-    while not until() and time.time() < end:
-        taken += engine.drain()
-        if press_play and not engine.running:
-            engine.control("play")
-        time.sleep(0.01)
-    engine.running = False
-    time.sleep(0.2)
-    return taken + engine.drain()
 
 
 def files_of(folder: Path) -> dict[str, tuple[int, int]]:
@@ -777,15 +855,28 @@ def files_of(folder: Path) -> dict[str, tuple[int, int]]:
     return {f.name: (f.stat().st_size, f.stat().st_mtime_ns) for f in folder.iterdir()}
 
 
-def replayed(folder: Path) -> tuple[server.ReplayEngine, list[dict[str, Any]]]:
-    """Play a replay of `folder` to its end.
+def replayed(folder: Path) -> server.ReplayEngine:
+    """Live the run in `folder` again, to the end of its record.
 
     Returns:
-        The engine, and every snapshot it made.
+        The engine.
     """
     with quiet():
         engine = server.ReplayEngine(folder, 0)
-        return engine, every_snapshot(engine, lambda: engine.ended)
+        engine.running = True
+        wait_for(lambda: not engine.running, 120)
+    with engine._cycle_lock:
+        return engine
+
+
+def read_as(engine: server.ExperimentEngine) -> tuple[Any, Any, Any]:
+    """Return what the view reads of a life, without what is of the machine and its hour."""
+    header, summary, words = json.loads(engine.heading())
+    return (
+        [{**header, "machine": 0}, {**summary, "crit": 0}, words],
+        stretch_of(engine.stretch(0) or b""),
+        [{**json.loads(m), "criteria": 0} for m in engine.since(engine.run_name, -1) or ()],
+    )
 
 
 # A run whose model answers for a while and then fails: answers, failures and a watch that trips
@@ -793,7 +884,8 @@ model.reset("error", after=60)
 server.log.disabled = True
 with quiet(), environment(SIRISYS_LLM_BACKEND="ollama", OLLAMA_HOST=model.url):
     recording = server.ExperimentEngine(stream=0, delay_ms=0, runs_dir=scratch())
-    as_lived = every_snapshot(recording, lambda: recording.cycle >= 40, press_play=True)
+    made = live_through(recording, lambda: recording.cycle >= 40, press_play=True)
+    as_lived, watch = read_as(recording), recording.status()["model"]["watch"]
     recording.shutdown()
 calls, folder = model.calls, recording.run_dir
 header, answered = AnswerRecord.read(folder / AnswerRecord.FILE)
@@ -809,77 +901,90 @@ check(
     and set(answered) <= set(range(recording.cycle)),
     f"{len(answers)} answers kept of {calls} calls, {len(answers) - 60} of them failures",
 )
-
-before, mid_watch = (
-    files_of(folder),
-    next((s["cycle"] for s in as_lived if s["model_watch"]["tripped"]), None),
-)
-replay, again = replayed(folder)
-differ = sorted(
-    {
-        key
-        for a, b in zip(as_lived, again, strict=False)
-        for key in a
-        if key not in ("criteria", "replay") and a[key] != b.get(key)
-    }
-)
-state = replay.status()
+words, table = as_lived[0][2], as_lived[1][0]
+labels = {i: label for m in made for i, label in m["labels"]}
+mute_from = next(m["cycle"] for m in made if m["said"]["calls"] and not m["said"]["answered"])
 check(
-    "a replay lives the run again as it went, without asking any model: every snapshot the same (the "
-    "field, the labels, the narration, the questions, the console, the metabolism, the model watch), "
-    "and the same ledger, proof by proof",
-    len(again) == len(as_lived) == recording.cycle
-    and not differ
+    "the view has the model's words: each label by its construct, the questions and the narration by their "
+    "cycle, how many calls brought nothing, and the cycles in which it was silent",
+    (words["model"], words["calls"], words["fails"]) == (FakeModel.MODEL, calls, len(answers) - 60)
+    and labels
+    and {i: e["l"] for i, e in table.items() if e["l"]} == labels
+    and set(words["l"].items()) <= {(table[i]["n"], label) for i, label in labels.items()}
+    and words["q"] == [[m["cycle"], m["said"]["question"]] for m in made if m["said"]["question"]]
+    and words["say"] == [[m["cycle"], m["said"]["narration"]] for m in made if m["said"]["narration"]]
+    and words["q"]
+    and words["say"]
+    and words["off"] == [[mute_from, recording.cycle]],
+    f"{len(labels)} labels, {len(words['q'])} questions, {len(words['say'])} narrations; mute {words['off']}",
+)
+
+before = files_of(folder)
+replay = replayed(folder)
+again = read_as(replay)
+state = replay.status()
+differ = [
+    part for part, a, b in zip(("heading", "stretch", "messages"), as_lived, again, strict=True) if a != b
+]
+check(
+    "a replay lives the run again as it went, without asking any model: the view reads the same (the "
+    "field, the places, the labels, the narration, the questions), the model watch sees the same, and the "
+    "ledger is the same, proof by proof",
+    not differ
     and model.calls == calls
     and state["mode"] == "replay"
     and state["model"]["recorded"]
+    and state["model"]["watch"] == watch
+    and watch["tripped"]
+    and state["cycle"] == recording.cycle
     and state["replay"]["ended"]
     and state["replay"]["same_ledger"] is True
     and state["replay"]["compared_through"] == recording.cycle - 1
-    and (state["replay"]["unanswered"], state["replay"]["unasked"]) == (0, 0)
-    and again[-1]["replay"]["ended"]
-    and again[-1]["ledger"] == as_lived[-1]["ledger"],
-    f"{len(again)} of {len(as_lived)} snapshots; differing: {differ or 'nothing'}",
+    and (state["replay"]["unanswered"], state["replay"]["unasked"]) == (0, 0),
+    f"{state['cycle']} cycles; differing: {differ or 'nothing'}",
 )
 check(
-    "a replay shows the failures as they happened, the watch tripping at the same cycle, without "
-    "stopping for it, and writes nothing in the run's folder",
-    mid_watch is not None
-    and next(s["cycle"] for s in again if s["model_watch"]["tripped"]) == mid_watch
-    and any("[LLM] Call failed" in line for s in again for line in s["log"])
-    and files_of(folder) == before,
-    f"the watch tripped at cycle {mid_watch} both times",
-)
-
-# Played again: Play at the end, or Reset, start it over as a play of its own; nobody reading, it waits
-replay.control("play")
-waited = wait_for(lambda: replay.cycle == server.REPLAY_AHEAD, 10)
-time.sleep(0.3)
-second = (replay.run_name, replay.cycle, len(replay.drain()))
-replay.control("reset")
-check(
-    "Play at the end, and Reset, play it again from its first cycle, each play named apart; with "
-    "nobody reading, a replay waits a few cycles ahead, so every cycle reaches the view",
-    waited
-    and second == (f"{folder.name} #2", server.REPLAY_AHEAD, server.REPLAY_AHEAD)
-    and replay.run_name == f"{folder.name} #3"
-    and replay.cycle == 0
-    and replay.control("step")["ok"]
-    and not replay.ended,
-    str(second),
+    "a replay writes nothing in a run that has its recording, stops at the end of its record, and refuses "
+    "to be reset or to go past it",
+    files_of(folder) == before
+    and not state["replay"]["recording"]
+    and not any(replay.control(a)["ok"] for a in ("reset", "play", "step")),
 )
 replay.shutdown()
 
 # What the replay says when the record does not hold the run: a percept changed, the answers lost
-altered, mute = scratch() / folder.name, scratch() / folder.name
-for copy in (altered, mute):
+# and what it leaves in a run from before the recordings, which has none
+altered, mute, older = (scratch() / folder.name for _ in range(3))
+for copy in (altered, mute, older):
     shutil.copytree(folder, copy)
+for copy in (altered, older):
+    for f in copy.glob("view.*"):
+        f.unlink()
 lines = (altered / PerceptRecord.FILE).read_text(encoding="utf-8").splitlines()
 lines[10] = lines[10].replace("PERCEIVES ", "PERCEIVES altered", 1)
 (altered / PerceptRecord.FILE).write_text("\n".join(lines) + "\n", encoding="utf-8")
 (mute / AnswerRecord.FILE).unlink()
-departed, _ = replayed(altered)
-silent, unlabelled = replayed(mute)
+kept_of = [files_of(older), files_of(altered)]
+remade, departed, silent = replayed(older), replayed(altered), replayed(mute)
+views = {
+    f.name: json.loads(f.read_text(encoding="utf-8")) if f.suffix == ".json" else stretch_of(f.read_bytes())
+    for f in older.glob("view.*")
+}
+original, copied = json.loads((folder / "view.json").read_text(encoding="utf-8")), views.get("view.json")
+check(
+    "a run without a recording is left one if its replay seals the same ledger, equal to the one it would "
+    "have made, its criteria the run's own; if the ledger departs, nothing",
+    remade.status()["replay"]["recording"]
+    and copied
+    and copied[1:] == original[1:]
+    and copied[0] == {**original[0], "machine": None}
+    and views["view.000000.jsonl.gz"] == as_lived[1]
+    and kept_of[0].items() <= files_of(older).items()
+    and not departed.status()["replay"]["recording"]
+    and files_of(altered) == kept_of[1],
+    f"left: {sorted(views)}",
+)
+unlabelled = json.loads(silent.heading())
 check(
     "a replay says where its ledger departs from the run's (a percept changed in the record)",
     departed.status()["replay"]["differs_at"] == 10
@@ -892,27 +997,27 @@ check(
     "or questions, and says so",
     silent.status()["replay"]["same_ledger"] is True
     and silent.status()["model"]["recorded"] is False
-    and not any(c["label"] for s in unlabelled for c in s["field"]["constructs"])
-    and not any(s["narration"] or s["question"] for s in unlabelled),
+    and not unlabelled[2]
+    and not any(e["l"] for e in stretch_of(silent.stretch(0) or b"")[0].values()),
     str(silent.status()["model"]),
 )
 with quiet():  # and one that ran without a model, recorded likewise
     modelless = server.ExperimentEngine(stream=0, delay_ms=0, runs_dir=scratch())
-    every_snapshot(modelless, lambda: modelless.cycle >= 20)
+    live_through(modelless, lambda: modelless.cycle >= 20)
     modelless.shutdown()
 (modelless.run_dir / AnswerRecord.FILE).unlink()
-bare, _ = replayed(modelless.run_dir)
+bare = replayed(modelless.run_dir)
 check(
     "a run recorded before its answers were kept, whose saved state holds no label, replays as a run "
     "without a model, and nothing is said missing",
-    bare.status()["replay"]["answers"]
+    bare.status()["model"]["recorded"]
     and bare.status()["model"]["active"] is False
     and bare.words == "without a model"
     and silent.words == "the model's answers not recorded"
     and bare.status()["replay"]["same_ledger"] is True,
     bare.words,
 )
-for engine in (departed, silent, bare):
+for engine in (remade, departed, silent, bare):
     engine.shutdown()
 
 runs = scratch()
@@ -1271,8 +1376,9 @@ with quiet(), environment(SIRISYS_LLM_BACKEND="none"):
     for _ in range(40):
         measured.step_once = True
         wait_for(lambda: not measured.step_once, 20)
-    reading, carried = measured.status()["criteria"], [s for s in measured.drain() if "criteria" in s]
+    carried = [m for m in map(json.loads, measured.since(measured.run_name, -1) or ()) if m["criteria"]]
     measured.shutdown()
+    reading = json.loads((measured.run_dir / "criteria.json").read_text(encoding="utf-8"))
     reported = run_report.run_arm(0, 40, False, no_log)["criteria"]
 server.CRITERIA_EVERY = every
 
@@ -1283,18 +1389,18 @@ def untimed(r: dict[str, Any]) -> dict[str, Any]:
 
 
 check(
-    "the live view's criteria are run_report's: the same result on the same life, each criterion and "
-    "the verdict",
-    reading
-    and reading["cycles"] == 40
+    "a life's criteria are run_report's: the same result on the same life, each criterion and the verdict; "
+    "the view is given them every CRITERIA_EVERY cycles, and what a short life cannot say is left out",
+    reading["cycles"] == 40
     and untimed(reading["result"]) == untimed(reported)
     and reading["verdict"] is None
     and set(reading["checks"]) == {"durable", "flicker", "population", "cost", "energy"}
-    and [s["cycle"] for s in carried] == [39],
+    and [m["cycle"] for m in carried] == [39]
+    and [name for name, _, _ in carried[0]["criteria"]]
+    == [name for name, _, _ in criteria_rows(reading["result"])]
+    and "durable" not in [name for name, _, _ in carried[0]["criteria"]],
     f"{reading['cycles']} cycles: durable {reading['result']['durable_per_1000']}, flicker "
-    f"{reading['result']['flicker_share']}; the verdict needs 1000"
-    if reading
-    else "no reading",
+    f"{reading['result']['flicker_share']}; the verdict needs 1000",
 )
 
 # The arm that keeps only the Sombunal questions: exact by construction
@@ -1376,29 +1482,25 @@ said.cycle = 7
 with quiet():
     shown = wordy.question_sombunal(0.5)
 ((cycle, kind, of, label, answer),) = said.entries
-# The live view too: each snapshot carries the cycle's whole question beside its label
+# The view too: a cycle's message carries its whole question
 with quiet():
     talker = server.ExperimentEngine(stream=0, delay_ms=0, runs_dir=scratch())
     talker.ss.llm = Wordy(backend="none")
     talker._watch_model()
-    talker.running = True
-    wait_for(lambda: talker.cycle >= 30)
-    talker.running = False
-    time.sleep(0.2)
-live_questions = [s for s in talker.drain() if s["question"]]
+    asked_live = [m["said"]["question"] for m in live_through(talker, lambda: talker.cycle >= 30)]
 talker.shutdown()
 check(
-    "the reports and the live view keep the model's whole answer beside the label the construct shows",
+    "the reports and the view keep the model's whole answer beside the label the construct shows",
     (cycle, kind, of) == (7, "question", [])
     and label == shown == S.LLMIntermediary._clip(answer)
     and label.endswith("…")
     and answer.endswith("what it reveals.")
-    and live_questions
+    and any(asked_live)
     and talker.said is not None
     and not talker.said.entries
-    and all(s["question_full"] == answer and s["question"] == label for s in live_questions),
+    and set(asked_live) == {None, answer},
     f"label {len(label)} characters, answer {len(answer)}; "
-    f"{len(live_questions)} questions in the live view's snapshots",
+    f"{sum(map(bool, asked_live))} questions in {len(asked_live)} cycles",
 )
 check(
     "the questions-only arm asks the model nothing but the Sombunal questions, as often as the full arm",
@@ -1733,10 +1835,6 @@ unlike = [
     for name in SHARED
     if not declared(views["live"], name) or declared(views["live"], name) != declared(inspector, name)
 ]
-if declared(views["live"], "HISTORY_KEPT") != str(
-    server.HISTORY_KEPT
-):  # the live view merges as the server does
-    unlike.append("HISTORY_KEPT (live and server)")
 
 
 def function(html: str, name: str) -> str:
@@ -1802,10 +1900,9 @@ unlike += [
     if not function(views["live"], name) or function(views["live"], name) != function(inspector, name)
 ]
 check(
-    "the two views agree with each other and the live view with its server: the strata, the landmarks, "
+    "the two views agree with each other: the strata, the landmarks, "
     "the breath and the horizon, how each edge state, channel and mode is drawn and written, the functions "
-    "they draw, fit, fold and hide panels and place the tooltip with, every colour token both define, the "
-    "history kept",
+    "they draw, fit, fold and hide panels and place the tooltip with, every colour token both define",
     not unlike and len(shared) > 20 and not differ,
     ", ".join(unlike + differ)
     or f"{len(SHARED)} declarations, {len(DRAWN_ALIKE)} functions and {len(shared)} colour tokens alike",

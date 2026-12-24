@@ -1,27 +1,29 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Copyright (c) 2026 Juan A. Pérez-Gómez
-"""SIRISYS server: experiment mode, and the replay of a run, served to the live visualizer.
+"""SIRISYS server: experiment mode, and the replay of a run, served to the visualizer.
 
-The canonical cycle (run_cycle, in the framework) runs in a worker thread, and
-every cycle becomes a snapshot for Sirisys_Live_Visualizer.html. Every start,
-and every Reset, is a new instance in a run folder of its own; nothing is
-overwritten:
+The canonical cycle (run_cycle, in the framework) runs in a worker thread; after
+each one, sirisys_view.LifeView reads the field for Sirisys_Visualizer.html. The
+life goes at its own pace: watching it, pausing the view or going back in it
+changes nothing. Every start, and every Reset, is a new instance in a run folder
+of its own; nothing is overwritten:
     sirisys_runs/<date-time>_<live|streamN>[_minimal]/ledger.jsonl     every proof, as it is sealed
     sirisys_runs/<date-time>_<live|streamN>[_minimal]/percepts.jsonl   what it perceived, cycle by cycle
     sirisys_runs/<date-time>_<live|streamN>[_minimal]/answers.jsonl    what the model answered, cycle by cycle
+    sirisys_runs/<date-time>_<live|streamN>[_minimal]/view.*           what the view shows (sirisys_view.py)
     sirisys_runs/<date-time>_<live|streamN>[_minimal]/state.json       the instance, when it ends
     sirisys_runs/<date-time>_<live|streamN>[_minimal]/criteria.json    its criteria, when it ends
 
 USAGE
-    python3 Sirisys_Server.py                       # this machine's percepts, paused: press Play
+    python3 Sirisys_Server.py                       # this machine's percepts, held: press Resume
     python3 Sirisys_Server.py --play                # start cycling at once
     python3 Sirisys_Server.py --stream 0 --play     # synthetic stream 0: the same run every time
     python3 Sirisys_Server.py --profile minimal     # no narration, no time-of-day percept
     python3 Sirisys_Server.py --replay last         # the latest run again (REPLAY), on port 8001
   Then open http://127.0.0.1:8000 (a replay: 8001). Ctrl+C stops the server and
   saves the instance.
-  Options: --delay-ms (pause between cycles, default 80), --host (default
-  127.0.0.1: this machine only), --port (default 8000; 8001 for a replay).
+  Options: --delay-ms (pause between cycles, default 80; none in a replay), --host
+  (default 127.0.0.1: this machine only), --port (default 8000; 8001 for a replay).
   The model: SIRISYS_LLM_BACKEND=anthropic|ollama|none, SIRISYS_LLM_MODEL,
   OLLAMA_HOST, ANTHROPIC_API_KEY. A model asked for that is not available is
   said at start (degraded mode), and the field runs without it.
@@ -29,32 +31,27 @@ USAGE
 INTERFACE (what the visualizer uses)
     GET  /                       the visualizer
     GET  /api/status             the instance: cycle, stream, run folder, ledger, model
-    GET  /api/snapshot           the snapshots not yet delivered, as a list
-    GET  /api/history            the instance's metabolism, breath by breath (METABOLISM)
+    GET  /api/life               the life so far: its header, summary and words
+    GET  /api/life/<j>           its cycles, a thousand at a time (gzip); the last stretch, as far as it goes
+    GET  /api/since/<cycle>      ?run=<run>: the messages of the cycles after it
+    GET  /api/proofs/<id>        the last proofs of a construct in the field
+    GET  /api/runs               the saved runs, the latest first
+    GET  /api/runs/<run>/<file>  a file of one of them
     POST /api/control/<action>   play · pause · step · reset {"stream": "live" | N}
-                                 · speed {"cycle_delay_ms": N}   (a replay's reset takes no stream)
-    WS   /ws                     the status first, then each snapshot as it is made;
-                                 {"action": ...} messages are answered with an ack, and the
-                                 status is sent again when the engine starts or stops otherwise
-  A snapshot is delivered once, to whichever client reads it first: one viewer
-  at a time. While nobody reads, only the last MAX_PENDING are kept.
-
-METABOLISM
-  Each snapshot carries what its cycle did to the population: the constructs
-  born (those that concluded before the cycle ended, never on any snapshot,
-  among them), those that concluded by their last layer, the rises and the
-  crystallizations. Born minus concluded is the change in the population,
-  exactly, every cycle. The engine also adds them up breath by breath for the
-  whole instance (/api/history), so a viewer that arrives late sees all of it;
-  past HISTORY_KEPT breaths the oldest are merged in pairs.
+                                 · speed {"cycle_delay_ms": N}   (a replay takes no reset)
+    WS   /ws                     the status first, and again when the engine starts or stops;
+                                 {"action": "follow", "run": <run>, "from": <cycle>} brings the message
+                                 of every cycle after that one, as it is lived ({"type": "stale"} if they
+                                 are no longer kept, or the run is another: read the life again); any
+                                 other {"action": ...} is a control, answered with an ack
+  Any number of views can follow a life, each from where it is.
 
 THE CRITERIA
   The engine measures the instance as run_report.py does (sirisys_measures.
-  LifeCriteria, the self-adjustment criteria of Phase 3): every CRITERIA_EVERY
-  cycles the result, each criterion and the verdict go to the status and to
-  that cycle's snapshot. The verdict needs 1000 cycles. When the instance
-  ends (Reset, Ctrl+C) the reading as it stands goes to criteria.json in its
-  run folder. Measuring changes nothing in the field; its record grows with the
+  LifeCriteria, the self-adjustment criteria of Phase 3), and reads them every
+  CRITERIA_EVERY cycles. The verdict needs 1000 cycles. When the instance ends
+  (Reset, Ctrl+C) the reading as it stands goes to criteria.json in its run
+  folder. Measuring changes nothing in the field; its record grows with the
   instance (some 100 bytes a cycle).
 
 WHAT IT PERCEIVED, AND WHAT THE MODEL ANSWERED
@@ -64,21 +61,19 @@ WHAT IT PERCEIVED, AND WHAT THE MODEL ANSWERED
   the calls. A life read from this machine can then be lived again, the same
   real percepts with or without a model, with
       python3 live_c2.py <cycles> none <profile> --replay sirisys_runs/<run>/percepts.jsonl
-  or watched again here (REPLAY).
+  or checked here (REPLAY).
 
 REPLAY
       python3 Sirisys_Server.py --replay sirisys_runs/<run>      (or: --replay last)
   lives a run again from its record, the same percepts and the model's
-  answers as it gave them, at the speed chosen in the view and without asking
-  any model: the field, the labels, the narration, the questions, the event
-  log, the metabolism and the criteria, as they went. It listens on port 8001,
-  so it can run beside a live server on 8000. Nothing is written: the ledger is
-  kept in memory and, as each cycle ends, compared with the run's own; the
-  status says how far they are the same (on the machine that recorded it, all
-  the way; on another platform the arithmetic differs and it departs within
-  the first cycles). It stops at the end of the record; Play, or Reset at any
-  point, plays it again from its first cycle. It runs at most REPLAY_AHEAD
-  cycles ahead of what the view has taken, so every cycle reaches the view.
+  answers as it gave them, without asking any model, and compares its ledger
+  with the run's own as each cycle ends: the status says how far they are the
+  same (on the machine that recorded it, all the way; on another platform the
+  arithmetic differs and it departs within the first cycles). To watch a run
+  again no replay is needed: the visualizer opens its recording. But a run from
+  before the recordings has none: if its replay ends with the same ledger, the
+  replay leaves it one (view.*), and writes nothing else. It listens on port
+  8001, so it can run beside a live server on 8000.
   A run recorded before answers.jsonl replays without its model's labels and
   words (whole, if its saved state shows it had no model); one recorded before
   percepts.jsonl cannot be replayed. In a replay the cost criterion measures
@@ -89,23 +84,21 @@ THE MODEL WATCH
   (sirisys_measures.ModelHealth). The field does not need the model (since
   v13.5 it only labels and words), but one that fails or answers empty would,
   unnoticed, leave the constructs without labels. When the watch trips, the
-  engine pauses once and the status and the snapshots say why; Play goes on.
+  engine pauses once and the status says why; Play goes on.
 
 REQUIREMENTS
     pip3 install -r requirements.txt     (fastapi, uvicorn and websockets for this server)
-    Beside this file: sirisys_loader.py, Sirisys_Framework_vX_Y.py, Sirisys_Live_Visualizer.html,
-    and sirisys_measures.py (the criteria, the model watch, the records of the percepts and the
-    answers); without it the server runs and says that the criteria are not measured nor the
-    records kept, and a replay cannot run
+    Beside this file: Sirisys_Framework_vX_Y.py, sirisys_loader.py, sirisys_measures.py,
+    sirisys_view.py and Sirisys_Visualizer.html
 """
 
 import argparse
 import asyncio
 import contextlib
-import io
+import hashlib
 import json
 import logging
-import math
+import re
 import sys
 import threading
 import time
@@ -118,13 +111,21 @@ from typing import TYPE_CHECKING, Any, NoReturn, cast
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from sirisys_loader import framework_file, load_framework, quiet  # noqa: E402
+from sirisys_measures import (  # noqa: E402
+    AnswerRecord,
+    LifeCriteria,
+    ModelHealth,
+    PerceptRecord,
+    Translations,
+    machine_record,
+)
+from sirisys_view import HEADING, LifeView, criteria_rows, readable, saved_lives  # noqa: E402
 
 if TYPE_CHECKING:  # the static checkers read the current framework; at run time the loader finds it
     from fastapi import FastAPI, WebSocket
 
     import Sirisys_Framework_v13_17 as S
-    from Sirisys_Framework_v13_17 import ConcordancyEdge, Percept, Record
-    from sirisys_measures import AnswerRecord, LifeCriteria, ModelHealth, PerceptRecord, Translations
+    from Sirisys_Framework_v13_17 import Percept, Record
 else:
     S = load_framework(HERE)
 
@@ -142,13 +143,8 @@ PROFILES = {
     "standard": {"narrate": True, "include_hour": True},
     "minimal": {"narrate": False, "include_hour": False},
 }
-MAX_PENDING = 200  # snapshots kept while nobody reads them
-REPLAY_AHEAD = 4  # a replay's snapshots waiting for the view before it waits too
-HISTORY_KEPT = 2048  # metabolism records before the oldest are merged in pairs
 CRITERIA_EVERY = 200  # cycles between two readings of the criteria
 PORTS = {"experiment": 8000, "replay": 8001}
-LAYER_NAMES = ("NULL_00", "UMBRA_0", "UNIT_1", "APPARENT")
-FLOWS = ("born", "unseen", "risen", "crystallized")  # what a cycle adds to the metabolism
 EVERY_INTERFACE = frozenset({"0.0.0.0", "::", ""})  # noqa: S104 — compared, to print a usable address
 DEFAULT_DELAY_MS = 80
 # What to do when the model asked for is not available; the framework says why
@@ -192,108 +188,31 @@ def _stream_arg(value: str) -> int | None:
         raise argparse.ArgumentTypeError(msg) from None
 
 
-def _support(edges: "list[ConcordancyEdge]", breaths: int) -> "Record":
-    """Read how a crystal's support (`edges`, the edges into it) holds.
-
-    As ConcordancyField.edge_holds tests it: a BOTH edge does not age and holds
-    while its weight reaches BOTH_FLOOR; any other ages on breaths, less what
-    the Halo repaired, and holds while weight x e^(-DECAY x age) reaches
-    APPARENT_FLOOR.
-
-    Returns:
-        The edges, whether a BOTH edge holds it (and from where), the breaths
-        the strongest ageing support has left, and the breaths the Halo has
-        repaired.
-    """
-    both = next((e.src for e in edges if e.state == S.TetraState.BOTH and e.weight >= S.BOTH_FLOOR), None)
-    left = None
-    for e in edges:
-        if e.state != S.TetraState.BOTH and e.weight > 0:
-            strength = e.weight * math.exp(-S.InternalClock.DECAY * (breaths - e.born_breath - e.repaired))
-            k = math.log(strength / S.APPARENT_FLOOR) / S.InternalClock.DECAY
-            left = k if left is None else max(left, k)
-    return {
-        "edges": len(edges),
-        "both_from": both,
-        "breaths_left": None if left is None else round(left, 2),
-        "repaired": round(sum(e.repaired for e in edges), 2),
-    }
-
-
-def _conclusion(meta: "Record") -> "Record":
-    """Return what a TERMINATE proof records about the construct that concluded."""
-    return {
-        "name": meta.get("name"),
-        "layer": meta.get("final_layer"),
-        "mode": meta.get("final_mode"),
-        "vc": meta.get("final_Vc"),
-    }
-
-
-def _add_metabolism(record: "Record", cycle: "Record") -> "Record":
-    """Add one more cycle's metabolism to a record of the history.
-
-    `cycle` is the cycle's own record, with its cycle number, population and tolerance.
-
-    Returns:
-        The record, with the cycle added.
-    """
-    record["breaths"][1] = cycle["breath"]
-    record["cycles"][1] = cycle["cycle"]
-    for key in FLOWS:
-        record[key] += cycle[key]
-    for layer, n in cycle["concluded"].items():
-        record["concluded"][layer] += n
-    record["population"], record["tolerance"] = dict(cycle["population"]), cycle["tolerance"]
-    return record
-
-
-def _merge_metabolism(older: "Record", newer: "Record") -> "Record":
-    """Merge two neighbouring records of the history into one: the flows added, the ending kept.
-
-    Returns:
-        The merged record.
-    """
-    merged: Record = {
-        "breaths": [older["breaths"][0], newer["breaths"][1]],
-        "cycles": [older["cycles"][0], newer["cycles"][1]],
-        "concluded": {layer: older["concluded"][layer] + newer["concluded"][layer] for layer in LAYER_NAMES},
-        "population": newer["population"],
-        "tolerance": newer["tolerance"],
-    }
-    for key in FLOWS:
-        merged[key] = older[key] + newer[key]
-    return merged
-
-
 class ExperimentEngine:
-    """Runs cycles in a worker thread and queues one snapshot per cycle.
+    """Runs cycles in a worker thread, and reads each one for the view.
 
     Each instance lives in its own run folder with its own ledger; a reset
     starts a new one and leaves the previous one on disk. Two locks, always
     taken in this order: _cycle_lock for a whole cycle (and for a reset or the
-    shutdown), _queue_lock for the snapshot queue, its listeners and the history.
+    shutdown), _view_lock for what the view reads and those who wait for it.
     """
 
     MODE = "experiment"
     PAUSES_FOR_MODEL = True  # once, when the model watch trips (THE MODEL WATCH)
 
-    # What measures, watches and records the instance: sirisys_measures.py (REQUIREMENTS), or None
-    life: "LifeCriteria | None"  # the criteria (THE CRITERIA)
-    criteria: "Record | None"  # their last reading
-    health: "ModelHealth | None"  # the model watch (THE MODEL WATCH)
-    said: "Translations | None"  # what the model said, whole
-    percepts: "PerceptRecord | None"  # what the instance perceived
-    answers: "AnswerRecord | None"  # what the model answered
-    _history: "list[Record]"  # the metabolism, breath by breath (METABOLISM)
+    life: LifeCriteria  # the criteria (THE CRITERIA)
+    view: LifeView  # what the view shows
+    health: ModelHealth | None  # the model watch (THE MODEL WATCH); None without a model
+    said: Translations | None  # what the model said, whole
+    percepts: PerceptRecord | None  # what the instance perceived
+    answers: AnswerRecord | None  # what the model answered
     ledger: "S.ProofLedger"  # the instance's ledger
 
     def __init__(self, stream: int | None, delay_ms: int, runs_dir: Path, profile: str = "standard") -> None:
         """Open a first instance in `runs_dir` and start the worker thread, paused."""
         self.stream, self.cycle_delay_ms, self.runs_dir, self.profile = stream, delay_ms, runs_dir, profile
         self.running, self.alive, self.step_once = False, True, False
-        self._cycle_lock, self._queue_lock = threading.Lock(), threading.Lock()
-        self._queue: deque[Record] = deque(maxlen=MAX_PENDING)
+        self._cycle_lock, self._view_lock = threading.Lock(), threading.Lock()
         # (event loop, asyncio.Event) of each open WebSocket
         self._listeners: set[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = set()
         self.percepts = self.answers = None
@@ -312,43 +231,48 @@ class ExperimentEngine:
             n += 1
             run_dir = self.runs_dir / f"{base}_{n}"
         run_dir.mkdir(parents=True)
-        with self._queue_lock:  # a viewer asking for the history gets one instance's, whole
-            self.run_dir, self._history = run_dir, []
-        self.ledger = S.set_ledger(S.ProofLedger(self.run_dir / "ledger.jsonl"))
-        self._begin()
-        try:  # WHAT IT PERCEIVED, AND WHAT THE MODEL ANSWERED
-            from sirisys_measures import AnswerRecord, PerceptRecord  # noqa: PLC0415 — REQUIREMENTS
-
-            self.percepts = PerceptRecord(self.run_dir)
-            self.answers = AnswerRecord(self.run_dir, self.ss.llm, self.profile)
-        except ImportError:
-            pass  # _begin has said so
+        with self._view_lock:  # a view reads one instance, whole
+            self.run_dir = run_dir
+            self.ledger = S.set_ledger(S.ProofLedger(run_dir / "ledger.jsonl"))
+            self._begin(folder=run_dir)
+        # WHAT IT PERCEIVED, AND WHAT THE MODEL ANSWERED
+        self.percepts = PerceptRecord(run_dir)
+        self.answers = AnswerRecord(run_dir, self.ss.llm, self.profile)
         log.info(
             "Experiment instance %s (framework %s, LLM %s)", self.run_dir.name, FRAMEWORK.file, self.ss.llm
         )
 
-    def _begin(self, llm: "S.LLMIntermediary | None" = None) -> None:
-        """Open a session at T0 in the ledger just installed, with what measures and watches it."""
+    def _begin(self, llm: "S.LLMIntermediary | None" = None, folder: Path | None = None) -> None:
+        """Open a session at T0 in the ledger just installed, with what measures, watches and shows it.
+
+        `folder` is where what the view shows of it is recorded (None: in memory).
+        """
         with quiet():
             self.ss = S.new_session(llm)
         self.cycle, self.last_T = 0, tuple(self.ss.clock.T)
-        self._terminations_seen = self.ss.field.terminations_total
-        self._apparents_seen = self.ss.field.apparents_total
-        self.life, self.criteria = None, None
-        try:
-            from sirisys_measures import LifeCriteria  # noqa: PLC0415 — REQUIREMENTS
-
-            self.life = LifeCriteria(S)
-        except ImportError:
-            log.warning(
-                "sirisys_measures.py not found: the criteria are not measured, "
-                "nor what the instance perceived and the model answered kept"
-            )
+        self.life = LifeCriteria(S)
         self._watch_model()
         self._paused_for_model = False
+        model = (self.ss.llm.model or self.ss.llm.backend) if self.ss.llm.available else None
+        self.view = LifeView(S, self.ss, self._about(), folder, model)
+
+    def _about(self) -> "Record":
+        """Say which life this is, for the header of its recording."""
+        return {
+            "name": self.run_name,
+            "framework": FRAMEWORK.version,
+            "sha": hashlib.sha256(FRAMEWORK.path.read_bytes()).hexdigest()[:16],
+            "percepts": "live" if self.stream is None else "synthetic",
+            "stream": self.stream,
+            "profile": self.profile,
+            "when": self.run_name[: len("YYYYMMDD-HHMMSS")],
+            "machine": machine_record()["processor"],
+        }
 
     def _close_instance(self) -> None:
         """Close the instance's ledger and records (save() first, to keep its state)."""
+        with self._view_lock:
+            self.view.close()
         self.ledger.close()
         self._close_records()
 
@@ -361,7 +285,7 @@ class ExperimentEngine:
 
     @property
     def run_name(self) -> str:
-        """The instance's name in the snapshots, the status and the history: its run folder."""
+        """The instance's name: its run folder's."""
         return self.run_dir.name
 
     def _watch_model(self) -> None:
@@ -371,9 +295,6 @@ class ExperimentEngine:
         """
         self.health, self.said = None, None
         if self.ss.llm.available:
-            # Only a run with a model needs them: importing this file does not
-            from sirisys_measures import ModelHealth, Translations  # noqa: PLC0415
-
             self.health = ModelHealth()
             self.health.attach(self.ss.llm)
             self.said = Translations()
@@ -382,8 +303,7 @@ class ExperimentEngine:
     def _whole_question(self) -> str | None:
         """Return the cycle's Sombunal question as the model wrote it, if it asked one.
 
-        Its label, the snapshot's `question`, is cut to MAX_NODE_NAME characters.
-        What the model said is kept one cycle.
+        Its label is cut to MAX_NODE_NAME characters. What the model said is kept one cycle.
         """
         if not self.said:
             return None
@@ -402,16 +322,16 @@ class ExperimentEngine:
                 self.cycle,
                 self.ss.concordancy,
             )
-        if self.life and self.cycle:
-            (self.run_dir / "criteria.json").write_text(
-                json.dumps(self._read_criteria(), indent=1), encoding="utf-8"
-            )
+        if self.cycle:
+            criteria = self._read_criteria()
+            self.view.criteria = criteria_rows(criteria["result"])
+            (self.run_dir / "criteria.json").write_text(json.dumps(criteria, indent=1), encoding="utf-8")
 
     # ── the worker ───────────────────────────────────────────────────────
     def _run_loop(self) -> None:
         """Cycle while running (or once, for a step), with the chosen pause between cycles."""
         while self.alive:
-            if not (self.running or self.step_once) or self._waiting_for_view():
+            if not (self.running or self.step_once):
                 time.sleep(0.02)
                 continue
             try:
@@ -423,10 +343,6 @@ class ExperimentEngine:
                 if self.step_once:
                     self.step_once = self.running = False
             time.sleep(max(self.cycle_delay_ms, 0) / 1000)
-
-    def _waiting_for_view(self) -> bool:
-        """Return whether the next cycle waits for the view (only a replay does: REPLAY)."""
-        return False
 
     def _before_cycle(self, profile: dict[str, bool]) -> "list[Percept] | None":
         """Return the cycle's percepts: None, for run_cycle to read this machine's, or the stream's."""
@@ -445,240 +361,53 @@ class ExperimentEngine:
             self.percepts.add(self.cycle, r["percepts"])
 
     def _step(self) -> None:
-        """Run one cycle, then queue its snapshot and wake the views.
+        """Run one cycle, read it for the view and wake those who follow.
 
         If the clock did not advance, the framework's ContinuityError stops the
         worker (_run_loop logs it and pauses).
         """
         profile = PROFILES[self.profile]
-        printed = io.StringIO()  # the framework's own lines go to the visualizer's console
         with self._cycle_lock:
-            before = set(self.ss.field.constructs)
-            model_before = self.health.model_seconds if self.health else 0.0
-            with contextlib.redirect_stdout(printed):
+            h = self.health
+            seconds, calls, answered = (h.model_seconds, h.calls, h.ok) if h else (0.0, 0, 0)
+            with quiet():
                 percepts = self._before_cycle(profile)
                 started = time.perf_counter()
                 r = S.run_cycle(self.ss, self.cycle, percepts=percepts, **profile)
+                field_seconds = time.perf_counter() - started
+            said: Record | None = None
+            if h:
                 # the field's own time, without the model's calls, as run_report.py measures it
-                field_seconds = (
-                    time.perf_counter()
-                    - started
-                    - ((self.health.model_seconds if self.health else 0.0) - model_before)
-                )
+                field_seconds -= h.model_seconds - seconds
+                said = {
+                    "calls": h.calls - calls,
+                    "answered": h.ok - answered,
+                    "question": self._whole_question(),
+                    "narration": r["narration"],
+                }
             self._after_cycle(r)
             now = tuple(self.ss.clock.T)
             if now <= self.last_T:
                 msg = f"time did not advance: {self.last_T} -> {now}"
                 raise S.ContinuityError(msg)
             self.last_T = now
-            if self.PAUSES_FOR_MODEL and self.health and self.health.tripped and not self._paused_for_model:
+            if self.PAUSES_FOR_MODEL and h and h.tripped and not self._paused_for_model:
                 self._paused_for_model, self.running = True, False  # once: Play goes on
-                log.warning(
-                    "The model watch tripped: %s. Paused: press Play to go on regardless.", self.health.reason
-                )
-            console = [line for line in printed.getvalue().splitlines() if line.strip()]
-            snapshot = self._snapshot(r, console, before, self._whole_question())
-            if self.life:
-                self.life.after_cycle(self.ss, self.cycle, field_seconds)
-                if (self.cycle + 1) % CRITERIA_EVERY == 0:
-                    self.criteria = snapshot["criteria"] = self._read_criteria()
-            with self._queue_lock:
-                self._queue.append(snapshot)
-                self._record_metabolism(snapshot)
+                log.warning("The model watch tripped: %s. Paused: press Play to go on regardless.", h.reason)
+            self.life.after_cycle(self.ss, self.cycle, field_seconds)
+            due = (self.cycle + 1) % CRITERIA_EVERY == 0
+            criteria = criteria_rows(self.life.result()) if due else None
+            with self._view_lock:
+                self.view.after_cycle(self.cycle, r["percepts"], said, criteria)
                 listeners = list(self._listeners)
             self.cycle += 1
+            self._cycle_ended()
         for loop, event in listeners:
             with contextlib.suppress(RuntimeError):  # that loop has already closed
                 loop.call_soon_threadsafe(event.set)
 
-    # ── snapshots (the visualizer reads these keys: add, never rename) ───
-    def _snapshot(
-        self, r: "Record", console: list[str], before: set[str], question_full: str | None
-    ) -> "Record":
-        """Build the cycle's snapshot for the view.
-
-        Returns:
-            The cycle (type "cycle"): its counts, events, words, metabolism and
-            criteria, the breath's phase and the Halo's account, and the whole
-            field, construct by construct and edge by edge.
-        """
-        f = self.ss.field
-        new = f.terminations_total - self._terminations_seen
-        self._terminations_seen = f.terminations_total
-        crystallized = f.apparents_since(self._apparents_seen)  # the promotions that reached APPARENT
-        self._apparents_seen = f.apparents_total
-        concluded = [_conclusion(t.meta or {}) for t in (f.termination_log[-new:] if new > 0 else [])]
-        # what [::] selection weighs, read as the framework computes it
-        energy = self.ss.concordancy._energy_map(f)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
-        modes: dict[str, int] = dict.fromkeys(("OMEGA", "LEMNISCATE", "NEUTRAL"), 0)
-        layers = dict.fromkeys(LAYER_NAMES, 0)
-        constructs: list[Record] = []
-        into: dict[str, list[ConcordancyEdge]] = {}
-        for e in f.edges:
-            into.setdefault(e.tgt, []).append(e)
-        # the state each construct holds, as the framework reads it
-        dominant = f.dominant_states(f.constructs)
-        for c in f.constructs.values():
-            mode = f.compute_existence_mode(c)
-            modes[mode] += 1
-            layers[c.layer.name] += 1
-            constructs.append(
-                {
-                    "name": c.name,
-                    "label": c.label,
-                    "layer": c.layer.value,
-                    "born_at": list(c.born_at),
-                    "witness": c.witness,
-                    "umbragiac_score": round(c.umbragiac_score, 4),
-                    "energy": round(energy.get(c.name, 0.0), 4),
-                    "lagrange": c.lagrange.name if c.lagrange else None,
-                    "proof_chain": c.proofs_total,  # lifetime count
-                    "vc": round(f.compute_anchoring_weight(c), 4),
-                    "mode": mode,
-                    "conflict": S.is_conflict_construct(c),
-                    "banked": round(c.recursion_exchanged, 3),
-                    "chirality": c.chirality,
-                    "crystal": c.crystal_state.name if c.crystal_state else None,
-                    "dominant": dominant[c.name].name,
-                    # (breaths, phase) at its crystallization: its first breath lasts one turn of the carrier
-                    "first_breath_from": list(c.first_breath_from) if c.first_breath_from else None,
-                    # a crystal's support: how long it holds (anchors never conclude)
-                    "support": (
-                        _support(into.get(c.name, []), f.breaths)
-                        if c.layer == S.Layer.APPARENT and c.name not in S.ANCHORS
-                        else None
-                    ),
-                }
-            )
-        # both_age: the cycles a BOTH channel has stayed open; weight × both_age is how far it has
-        # gone toward TetralemmaEngine.EXCHANGE_QUANTUM, where it closes and each end that is not
-        # an anchor banks one [Ꮙ], half a unit (Half to Each)
-        edges = [
-            {
-                "src": e.src,
-                "tgt": e.tgt,
-                "state": e.state.name,
-                "weight": round(e.weight, 4),
-                "both_age": e.both_age,
-            }
-            for e in f.edges
-        ]
-        telemetry = self.ss.concordancy.pool_telemetry
-        ledger = self.ledger
-        return {
-            "type": "cycle",
-            "run": self.run_name,
-            "cycle": self.cycle,
-            "T": list(self.ss.clock.T),
-            "constructs": len(f.constructs),
-            "edges": len(f.edges),
-            "apparents": f.apparents_total,
-            "terminations": f.terminations_total,
-            "instability": round(r["instability"], 4),
-            "modes": modes,
-            "layers": layers,
-            "events": len(r["emergent"]),
-            "emergent_names": r["emergent"],
-            "promoted": len(r["promoted"]),
-            "promoted_names": r["promoted"],
-            "crystallized": crystallized,
-            "llm_used": r["llm_used"],
-            "model_watch": self._model_watch(),
-            "log": console,
-            "conflicts": r["conflict_count"],
-            "closures": r["closures"],
-            "both_edges": r["both_count"],
-            "reincarnations": f.reincarnations,
-            "action": r["action"],
-            "narration": r["narration"],
-            "question": r["question"],
-            "question_full": question_full,
-            "breath": f.breaths,
-            "breath_phase": f.breath_phase,  # radians: the inward half (ENDO) below π, the outward above
-            "contraction": r["contraction"],
-            # the Halo of Umbrage over the life: banked toward crystallization, support repaired on
-            # crystals, and what no construct could hold, backed up to the [00]; nothing else is lost
-            "halo": {"banked": f.halo_total, "repaired": f.halo_repaired, "to_null": f.halo_to_null},
-            "tolerance": round(f.tolerance, 3),
-            "concluded": concluded,
-            "metabolism": self._metabolism(before, concluded, r["promoted"], crystallized),
-            "telemetry": telemetry[-1] if telemetry else {},
-            "ledger": {"count": ledger.count, "head": ledger.head[:16]},
-            "field": {"constructs": constructs, "edges": edges},
-        }
-
-    def _metabolism(
-        self, before: set[str], concluded: "list[Record]", promoted: list[str], crystallized: list[str]
-    ) -> "Record":
-        """Count what the cycle did to the population.
-
-        Born: the names in the field now that were not before it, and those that
-        concluded in it without having been there (born and concluded in the
-        same cycle: never on any snapshot).
-
-        Returns:
-            The breath, the born (and of them the unseen), the concluded by
-            layer, the risen and the crystallized.
-        """
-        f = self.ss.field
-        arrived = set(f.constructs) - before
-        unseen = {c["name"] for c in concluded} - before - set(f.constructs)
-        by_layer = dict.fromkeys(LAYER_NAMES, 0)
-        for c in concluded:
-            if c["layer"] in by_layer:
-                by_layer[c["layer"]] += 1
-        return {
-            "breath": f.breaths,
-            "born": len(arrived) + len(unseen),
-            "unseen": len(unseen),
-            "concluded": by_layer,
-            "risen": len(promoted) - len(crystallized),
-            "crystallized": len(crystallized),
-        }
-
-    def _record_metabolism(self, snapshot: "Record") -> None:
-        """Add a cycle to the history (under _queue_lock): to its breath's record, or to a new one."""
-        cycle = {
-            **snapshot["metabolism"],
-            "cycle": snapshot["cycle"],
-            "population": snapshot["layers"],
-            "tolerance": snapshot["tolerance"],
-        }
-        history = self._history
-        if not history or history[-1]["breaths"][1] != cycle["breath"]:
-            history.append(
-                {
-                    "breaths": [cycle["breath"]] * 2,
-                    "cycles": [cycle["cycle"]] * 2,
-                    **dict.fromkeys(FLOWS, 0),
-                    "concluded": dict.fromkeys(LAYER_NAMES, 0),
-                }
-            )
-        _add_metabolism(history[-1], cycle)
-        if len(history) > HISTORY_KEPT:  # the oldest half, merged in pairs
-            half = len(history) // 2 // 2 * 2
-            history[:half] = [_merge_metabolism(history[i], history[i + 1]) for i in range(0, half, 2)]
-
-    def history(self) -> "Record":
-        """Return the instance's metabolism so far, breath by breath, oldest first.
-
-        Returns:
-            The run, through_cycle (the last cycle it includes; -1 before the
-            first) and the records.
-        """
-        with self._queue_lock:
-            run = self.run_name
-            records = [
-                {
-                    **h,
-                    "breaths": list(h["breaths"]),
-                    "cycles": list(h["cycles"]),
-                    "concluded": dict(h["concluded"]),
-                    "population": dict(h["population"]),
-                }
-                for h in self._history
-            ]
-        return {"run": run, "through_cycle": records[-1]["cycles"][1] if records else -1, "records": records}
+    def _cycle_ended(self) -> None:
+        """Do what follows a whole cycle (only a replay has something to do: REPLAY)."""
 
     def _read_criteria(self) -> "Record":
         """Read the criteria as run_report.py reports them.
@@ -687,7 +416,6 @@ class ExperimentEngine:
             The result, each criterion, what each asks, the verdict.
         """
         life = self.life
-        assert life is not None  # noqa: S101 — only called with the criteria measured
         result = life.result()
         return {
             "cycles": result["cycles"],
@@ -754,12 +482,16 @@ class ExperimentEngine:
             previous = self.run_dir.name
             self._close_instance()
             self._new_instance()
-            with self._queue_lock:
-                self._queue.clear()
-        return {"ok": True, "reset": True, "stream": self.stream, "previous_run": previous}
+        return {
+            "ok": True,
+            "reset": True,
+            "stream": self.stream,
+            "run": self.run_name,
+            "previous_run": previous,
+        }
 
     def status(self) -> "Record":
-        """Return the instance's status: cycle, stream, run folder, ledger, model, criteria, framework."""
+        """Return the instance's status: cycle, stream, run folder, ledger, model, framework."""
         llm = self.ss.llm
         ledger = self.ledger
         return {
@@ -778,29 +510,41 @@ class ExperimentEngine:
             "profile": self.profile,
             "run": self.run_name,
             "ledger": {"count": ledger.count, "head": ledger.head[:16]},
-            "criteria": self.criteria if self.life else {"unavailable": "sirisys_measures.py not found"},
-            "criteria_every": CRITERIA_EVERY,
             "framework": FRAMEWORK.file,
             "framework_version": FRAMEWORK.version,
         }
 
-    def drain(self) -> "list[Record]":
-        """Return every snapshot not yet delivered, oldest first; the queue is left empty."""
-        with self._queue_lock:
-            pending = list(self._queue)
-            self._queue.clear()
-        return pending
+    # ── what the view reads ──────────────────────────────────────────────
+    def heading(self) -> str:
+        """Return the life so far: its header, summary and words, as its recording keeps them."""
+        with self._view_lock:
+            return self.view.heading()
+
+    def stretch(self, j: int) -> bytes | None:
+        """Return a stretch of the life's cycles, compressed; None if it has not been lived."""
+        with self._view_lock:
+            return self.view.stretch(j)
+
+    def since(self, run: str, cycle: int) -> list[str] | None:
+        """Return the messages of `run`'s cycles after `cycle`; None if it is another run, or too far back."""
+        with self._view_lock:
+            return self.view.since(cycle) if run == self.run_name else None
+
+    def proofs(self, i: int) -> "Record | None":
+        """Return the last proofs of a construct in the field; None if it is not in it."""
+        with self._cycle_lock:
+            return self.view.proofs(i)
 
     def listen(self, loop: asyncio.AbstractEventLoop) -> asyncio.Event:
-        """Return an event that `loop` sees set each time a snapshot is queued."""
+        """Return an event that `loop` sees set each time a cycle ends."""
         event = asyncio.Event()
-        with self._queue_lock:
+        with self._view_lock:
             self._listeners.add((loop, event))
         return event
 
     def stop_listening(self, loop: asyncio.AbstractEventLoop, event: asyncio.Event) -> None:
         """Stop waking `event` (its WebSocket has closed)."""
-        with self._queue_lock:
+        with self._view_lock:
             self._listeners.discard((loop, event))
 
     def shutdown(self) -> None:
@@ -907,8 +651,6 @@ class RunLedger:
 
 def replay_refused(source: Path) -> str | None:
     """Return why a folder cannot be replayed, or None."""
-    if not find_spec("sirisys_measures"):
-        return "sirisys_measures.py not found beside this server: a replay reads the run's record with it"
     if not (source / "ledger.jsonl").exists():
         return f"{source} is not a run folder: it has no ledger.jsonl"
     percepts = source / "percepts.jsonl"
@@ -951,10 +693,9 @@ def find_run(spec: str, runs_dir: Path) -> Path:
 class ReplayEngine(ExperimentEngine):
     """A recorded run lived again (REPLAY).
 
-    The percepts of its percepts.jsonl, the answers of its answers.jsonl, a
-    ledger in memory compared with the run's own, and nothing written anywhere.
-    Each play is an instance of its own for the view: the run's name, then
-    '#2', '#3'… as it is played again.
+    The percepts of its percepts.jsonl, the answers of its answers.jsonl, and a
+    ledger in memory compared with the run's own. It writes nothing, but for the
+    recording the view opens, if the run has none and the ledger is the same.
     """
 
     MODE = "replay"
@@ -964,22 +705,20 @@ class ReplayEngine(ExperimentEngine):
     header: "Record | None"  # which model the run had (answers.jsonl's first line), if known
 
     def __init__(self, source: Path, delay_ms: int) -> None:
-        """Read the run in `source` and open its first play, paused."""
-        self.source, self.plays = Path(source), 0
-        self._load()
-        # The profile matters only with a model (narration); a run that recorded no
-        # answers is replayed without one
-        super().__init__(None, delay_ms, self.source.parent, (self.header or {}).get("profile") or "standard")
-
-    def _load(self) -> None:
-        """Read the run's record, as far as it goes now."""
-        from sirisys_measures import AnswerRecord, PerceptRecord  # noqa: PLC0415 — replay_refused checked it
-
+        """Read the run in `source` and open its replay, paused."""
+        self.source = Path(source)
         self.recorded = PerceptRecord.read(S, self.source / PerceptRecord.FILE)
         answers = self.source / AnswerRecord.FILE
         self.header, self.answered = AnswerRecord.read(answers) if answers.exists() else (None, {})
         if self.header is None and self._saved_without_labels():
             self.header = {"backend": "none", "model": None, "available": False}  # nothing to record
+        self.theirs = RunLedger(self.source / "ledger.jsonl")
+        self.compared, self.differs_at, self.recording = -1, None, False
+        stream = re.search(r"_stream(\d+)", self.source.name)
+        # The profile matters only with a model (narration); a run that recorded no
+        # answers is replayed without one
+        profile = (self.header or {}).get("profile") or "standard"
+        super().__init__(int(stream[1]) if stream else None, delay_ms, self.source.parent, profile)
 
     def _saved_without_labels(self) -> bool:
         """Return whether a run recorded before answers.jsonl ran without a model.
@@ -993,28 +732,16 @@ class ReplayEngine(ExperimentEngine):
             return False
 
     def _new_instance(self) -> None:
-        """Open a new play of the run, from its first cycle, with a ledger in memory."""
-        if self.plays:  # the first play reads what __init__ has just read
-            self._load()
-        with self._queue_lock:
-            self.run_dir, self.plays, self._history = self.source, self.plays + 1, []
-        self.ledger = S.set_ledger(S.ProofLedger(None))  # in memory: a replay writes nothing
+        """Open the replay, from the run's first cycle, with a ledger in memory."""
+        self.run_dir = self.source
+        self.ledger = S.set_ledger(S.ProofLedger(None))
         self.model = RecordedModel(self.header, self.answered)
         self._begin(self.model)
-        self.theirs = RunLedger(self.source / "ledger.jsonl")
-        self.lived, self.compared, self.differs_at, self.ended = -1, -1, None, False
-        log.info(
-            "Replay %d of %s: %d cycles recorded, %s",
-            self.plays,
-            self.source.name,
-            len(self.recorded),
-            self.words,
-        )
+        log.info("Replay of %s: %d cycles recorded, %s", self.source.name, len(self.recorded), self.words)
 
-    @property
-    def run_name(self) -> str:
-        """The play's name: the run's, then '#2', '#3'… as it is played again."""
-        return self.source.name if self.plays == 1 else f"{self.source.name} #{self.plays}"
+    def _about(self) -> "Record":
+        """Say which life this is: the run's; on which machine it was lived is not known here."""
+        return {**super()._about(), "machine": None}
 
     @property
     def words(self) -> str:
@@ -1023,9 +750,10 @@ class ReplayEngine(ExperimentEngine):
             return "the model's answers not recorded"
         return "with the model's answers" if self.header.get("available") else "without a model"
 
-    def _waiting_for_view(self) -> bool:
-        """Return whether REPLAY_AHEAD snapshots wait for the view: then the replay waits too."""
-        return len(self._queue) >= REPLAY_AHEAD
+    @property
+    def ended(self) -> bool:
+        """Whether every recorded cycle has been lived again."""
+        return self.cycle >= len(self.recorded)
 
     def _before_cycle(self, profile: dict[str, bool]) -> "list[Percept]":  # noqa: ARG002 — as it overrides
         """Return the percepts the run recorded for this cycle, and take its answers."""
@@ -1033,120 +761,93 @@ class ReplayEngine(ExperimentEngine):
         return self.recorded[self.cycle]
 
     def _after_cycle(self, r: "Record") -> None:  # noqa: ARG002 — as it overrides
-        """Compare the ledger with the run's; at the end of the record, stop (unless the run went on)."""
+        """Compare the ledger, as this cycle leaves it, with the run's at the same proof."""
         self.model.end()
-        self.lived = self.cycle
-        self._compare()
-        if self.cycle + 1 >= len(self.recorded) and not self._went_on():
-            self.ended, self.running = True, False
-            log.info(
-                "Replay %d of %s ended at cycle %d: %s",
-                self.plays,
-                self.source.name,
-                self.cycle,
-                self._verdict(),
-            )
+        if self.differs_at is None:
+            theirs = self.theirs.chain_hash(self.ledger.count - 1)
+            if theirs == self.ledger.head:
+                self.compared = self.cycle
+            elif theirs is not None:
+                self.differs_at = self.cycle
 
-    def _went_on(self) -> bool:
-        """Return whether the run has recorded more cycles since it was read (it is still live)."""
-        known = len(self.recorded)
-        self._load()
-        if len(self.recorded) <= known:
-            return False
-        self.model.recorded = self.answered
-        self.theirs = RunLedger(self.source / "ledger.jsonl")
-        return True
-
-    def _compare(self) -> None:
-        """Compare the ledger as this cycle leaves it with the run's, at the same proof."""
-        if self.differs_at is not None:
+    def _cycle_ended(self) -> None:
+        """At the end of the record, stop, and leave the run its recording if it has none."""
+        if not self.ended:
             return
-        ledger = self.ledger
-        n = ledger.count - 1
-        theirs = self.theirs.chain_hash(n)
-        if theirs is not None and theirs != ledger.head:
-            # once more from its start: a live run may have closed a segment under the reader
-            self.theirs = RunLedger(self.source / "ledger.jsonl")
-            theirs = self.theirs.chain_hash(n)
-        if theirs == ledger.head:
-            self.compared = self.cycle
-        elif theirs is not None:
-            self.differs_at = self.cycle
+        self.running = False
+        log.info("Replay of %s ended at cycle %d: %s", self.source.name, self.cycle - 1, self._verdict())
+        with self._view_lock:
+            self.view.criteria = self._criteria_of_the_run()
+            self.view.close()
+            if self.same_ledger and not (self.source / HEADING).exists():
+                self.view.write_to(self.source)
+                self.recording = True
+        if self.recording:
+            log.info("What the view shows of it is now in %s", self.source / HEADING)
+
+    def _criteria_of_the_run(self) -> list[list[object]]:
+        """Return the run's own criteria, if it saved them: their cost is that of its machine then."""
+        try:
+            saved = json.loads((self.source / "criteria.json").read_text(encoding="utf-8"))
+            return criteria_rows(saved["result"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return criteria_rows(self.life.result())
+
+    @property
+    def same_ledger(self) -> bool | None:
+        """Whether the ledger is the run's so far; None where the run's does not reach."""
+        if self.differs_at is not None:
+            return False
+        return True if self.cycle and self.compared == self.cycle - 1 else None
 
     def _verdict(self) -> str:
         """Return how far the replay sealed the same ledger as the run, in words."""
         if self.differs_at is not None:
             return f"the ledger departs from the run's at cycle {self.differs_at}"
-        if self.lived >= 0 and self.compared == self.lived:
+        if self.same_ledger:
             return "the same ledger as the run"
         return (
             f"the same ledger as the run through cycle {self.compared}; "
             "the run's ledger does not reach further"
         )
 
-    def _replay(self) -> "Record":
-        """Return how the replay stands: its run, how far it is the same, whether each answer was in place."""
-        if self.differs_at is not None:
-            same = False
-        elif self.lived >= 0 and self.compared == self.lived:
-            same = True
-        else:
-            same = None
-        return {
-            "of": self.source.name,
-            "play": self.plays,
+    def status(self) -> "Record":
+        """Return the status, with how the replay stands.
+
+        Its run, how far it is the same, whether each answer was in place, and
+        whether it has left the run its recording.
+        """
+        status = super().status()
+        status["model"]["recorded"] = self.header is not None
+        replay = {
             "cycles": len(self.recorded),
-            "answers": self.header is not None,
             "ended": self.ended,
-            "same_ledger": same,
+            "same_ledger": self.same_ledger,
             "compared_through": self.compared,
             "differs_at": self.differs_at,
             "unanswered": self.model.unanswered,
             "unasked": self.model.unasked,
+            "recording": self.recording,
         }
-
-    def _snapshot(
-        self, r: "Record", console: list[str], before: set[str], question_full: str | None
-    ) -> "Record":
-        """Build the cycle's snapshot, with how the replay stands.
-
-        Returns:
-            As the experiment's, with "replay" added.
-        """
-        return {**super()._snapshot(r, console, before, question_full), "replay": self._replay()}
-
-    def status(self) -> "Record":
-        """Return the status, the stream as "recorded", with how the replay stands."""
-        status = super().status()
-        status["stream"] = "recorded"
-        status["model"]["recorded"] = self.header is not None
-        return {**status, "replay": self._replay()}
+        return {**status, "replay": replay}
 
     def control(self, action: str, **options: object) -> "Record":
-        """Act as the experiment does, but Reset, and Play once it has ended, play it again.
-
-        From its first cycle. Step at the end has nothing to step.
+        """Act as the experiment does, but there is nothing to reset, nor to live past the end.
 
         Returns:
             As the experiment's.
         """
-        if action == "reset" or (action == "play" and self.ended):
-            self.running = self.step_once = False
-            with self._cycle_lock:
-                self._new_instance()
-                with self._queue_lock:
-                    self._queue.clear()
-            self.running = action == "play"
-            return {"ok": True, "reset": True, "running": self.running, "play": self.plays}
-        if action == "step" and self.ended:
-            return {"ok": False, "error": "the replay has ended: Play or Reset plays it again"}
+        if action == "reset":
+            return {"ok": False, "error": "a replay lives one run: start another with --replay"}
+        if action in {"play", "step"} and self.ended:
+            return {"ok": False, "error": "the replay has ended"}
         return super().control(action, **options)
 
     def shutdown(self) -> None:
         """Stop cycling: a replay has nothing to save."""
         self.running = self.alive = False
         with self._cycle_lock:
-            log.info("Replay of %s stopped at cycle %d; nothing was written", self.source.name, self.cycle)
+            log.info("Replay of %s stopped at cycle %d", self.source.name, self.cycle)
 
 
 def _options(body: object) -> dict[str, object]:
@@ -1173,8 +874,40 @@ def _reply(engine: ExperimentEngine, message: str) -> "Record | None":
     return {"type": "ack", **result, "status": engine.status()}
 
 
+class _Follower:
+    """Where one WebSocket is in the life it follows (INTERFACE)."""
+
+    def __init__(self, engine: ExperimentEngine) -> None:
+        """Follow nothing until the client says from where."""
+        self.engine, self.run, self.cycle = engine, "", -1
+
+    def takes(self, message: str) -> bool:
+        """Take a "follow" message.
+
+        Returns:
+            Whether it was one.
+        """
+        with contextlib.suppress(ValueError, TypeError, AttributeError):
+            request = json.loads(message)
+            if request.get("action") == "follow":
+                self.run, self.cycle = str(request.get("run")), int(request.get("from", -1))
+                return True
+        return False
+
+    def messages(self) -> list[str]:
+        """Return the messages made since the last ones it took."""
+        if not self.run:
+            return []
+        made = self.engine.since(self.run, self.cycle)
+        if made is None:
+            self.run = ""
+            return ['{"type":"stale"}']
+        self.cycle += len(made)
+        return made
+
+
 async def _serve_socket(engine: ExperimentEngine, ws: "WebSocket", disconnected: type[Exception]) -> None:
-    """Serve one WebSocket: the status first, then each snapshot as it is made, and the acks.
+    """Serve one WebSocket: the status first, then what it follows as it is lived, and the acks.
 
     The status is sent again whenever the engine starts or stops otherwise (by
     itself, or by another client). It returns when the client goes.
@@ -1182,24 +915,25 @@ async def _serve_socket(engine: ExperimentEngine, ws: "WebSocket", disconnected:
     """
     await ws.accept()
     loop = asyncio.get_running_loop()
-    snapshot_ready = engine.listen(loop)
+    cycle_ended = engine.listen(loop)
     receiving: asyncio.Task[str] | None = None  # the pending read of the client's next message
+    follower = _Follower(engine)
     try:
         status = engine.status()
-        await ws.send_json({"type": "status", **status})
-        told_running = status["running"]  # what the client was last told
+        await ws.send_text(json.dumps({"type": "status", **status}))
+        told = (status["running"], status["run"])  # what the client was last told
         while True:
-            snapshot_ready.clear()  # before draining, so nothing queued after it is missed
-            for snapshot in engine.drain():
-                await ws.send_json(snapshot)
-            if engine.running != told_running:
+            cycle_ended.clear()  # before reading, so nothing lived after it is missed
+            for text in follower.messages():
+                await ws.send_text(text)
+            if (engine.running, engine.run_name) != told:
                 # Started or stopped otherwise: by itself (a step ended, the model watch
                 # tripped, a cycle raised) or by another client
                 status = engine.status()
-                told_running = status["running"]
-                await ws.send_json({"type": "status", **status})
+                told = (status["running"], status["run"])
+                await ws.send_text(json.dumps({"type": "status", **status}))
             receiving = receiving or asyncio.create_task(ws.receive_text())
-            waking = asyncio.create_task(snapshot_ready.wait())
+            waking = asyncio.create_task(cycle_ended.wait())
             done, _ = await asyncio.wait(
                 {receiving, waking}, timeout=1.0, return_when=asyncio.FIRST_COMPLETED
             )
@@ -1210,16 +944,61 @@ async def _serve_socket(engine: ExperimentEngine, ws: "WebSocket", disconnected:
                     message = finished.result()
                 except (disconnected, RuntimeError):
                     break  # the client is gone: stop, rather than spin on a dead socket
-                reply = _reply(engine, message)
+                reply = None if follower.takes(message) else _reply(engine, message)
                 if reply:
-                    told_running = reply["status"]["running"]
-                    await ws.send_json(reply)
+                    told = (reply["status"]["running"], reply["status"]["run"])
+                    await ws.send_text(json.dumps(reply))
     except disconnected:
         pass  # the client left while we were sending
     finally:
         if receiving:
             receiving.cancel()
-        engine.stop_listening(loop, snapshot_ready)
+        engine.stop_listening(loop, cycle_ended)
+
+
+def run_file(runs: Path, run: str, file: str) -> Path | None:
+    """Return a file of a saved run, or None: nothing but what the view reads leaves the machine."""
+    folders = {p.name: p for p in runs.iterdir() if p.is_dir()} if runs.is_dir() else {}
+    path = folders[run] / file if run in folders and readable(file) else None
+    return path if path and path.is_file() else None
+
+
+def _serve_life(app: "FastAPI", engine: ExperimentEngine) -> None:
+    """Serve what the view reads of the engine's life."""
+    from fastapi.responses import JSONResponse, Response  # noqa: PLC0415
+
+    @app.get("/api/life")
+    def api_life() -> Response:
+        return Response(engine.heading(), media_type="application/json")
+
+    @app.get("/api/life/{j}")
+    def api_stretch(j: int) -> Response:
+        data = engine.stretch(j)
+        return Response(data or b"", 200 if data else 404, media_type="application/gzip")
+
+    @app.get("/api/since/{cycle}")
+    def api_since(cycle: int, run: str = "") -> Response:
+        made = engine.since(run, cycle)
+        text = "null" if made is None else f"[{','.join(made)}]"
+        return Response(text, media_type="application/json")
+
+    @app.get("/api/proofs/{construct}")
+    def api_proofs(construct: int) -> JSONResponse:
+        return JSONResponse(engine.proofs(construct))
+
+
+def _serve_runs(app: "FastAPI", engine: ExperimentEngine) -> None:
+    """Serve the saved runs."""
+    from fastapi.responses import FileResponse, JSONResponse, Response  # noqa: PLC0415
+
+    @app.get("/api/runs")
+    def api_runs() -> JSONResponse:
+        return JSONResponse(saved_lives(engine.runs_dir))
+
+    @app.get("/api/runs/{run}/{file}")
+    def api_file(run: str, file: str) -> Response:
+        path = run_file(engine.runs_dir, run, file)
+        return FileResponse(path) if path else Response("", 404)
 
 
 def create_app(engine: ExperimentEngine) -> "FastAPI":
@@ -1241,7 +1020,7 @@ def create_app(engine: ExperimentEngine) -> "FastAPI":
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
-        page = HERE / "Sirisys_Live_Visualizer.html"
+        page = HERE / "Sirisys_Visualizer.html"
         if not page.exists():
             return HTMLResponse(f"<h1>{page.name} not found</h1>", status_code=500)
         return HTMLResponse(page.read_text(encoding="utf-8"))
@@ -1249,14 +1028,6 @@ def create_app(engine: ExperimentEngine) -> "FastAPI":
     @app.get("/api/status")
     def api_status() -> JSONResponse:
         return JSONResponse(engine.status())
-
-    @app.get("/api/snapshot")
-    def api_snapshot() -> JSONResponse:
-        return JSONResponse(engine.drain())
-
-    @app.get("/api/history")
-    def api_history() -> JSONResponse:
-        return JSONResponse(engine.history())
 
     @app.post("/api/control/{action}")
     async def api_control(action: str, request: Request) -> JSONResponse:
@@ -1269,6 +1040,8 @@ def create_app(engine: ExperimentEngine) -> "FastAPI":
     async def ws_endpoint(ws: WebSocket) -> None:
         await _serve_socket(engine, ws, WebSocketDisconnect)
 
+    _serve_life(app, engine)
+    _serve_runs(app, engine)
     return app
 
 
@@ -1279,7 +1052,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         The arguments.
     """
     ap = argparse.ArgumentParser(
-        description="SIRISYS — experiment mode, and the replay of a run, served to the live visualizer"
+        description="SIRISYS — experiment mode, and the replay of a run, served to the visualizer"
     )
     ap.add_argument("--play", action="store_true", help="start cycling at once")
     ap.add_argument(
@@ -1290,7 +1063,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "reproducible synthetic stream N (the framework has no PRNG)",
     )
     ap.add_argument(
-        "--delay-ms", type=int, default=DEFAULT_DELAY_MS, help="pause between cycles (default 80)"
+        "--delay-ms", type=int, default=None, help="pause between cycles (default 80; none in a replay)"
     )
     ap.add_argument(
         "--profile",
@@ -1301,7 +1074,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument(
         "--replay",
         metavar="RUN",
-        help="watch a recorded run again: its folder in sirisys_runs/, or 'last' (REPLAY)",
+        help="live a recorded run again and compare its ledger: its folder, or 'last' (REPLAY)",
     )
     ap.add_argument(
         "--host", default="127.0.0.1", help="address to listen on (default 127.0.0.1: this machine only)"
@@ -1334,11 +1107,12 @@ def make_engine(args: argparse.Namespace) -> ExperimentEngine:
         refused = replay_refused(source)
         if refused:
             _exit(refused)
-        return ReplayEngine(source, args.delay_ms)
+        return ReplayEngine(source, args.delay_ms or 0)
     refused = live_refused(args.stream)
     if refused:
         _exit(f"{refused} (--stream N)")
-    return ExperimentEngine(args.stream, args.delay_ms, runs, args.profile or "standard")
+    delay = DEFAULT_DELAY_MS if args.delay_ms is None else args.delay_ms
+    return ExperimentEngine(args.stream, delay, runs, args.profile or "standard")
 
 
 def model_notice(llm: "S.LLMIntermediary") -> str:
@@ -1368,7 +1142,7 @@ def serve(args: argparse.Namespace) -> None:
     import uvicorn  # noqa: PLC0415 — only the experiment mode needs it
 
     engine = make_engine(args)
-    engine.running = args.play
+    engine.running = args.play or isinstance(engine, ReplayEngine)  # a replay has nothing to wait for
     app = create_app(engine)
     port = args.port or PORTS[engine.MODE]
     shown = "127.0.0.1" if args.host in EVERY_INTERFACE else args.host
@@ -1380,7 +1154,7 @@ def serve(args: argparse.Namespace) -> None:
     print(
         f"\n  SIRISYS — {engine.MODE} · http://{shown}:{port}"
         f"\n  framework {FRAMEWORK.file} · {about}{notice}"
-        f"\n  {'cycling' if engine.running else 'paused — press Play'} · Ctrl+C to stop\n"
+        f"\n  {'cycling' if engine.running else 'held — press Resume in the view'} · Ctrl+C to stop\n"
     )
     uvicorn.run(app, host=args.host, port=port, log_level="warning")
 
